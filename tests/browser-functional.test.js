@@ -82,7 +82,11 @@ test('owner center: navigation, data loading, content submission and role protec
     ];
     for (const [section, title, expectedCall] of sections) {
       await page.locator('.owner-sidebar [data-action="admin-section"][data-section="' + section + '"]').click();
-      await page.waitForFunction(expected => document.querySelector('#ownerSectionTitle')?.textContent === expected, title);
+      try {
+        await page.waitForFunction(expected => document.querySelector('#ownerSectionTitle')?.textContent === expected, title, { timeout:8000 });
+      } catch (error) {
+        throw new Error('section=' + section + ' expected=' + title + ' actual=' + await page.locator('#ownerSectionTitle').textContent() + ' notice=' + await page.locator('#notice').textContent() + ' calls=' + calls.join(', ') + ' pageErrors=' + pageErrors.join(' | ') + ' original=' + error.message);
+      }
       await page.waitForTimeout(120);
       if (expectedCall) assert.ok(calls.some(call => call.startsWith(expectedCall)), 'section did not request its data: ' + section);
       assert.equal(await page.locator('#ownerSectionPanel').isVisible(), true, 'section panel hidden: ' + section);
