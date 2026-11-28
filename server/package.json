@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node scripts/migrate.js && node src/index.js",
+    "start": "node --check src/index.js && node --check app.js && node scripts/migrate.js && node src/index.js",
     "dev": "node --watch src/index.js",
     "test": "node --test ../tests/server-smoke.test.js",
     "bootstrap-owner": "node src/bootstrap-owner.js",
