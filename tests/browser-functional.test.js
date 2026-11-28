@@ -37,6 +37,12 @@ test('owner center: navigation, data loading, content submission and role protec
       const url = new URL(route.request().url());
       const p = url.pathname;
       const method = route.request().method();
+      const corsHeaders = {
+        'access-control-allow-origin': origin,
+        'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+        'access-control-allow-headers': 'authorization,content-type'
+      };
+      if (method === 'OPTIONS') { await route.fulfill({ status:204, headers:corsHeaders, body:'' }); return; }
       calls.push(method + ' ' + p + url.search);
       let body = {};
       if (p === '/api/auth/me') body = { id:'owner-test', publicId:'313', displayName:'مالك الاختبار', accountType:'owner', isOwner:true, isAdmin:true };
@@ -48,7 +54,7 @@ test('owner center: navigation, data loading, content submission and role protec
       else if (p === '/api/admin/backups') body = { policies:[], runs:[] };
       else if (p === '/api/admin/site-identity') body = { siteName:'مكتبة القيّوم', siteSubtitle:'مكتبة علمية', siteSlogan:'معرفة وإيمان', footerNote:'', hasLogo:false, hasEmblem:false, hasFavicon:false };
       else if (p.startsWith('/api/admin/content/')) body = method === 'POST' ? { id:'new-content' } : { items:[] };
-      await route.fulfill({ status:200, contentType:'application/json', body:JSON.stringify(body) });
+      await route.fulfill({ status:200, headers:corsHeaders, contentType:'application/json', body:JSON.stringify(body) });
     });
 
     await page.goto(origin + '/index.html#dashboard', { waitUntil:'domcontentloaded' });
@@ -99,10 +105,16 @@ test('owner center: navigation, data loading, content submission and role protec
     const memberPage = await memberContext.newPage();
     await memberPage.route('https://al-qayyum-library-api-production.up.railway.app/**', async route => {
       const p = new URL(route.request().url()).pathname;
+      const corsHeaders = {
+        'access-control-allow-origin': origin,
+        'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+        'access-control-allow-headers': 'authorization,content-type'
+      };
+      if (route.request().method() === 'OPTIONS') { await route.fulfill({ status:204, headers:corsHeaders, body:'' }); return; }
       const body = p === '/api/auth/me'
         ? { id:'member-test', publicId:'900001', displayName:'عضو اختبار', accountType:'member', isOwner:false, isAdmin:false }
         : {};
-      await route.fulfill({ status:200, contentType:'application/json', body:JSON.stringify(body) });
+      await route.fulfill({ status:200, headers:corsHeaders, contentType:'application/json', body:JSON.stringify(body) });
     });
     await memberPage.goto(origin + '/index.html#dashboard', { waitUntil:'domcontentloaded' });
     await memberPage.waitForFunction(() => location.hash === '#home');
