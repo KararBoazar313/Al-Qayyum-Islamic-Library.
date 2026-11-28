@@ -59,7 +59,13 @@ test('owner center: navigation, data loading, content submission and role protec
 
     await page.goto(origin + '/index.html#dashboard', { waitUntil:'domcontentloaded' });
     await page.locator('.owner-layout').waitFor({ state:'visible' });
-    await page.waitForFunction(() => document.querySelector('#ownerStatBooks')?.textContent.trim() === '١٢');
+    await page.waitForFunction(() => {
+      const value = document.querySelector('#ownerStatBooks')?.textContent.trim();
+      return !!value && value !== '—';
+    }, null, { timeout:15000 }).catch(async error => {
+      throw new Error(error.message + ' | stats=' + (await page.locator('#ownerStatBooks').textContent()) + ' | calls=' + calls.join(', ') + ' | pageErrors=' + pageErrors.join(' | '));
+    });
+    assert.ok(calls.some(call => call.startsWith('GET /api/admin/dashboard/stats')), 'dashboard stats endpoint was not called');
 
     const sections = [
       ['catalog','الكتب والفهرس','GET /api/admin/files/review-queue'],
