@@ -6,6 +6,7 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname || '.', '..');
 const ui = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'server/src/index.js'), 'utf8');
+const hadithSchema = fs.readFileSync(path.join(root, 'database/023_hadith_rijal_api.sql'), 'utf8');
 
 test('every statically declared data-action is wired to a click handler', () => {
   const marker = "document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]')";
@@ -56,6 +57,16 @@ test('audio, articles and tests have a complete owner-review-to-public workflow'
   assert.ok(ui.includes("function loadPublicContent(kind,q=''"));
   assert.ok(ui.includes('function startContentTest(id,title)'));
   assert.ok(ui.includes('owner-content-publish'));
+});
+
+test('hadith and rijal interfaces have working entry forms and matching database schema', () => {
+  for (const form of ['hadithCreateForm','hadithVariantForm','hadithGradeForm','hadithIsnadForm','rijalCreateForm','rijalAssessmentForm']) {
+    assert.ok(ui.includes('id="' + form + '"'), 'missing form: ' + form);
+    assert.ok(ui.includes("e.target.id==='" + form + "'"), 'missing submit handler: ' + form);
+  }
+  for (const table of ['hadith_reports','hadith_variants','hadith_grades','narrators','narrator_names','narrator_assessments','isnads','isnad_links']) {
+    assert.ok(hadithSchema.includes('CREATE TABLE IF NOT EXISTS qayyum.' + table), 'missing table: ' + table);
+  }
 });
 
 test('backup interface does not claim execution or restore when service is unavailable', () => {
