@@ -83,25 +83,26 @@ test('frontend assets are wired and the browser bundle parses before deployment'
   const { spawnSync } = await import('node:child_process');
   const checked = spawnSync(process.execPath, ['--check', path.join(root, 'app.js')], { encoding: 'utf8' });
   assert.equal(checked.status, 0, checked.stderr || 'app.js syntax check failed');
-  assert.match(html, /href="styles\\.css"/);
-  assert.match(html, /src="app\\.js\\?v=20261128\\.9"/);
-  assert.match(css, /QAYYUM 2030/);
-  assert.match(css, /--navy:#063f35/);
-  assert.match(css, /--paper:#f5f9f7/);
-  assert.match(css, /Owner workspace/);
+  assert.ok(html.includes('href="styles.css"'));
+  assert.ok(html.includes('src="app.js?v=20261128.9"'));
+  assert.ok(css.includes('QAYYUM 2030'));
+  assert.ok(css.includes('--navy:#063f35'));
+  assert.ok(css.includes('--paper:#f5f9f7'));
+  assert.ok(css.includes('Owner workspace'));
 });
 
 test('every direct frontend API request resolves to a declared backend route', () => {
-  const routePatterns = [...api.matchAll(/app\\.(?:get|post|put|patch|delete)\\(['"]([^'"]+)['"]/g)]
-    .map(m => m[1].replace(/\\/$/, '').split('?')[0])
-    .map(route => new RegExp('^' + route.split('/').map(part =>
-      part.startsWith(':') ? '[^/]+' : part.replace(/[.*+?^$()|[\\]\\\\]/g, '\\\\$&')
-    ).join('/') + '$'));
-  const requests = [...ui.matchAll(/apiRequest\\(['"]([^'"]+)['"]/g)]
+  const routes = [...api.matchAll(/app\.(?:get|post|put|patch|delete)\(['"]([^'"]+)['"]/g)]
+    .map(m => m[1].replace(/\/$/, '').split('?')[0]);
+  const requests = [...ui.matchAll(/apiRequest\(['"]([^'"]+)['"]/g)]
     .map(m => m[1])
     .filter(p => !p.includes('$' + '{') && !p.endsWith('/'))
-    .map(p => p.split('?')[0].replace(/\\/$/, ''));
-  const missing = [...new Set(requests)].filter(path => !routePatterns.some(pattern => pattern.test(path)));
+    .map(p => p.split('?')[0].replace(/\/$/, ''));
+  const matches = (route, request) => {
+    const a = route.split('/'), b = request.split('/');
+    return a.length === b.length && a.every((part, i) => part.startsWith(':') || part === b[i]);
+  };
+  const missing = [...new Set(requests)].filter(request => !routes.some(route => matches(route, request)));
   assert.deepEqual(missing, [], 'frontend requests without backend routes: ' + missing.join(', '));
 });
 
