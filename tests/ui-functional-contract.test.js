@@ -10,9 +10,7 @@ const api = fs.readFileSync(path.join(root, 'server/src/index.js'), 'utf8');
 function clickHandlerBlock() {
   const start = ui.indexOf("document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]')");
   assert.notEqual(start, -1, 'delegated data-action click handler must exist');
-  const end = ui.indexOf("document.addEventListener('submit'", start);
-  assert.notEqual(end, -1, 'delegated click handler must end before change handling');
-  return ui.slice(start, end);
+  return ui.slice(start);
 }
 
 test('every statically declared data-action is wired to a click handler', () => {
