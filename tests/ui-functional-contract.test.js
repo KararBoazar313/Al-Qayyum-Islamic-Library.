@@ -7,6 +7,8 @@ const root = path.resolve(import.meta.dirname || '.', '..');
 const ui = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const serverRoot = fs.existsSync(path.join(root, 'server/src/index.js')) ? path.join(root, 'server') : root;
 const api = fs.readFileSync(path.join(serverRoot, 'src/index.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const hadithSchema = fs.readFileSync(path.join(root, 'database/023_hadith_rijal_api.sql'), 'utf8');
 
 test('every statically declared data-action is wired to a click handler', () => {
@@ -74,4 +76,40 @@ test('backup interface does not claim execution or restore when service is unava
   assert.ok(api.includes('executionConfigured:false'));
   assert.ok(ui.includes('إنشاء النسخة والاستعادة الآمنة يحتاجان ربط منفّذ نسخ احتياطي'));
   assert.ok(!ui.includes('data-action="backup-restore"'));
+});
+
+
+test('frontend assets are wired and the browser bundle parses before deployment', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const checked = spawnSync(process.execPath, ['--check', path.join(root, 'app.js')], { encoding: 'utf8' });
+  assert.equal(checked.status, 0, checked.stderr || 'app.js syntax check failed');
+  assert.match(html, /href="styles\\.css"/);
+  assert.match(html, /src="app\\.js\\?v=20261128\\.9"/);
+  assert.match(css, /QAYYUM 2030/);
+  assert.match(css, /--navy:#063f35/);
+  assert.match(css, /--paper:#f5f9f7/);
+  assert.match(css, /Owner workspace/);
+});
+
+test('every direct frontend API request resolves to a declared backend route', () => {
+  const routePatterns = [...api.matchAll(/app\\.(?:get|post|put|patch|delete)\\(['"]([^'"]+)['"]/g)]
+    .map(m => m[1].replace(/\\/$/, '').split('?')[0])
+    .map(route => new RegExp('^' + route.split('/').map(part =>
+      part.startsWith(':') ? '[^/]+' : part.replace(/[.*+?^$()|[\\]\\\\]/g, '\\\\$&')
+    ).join('/') + '$'));
+  const requests = [...ui.matchAll(/apiRequest\\(['"]([^'"]+)['"]/g)]
+    .map(m => m[1])
+    .filter(p => !p.includes('$' + '{') && !p.endsWith('/'))
+    .map(p => p.split('?')[0].replace(/\\/$/, ''));
+  const missing = [...new Set(requests)].filter(path => !routePatterns.some(pattern => pattern.test(path)));
+  assert.deepEqual(missing, [], 'frontend requests without backend routes: ' + missing.join(', '));
+});
+
+test('owner navigation exposes a distinct workspace for every management function', () => {
+  const sections = ['overview','catalog','members','staff','spaces','reports','reviews','audit','backups','workspace','content','identity'];
+  const nav = ui.slice(ui.indexOf('<div class="owner-layout">'), ui.indexOf('function renderLogin'));
+  for (const section of sections) assert.ok(nav.includes('data-section="' + section + '"'), 'missing owner navigation: ' + section);
+  assert.ok(ui.includes('panel.hidden=false'));
+  assert.ok(ui.includes('adminManagementPanel'));
+  assert.ok(css.includes('.owner-section-panel'));
 });
