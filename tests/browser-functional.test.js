@@ -88,6 +88,7 @@ test('owner center: navigation, data loading, content submission and role protec
     await page.waitForTimeout(100);
     assert.ok(calls.some(call => call.startsWith('GET /api/admin/calendar/events')));
 
+    await page.locator('[data-action="admin-section"][data-section="content"]').click();
     await page.locator('#ownerContentKind').selectOption('article');
     await page.locator('#ownerArticleFields').waitFor({ state:'visible' });
     await page.locator('#ownerContentTitle').fill('اختبار واجهة المحتوى');
