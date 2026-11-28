@@ -181,3 +181,5 @@ test('OCR workspace runs client-side and quality page reads catalog integrity da
 test('API startup applies pending database migrations before listening',()=>{const p=JSON.parse(fs.readFileSync(path.join(root,'server/package.json'),'utf8'));assert.match(p.scripts.start,/scripts\/migrate\.js && node src\/index\.js/)});
 
 test('scientific assistant performs source retrieval instead of a placeholder toast',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');const handlers=ui.match(/if\(e\.target\.id==='assistantForm'\)/g)||[];assert.equal(handlers.length,1);assert.match(ui,/api\/catalog\/works\?q=/);assert.match(ui,/api\/content\/article\?q=/);assert.match(ui,/assistant-save-draft/);assert.match(ui,/assistant-external-search/) });
+
+test('owner department creation form is connected to the department API',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(ui,/if\(e\.target\.id==='ownerDepartmentCreateForm'\)/);assert.match(ui,/api\/admin\/departments/)});
