@@ -29,7 +29,7 @@ test('owner center: navigation, data loading, content submission and role protec
   const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext();
-    await context.addInitScript(() => localStorage.setItem('qayyum-session-token', 'test-owner-token'));
+    await context.addInitScript(() => { try { localStorage.setItem('qayyum-session-token', 'test-owner-token'); } catch {} });
     const page = await context.newPage();
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
@@ -112,7 +112,7 @@ test('owner center: navigation, data loading, content submission and role protec
     assert.deepEqual(pageErrors, [], 'uncaught browser errors');
 
     const memberContext = await browser.newContext();
-    await memberContext.addInitScript(() => localStorage.setItem('qayyum-session-token', 'test-member-token'));
+    await memberContext.addInitScript(() => { try { localStorage.setItem('qayyum-session-token', 'test-member-token'); } catch {} });
     const memberPage = await memberContext.newPage();
     await memberPage.route('https://al-qayyum-library-api-production.up.railway.app/**', async route => {
       const p = new URL(route.request().url()).pathname;
