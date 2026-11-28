@@ -389,3 +389,84 @@ input:focus,select:focus,textarea:focus{outline:2px solid #0b806522;border-color
 .owner-member-edit{margin-top:14px;border-top:1px solid var(--line,#dce8e4);padding-top:12px}.owner-member-edit summary{cursor:pointer;color:#08735e;font-weight:700}.owner-member-edit-body{padding-top:14px}.owner-member-actions{margin-top:12px}.member-file-label{display:inline-flex;align-items:center;cursor:pointer}.owner-member-filters{margin-top:18px}
 .owner-department-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.owner-department-top>div{display:grid;gap:5px}.owner-department-edit,.owner-assign-form,.owner-create-form{padding:14px 0;border-top:1px solid var(--line,#dce8e4);margin-top:12px}.owner-create-form{padding:18px;border:1px solid var(--line,#dce8e4);border-radius:16px;background:#f7fbf9}.owner-create-form h3{margin-top:0}.owner-assignment-list{margin:14px 0}.owner-assignment-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #e8efec}.owner-assignment-row span{display:grid;gap:3px}.owner-assignment-row small{color:var(--muted,#71827d)}
 @media(max-width:640px){.owner-chart{padding:14px}.owner-chart-row{grid-template-columns:86px 1fr 38px;gap:7px;font-size:.8rem}.owner-member-card,.owner-department-card{padding:12px}.owner-member-head{align-items:flex-start}.owner-member-avatar,.owner-member-avatar-fallback{width:44px;height:44px}.owner-department-top{flex-direction:column}.owner-assignment-row{align-items:flex-start}}
+
+
+/* QAYYUM 2030 — unified emerald, white and silver interface */
+:root{
+ --navy:#063f35;--navy2:#07594a;--navy3:#08745e;
+ --gold:#b9c8c3;--gold2:#edf3f1;--gold3:#879c95;
+ --ivory:#fff;--paper:#f5f9f7;--ink:#153b33;--muted:#607a72;
+ --line:#d4e2dc;--shadow:0 12px 32px #073c3412;
+ --surface:#fff;--accent:#08745e;--accent-soft:#e8f3ef;
+}
+html,body,.qayyum-home{background:#f4f8f6!important;color:var(--ink)}
+body{background-image:radial-gradient(ellipse at 15% 0%,#e8f3ee 0,transparent 38%)!important}
+.qayyum-home .topbar,.qayyum-home .topbar nav,.qayyum-home .top-brand{
+ background:linear-gradient(112deg,#052f29,#075548 62%,#0b6555)!important;
+ border-color:#aebdb8!important;box-shadow:0 8px 24px #062f2922!important
+}
+.qayyum-home .topbar{border-bottom:1px solid #aebdb8!important}
+.qayyum-home .top-brand,.qayyum-home .top-brand strong,.qayyum-home .top-brand small,
+.qayyum-home .topbar nav a{color:#f5fbf8!important;text-shadow:none!important}
+.qayyum-home .topbar nav a{border-color:#ffffff20!important}
+.qayyum-home .topbar nav a:hover,.qayyum-home .topbar nav .active{color:#d5e6df!important;text-decoration-color:#c5d4ce!important}
+.qayyum-home .admin,.qayyum-home .language-chip,.qayyum-home .profile-chip{
+ background:linear-gradient(145deg,#fff,#eaf1ee)!important;color:#16463b!important;
+ border:1px solid #b7c9c1!important;box-shadow:0 3px 12px #001b1710!important
+}
+.home-search-band{background:linear-gradient(100deg,#f8fbf9,#e9f2ee)!important;border-color:#cfddd7!important}
+.qayyum-home .search-wrap form,.category-select,.filter-link{
+ background:#fff!important;border-color:#bdcec6!important;color:#17483d!important;box-shadow:0 4px 14px #063c3410!important
+}
+.qayyum-home .search-wrap button{background:linear-gradient(145deg,#0a705b,#064438)!important;color:#fff!important}
+.home-layout{background:transparent!important}
+.home-sidebar,.home-sidebar .sidebar-card,.home-sidebar .sidebar-group{
+ background:linear-gradient(160deg,#fff,#f3f8f5)!important;border-color:#d1dfd8!important;
+ box-shadow:0 8px 24px #073c3410!important;color:var(--ink)!important
+}
+.home-sidebar h2,.home-sidebar a,.home-sidebar button{color:#17483d!important}
+.home-sidebar a:hover,.home-sidebar button:hover{background:#e8f3ef!important;color:#075b4b!important}
+.home-main,.home-hero,.paper-card,.owner-panel,.owner-sidebar,.owner-section-panel,
+.owner-member-card,.owner-department-card,.stat-card,.notice-strip,.empty-state{
+ background:#fff!important;border-color:#d5e2dc!important;color:var(--ink)!important;
+ box-shadow:0 8px 24px #073c340c!important
+}
+.paper-card,.owner-panel,.owner-section-panel{border-radius:18px!important}
+.paper-card>h2,.owner-panel>h2,.owner-section-heading{
+ background:linear-gradient(100deg,#f4f8f6,#e8f1ed)!important;color:#17483d!important;
+ border-bottom:1px solid #d4e1db!important
+}
+.btn,.button,.owner-nav-item.active{
+ background:linear-gradient(145deg,#0b725d,#075142)!important;color:#fff!important;
+ border:1px solid #0b725d!important;box-shadow:0 4px 12px #07514220!important
+}
+.btn.secondary,.btn.ghost,.owner-nav-item{
+ background:#f5f9f7!important;color:#195447!important;border:1px solid #d0ded7!important
+}
+.btn.danger{background:linear-gradient(145deg,#a94444,#842f36)!important;color:#fff!important}
+input,select,textarea,.search-field{
+ background:#fff!important;color:#173f36!important;border-color:#cbdad3!important
+}
+input:focus,select:focus,textarea:focus{outline:2px solid #72a998!important;outline-offset:1px}
+.owner-sidebar{border-radius:18px!important}
+.owner-sidebar-head{border-color:#dbe7e1!important}
+.owner-avatar,.owner-emblem{background:linear-gradient(145deg,#075548,#0c7761)!important}
+.owner-nav-item{border-radius:12px!important}
+.owner-nav-item:hover{background:#eaf3ef!important}
+.owner-nav-item.active{background:linear-gradient(145deg,#075548,#0b705b)!important;color:#fff!important}
+.owner-eyebrow,.chip{color:#0b705b!important}
+.chip{background:#e9f3ef!important;border:1px solid #d1e2da!important}
+.owner-chart-track{background:#e8f0ec!important}
+.owner-chart-track i{background:linear-gradient(90deg,#0b6655,#8ca99e)!important}
+.notice-strip.warning{background:#fff9e9!important;border-color:#ead9a9!important;color:#66501e!important}
+.footer,.site-footer{background:#073f35!important;color:#eef6f2!important;border-color:#b7c8c0!important}
+@media(max-width:900px){
+ .qayyum-home .topbar{background:linear-gradient(112deg,#052f29,#075548)!important}
+ .home-layout{grid-template-columns:minmax(0,1fr)!important}
+ .home-sidebar{position:static!important}
+ .owner-layout{grid-template-columns:1fr!important}
+ .owner-sidebar{position:static!important;display:flex;flex-wrap:wrap;gap:6px}
+ .owner-sidebar-head{width:100%}
+ .owner-nav-label{width:100%}
+ .owner-nav-item{flex:1 1 145px;text-align:right}
+}
