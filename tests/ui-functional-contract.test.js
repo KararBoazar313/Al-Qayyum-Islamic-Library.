@@ -5,7 +5,8 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname || '.', '..');
 const ui = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-const api = fs.readFileSync(path.join(root, 'server/src/index.js'), 'utf8');
+const serverRoot = fs.existsSync(path.join(root, 'server/src/index.js')) ? path.join(root, 'server') : root;
+const api = fs.readFileSync(path.join(serverRoot, 'src/index.js'), 'utf8');
 const hadithSchema = fs.readFileSync(path.join(root, 'database/023_hadith_rijal_api.sql'), 'utf8');
 
 test('every statically declared data-action is wired to a click handler', () => {
