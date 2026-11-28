@@ -7,25 +7,22 @@ const root = path.resolve(import.meta.dirname || '.', '..');
 const ui = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'server/src/index.js'), 'utf8');
 
-function clickHandlerBlock() {
-  const start = ui.indexOf("document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]')");
-  assert.notEqual(start, -1, 'delegated data-action click handler must exist');
-  return ui.slice(start);
-}
-
 test('every statically declared data-action is wired to a click handler', () => {
-  const handler = clickHandlerBlock();
+  const marker = "document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]')";
+  const start = ui.indexOf(marker);
+  assert.notEqual(start, -1, 'delegated data-action click handler must exist');
+  const handler = ui.slice(start);
   const separateHandlers = ui.slice(0, start);
   const actions = [...new Set([...ui.matchAll(/data-action=["']([^"']+)["']/g)]
-    .map(match => match[1]).filter(action => !action.includes('${')))];
+    .map(match => match[1]).filter(action => !action.includes('$' + '{')))];
   const missing = actions.filter(action => !handler.includes(action) && !separateHandlers.includes(action));
   assert.deepEqual(missing, [], 'unhandled actions: ' + missing.join(', '));
 });
 
 test('every static form has a submit handler', () => {
   const forms = [...new Set([...ui.matchAll(/<form[^>]*id=["']([^"']+)["']/g)]
-    .map(match => match[1]).filter(id => !id.includes('${')))];
-  const handled = [...new Set([...ui.matchAll(/e\\.target\\.id===['"]([^'"]+)['"]/g)]
+    .map(match => match[1]).filter(id => !id.includes('$' + '{')))];
+  const handled = [...new Set([...ui.matchAll(/e\.target\.id===['"]([^'"]+)['"]/g)]
     .map(match => match[1]))];
   const missing = forms.filter(id => !handled.includes(id));
   assert.deepEqual(missing, [], 'forms without submit handling: ' + missing.join(', '));
