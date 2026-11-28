@@ -159,3 +159,18 @@ test('owner departments have working create edit assignment and status controls'
 test('owner dashboard charts use live database counts',()=>{
  const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(ui,/function ownerBarChart/);assert.match(ui,/ownerStatsChart/);assert.match(ui,/value:d\.books/);
 });
+
+
+test('owner moderation section loads reports appeals and support tickets from live APIs',()=>{
+ const ui=fs.readFileSync(path.join(root,'app.js'),'utf8'),api=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(ui,/async function loadAdminModeration\(\)/);
+ for(const endpoint of ['/api/admin/moderation/reports','/api/admin/moderation/appeals','/api/admin/support/tickets'])assert.ok(ui.includes(endpoint));
+ assert.match(ui,/report-assign/);assert.match(api,/api\/admin\/moderation\/reports\/:id\/assign/);
+});
+test('owner moderation and review interfaces include data-driven charts',()=>{
+ const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(ui,/مؤشرات الرقابة والمتابعة/);
+ assert.match(ui,/مركز مراجعة الملفات/);
+ assert.match(ui,/مراجعة المناسبات/);
+ assert.match(ui,/حالة المجموعات والقنوات/);
+});
