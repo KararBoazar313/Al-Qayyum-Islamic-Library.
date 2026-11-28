@@ -9,4 +9,4 @@ COPY database ./database
 RUN mkdir -p /private-storage && chown -R node:node /app /private-storage
 USER node
 EXPOSE 8787
-CMD ["node", "src/index.js"]
+CMD ["npm", "start"]
