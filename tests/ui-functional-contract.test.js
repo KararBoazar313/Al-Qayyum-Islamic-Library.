@@ -114,3 +114,22 @@ test('owner navigation exposes a distinct workspace for every management functio
   assert.ok(ui.includes('adminManagementPanel'));
   assert.ok(css.includes('.owner-section-panel'));
 });
+
+
+test('owner dashboard route renders the actual control center instead of the generic placeholder', () => {
+  assert.match(ui, /const renderers=\{dashboard:renderDashboard,/);
+  assert.match(ui, /function renderDashboard\(\)/);
+  assert.match(ui, /id="ownerOverview"/);
+  assert.match(ui, /id="ownerSectionPanel"/);
+  assert.match(ui, /data-section="catalog"/);
+  assert.match(ui, /data-section="members"/);
+  assert.match(ui, /data-section="staff"/);
+  assert.match(ui, /data-section="spaces"/);
+  assert.match(ui, /data-section="reports"/);
+  assert.match(ui, /data-section="reviews"/);
+  assert.match(ui, /data-section="audit"/);
+  assert.match(ui, /data-section="backups"/);
+  assert.match(ui, /data-section="workspace"/);
+  assert.match(ui, /data-section="content"/);
+  assert.match(ui, /data-section="identity"/);
+});
