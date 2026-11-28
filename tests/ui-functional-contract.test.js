@@ -22,6 +22,15 @@ test('every statically declared data-action is wired to a click handler', () => 
   assert.deepEqual(missing, [], 'unhandled actions: ' + missing.join(', '));
 });
 
+test('every static form has a submit handler', () => {
+  const forms = [...new Set([...ui.matchAll(/<form[^>]*id=["']([^"']+)["']/g)]
+    .map(match => match[1]).filter(id => !id.includes('${')))];
+  const handled = [...new Set([...ui.matchAll(/e\\.target\\.id===['"]([^'"]+)['"]/g)]
+    .map(match => match[1]))];
+  const missing = forms.filter(id => !handled.includes(id));
+  assert.deepEqual(missing, [], 'forms without submit handling: ' + missing.join(', '));
+});
+
 test('every owner management section has navigation and a loader', () => {
   const panels = ['catalog','members','staff','spaces','reports','reviews','audit','backups','workspace','content','identity'];
   for (const panel of panels) {
