@@ -92,6 +92,7 @@ test('owner center: navigation, data loading, content submission and role protec
       assert.equal(await page.locator('#ownerSectionPanel').isVisible(), true, 'section panel hidden: ' + section);
     }
 
+    await page.locator('.owner-sidebar [data-action="admin-section"][data-section="reviews"]').click();
     await page.locator('[data-action="admin-files-load"]').click();
     await page.waitForFunction(() => document.querySelector('#adminFileQueuePanel')?.textContent.includes('مركز مراجعة الملفات') || document.querySelector('#adminFileQueuePanel')?.textContent.includes('لا توجد'));
     await page.locator('[data-action="admin-calendar-load"]').click();
