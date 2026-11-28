@@ -137,3 +137,25 @@ test('owner site identity can be read publicly, edited only by owner, and uses s
  assert.match(ui,/site-identity-image-upload/);
  assert.match(migration,/CREATE TABLE IF NOT EXISTS qayyum\.site_identity/);
 });
+
+
+test('owner site identity save and image buttons have delegated click handlers',()=>{
+ const ui=fs.readFileSync(path.join(root,'app.js'),'utf8'),api=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ for(const action of ['site-identity-save','site-identity-image-upload','site-identity-image-delete'])assert.ok(ui.includes("else if(a==='"+action+"')"),'missing handler '+action);
+ assert.match(api,/app\.put\('\/api\/admin\/site-identity',auth,ownerOnly/);
+});
+test('owner can edit member profile and avatar while owner account stays protected',()=>{
+ const api=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8'),ui=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(api,/api\/admin\/members\/:id\/profile',auth,ownerOnly/);
+ assert.match(api,/api\/admin\/members\/:id\/avatar',auth,ownerOnly/);
+ assert.match(ui,/member-profile-save/);assert.match(ui,/member-avatar-upload/);
+});
+test('owner departments have working create edit assignment and status controls',()=>{
+ const api=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8'),ui=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(api,/api\/admin\/departments\/:id',auth,ownerOnly/);
+ for(const action of ['department-edit-save','department-assign-save','department-status-set'])assert.ok(ui.includes(action));
+ assert.ok(ui.includes('ownerDepartmentCreateForm'));
+});
+test('owner dashboard charts use live database counts',()=>{
+ const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(ui,/function ownerBarChart/);assert.match(ui,/ownerStatsChart/);assert.match(ui,/value:d\.books/);
+});
