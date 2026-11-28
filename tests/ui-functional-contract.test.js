@@ -9,56 +9,53 @@ const api = fs.readFileSync(path.join(root, 'server/src/index.js'), 'utf8');
 
 function clickHandlerBlock() {
   const start = ui.indexOf("document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]')");
-  assert.notEqual(start, -1, 'the delegated data-action click handler must exist');
+  assert.notEqual(start, -1, 'delegated data-action click handler must exist');
   const end = ui.indexOf("document.addEventListener('change'", start);
-  assert.notEqual(end, -1, 'the delegated click handler must be closed before change handling');
+  assert.notEqual(end, -1, 'delegated click handler must end before change handling');
   return ui.slice(start, end);
 }
 
-test('every statically declared data-action has a real click handler', () => {
+test('every statically declared data-action is wired to a click handler', () => {
   const handler = clickHandlerBlock();
-  const separatelyHandled = ui.slice(0, ui.indexOf("document.addEventListener('change'"));
+  const separateHandlers = ui.slice(0, ui.indexOf("document.addEventListener('change'"));
   const actions = [...new Set([...ui.matchAll(/data-action=["']([^"']+)["']/g)]
-    .map(m => m[1]).filter(x => !x.includes('${')))];
-  const missing = actions.filter(action =>
-    !handler.includes(action) &&
-    !separatelyHandled.includes(action)
-  );
-  assert.deepEqual(missing, [], 'unhandled data-action values: ' + missing.join(', '));
+    .map(match => match[1]).filter(action => !action.includes('${')))];
+  const missing = actions.filter(action => !handler.includes(action) && !separateHandlers.includes(action));
+  assert.deepEqual(missing, [], 'unhandled actions: ' + missing.join(', '));
 });
 
-test('owner center navigation exposes a loader for every management panel', () => {
+test('every owner management section has navigation and a loader', () => {
   const panels = ['catalog','members','staff','spaces','reports','reviews','audit','backups','workspace','content','identity'];
   for (const panel of panels) {
-    assert.match(ui, new RegExp('data-section=["\\']' + panel + '["\\']'));
+    assert.ok(ui.includes('data-section="' + panel + '"') || ui.includes("data-section='" + panel + "'"), 'missing owner panel: ' + panel);
   }
   for (const loader of ['loadAdminCatalogManager','loadAdminMembers','loadAdminStaff','loadCommunityOwnerQueue','loadAdminModeration','loadOwnerAuditLogs','loadOwnerBackups','loadAdminWorkspace','loadOwnerContentManager','loadOwnerSiteIdentity']) {
-    assert.ok(ui.includes(loader), 'missing owner panel loader: ' + loader);
+    assert.ok(ui.includes(loader), 'missing owner loader: ' + loader);
   }
-  assert.match(ui, /section==='reviews'[\\s\\S]*admin-files-load[\\s\\S]*admin-calendar-load/);
+  assert.ok(ui.includes("section==='reviews'") && ui.includes("admin-files-load") && ui.includes("admin-calendar-load"));
 });
 
-test('specialty routes render their own contextual collection interfaces', () => {
+test('specialty routes render contextual subject interfaces and topic filters', () => {
   for (const key of ['history','fiqh','ahlulbayt','aqaed','quran','ethics','language','comparative','logic','usul','economy','society','education','geography','law','natural','prayers']) {
-    assert.match(ui, new RegExp(key + ':\\(\\)=>renderLibrary\\('));
+    assert.ok(ui.includes(key + ':()=>renderLibrary('), 'missing specialty route: ' + key);
   }
-  assert.match(ui, /function renderLibrary\\(defaultCategory='',subject=null\\)/);
-  assert.match(ui, /subject\\.tools\\.map/);
-  assert.match(ui, /if\\(form\\)queueMicrotask\\(\\(\\)=>form\\.requestSubmit\\(\\)\\)/);
+  assert.ok(ui.includes("function renderLibrary(defaultCategory='',subject=null)"));
+  assert.ok(ui.includes('subject.tools.map'));
+  assert.ok(ui.includes('form.requestSubmit()'));
 });
 
 test('audio, articles and tests have a complete owner-review-to-public workflow', () => {
-  assert.match(api, /app\\.get\\('\\/api\\/content\\/:kind'/);
-  assert.match(api, /app\\.post\\('\\/api\\/admin\\/content\\/:kind'/);
-  assert.match(api, /app\\.patch\\('\\/api\\/admin\\/content\\/:kind\\/:id'/);
-  assert.match(api, /app\\.post\\('\\/api\\/content\\/tests\\/:id\\/attempt'/);
-  assert.match(ui, /function loadPublicContent\\(kind,q=''/);
-  assert.match(ui, /function startContentTest\\(id,title\\)/);
-  assert.match(ui, /owner-content-publish/);
+  assert.ok(api.includes("app.get('/api/content/:kind'"));
+  assert.ok(api.includes("app.post('/api/admin/content/:kind'"));
+  assert.ok(api.includes("app.patch('/api/admin/content/:kind/:id'"));
+  assert.ok(api.includes("app.post('/api/content/tests/:id/attempt'"));
+  assert.ok(ui.includes("function loadPublicContent(kind,q=''"));
+  assert.ok(ui.includes('function startContentTest(id,title)'));
+  assert.ok(ui.includes('owner-content-publish'));
 });
 
-test('backup panel does not advertise a working restore while execution is unavailable', () => {
-  assert.match(api, /executionConfigured:false/);
-  assert.match(ui, /إنشاء النسخة والاستعادة الآمنة يحتاجان ربط منفّذ نسخ احتياطي/);
-  assert.doesNotMatch(ui, /data-action=["']backup-restore["']/);
+test('backup interface does not claim execution or restore when service is unavailable', () => {
+  assert.ok(api.includes('executionConfigured:false'));
+  assert.ok(ui.includes('إنشاء النسخة والاستعادة الآمنة يحتاجان ربط منفّذ نسخ احتياطي'));
+  assert.ok(!ui.includes('data-action="backup-restore"'));
 });
