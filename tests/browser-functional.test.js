@@ -81,7 +81,7 @@ test('owner center: navigation, data loading, content submission and role protec
       ['identity','هوية المكتبة وإعداداتها','GET /api/admin/site-identity']
     ];
     for (const [section, title, expectedCall] of sections) {
-      await page.locator('[data-action="admin-section"][data-section="' + section + '"]').click();
+      await page.locator('.owner-sidebar [data-action="admin-section"][data-section="' + section + '"]').click();
       await page.waitForFunction(expected => document.querySelector('#ownerSectionTitle')?.textContent === expected, title);
       await page.waitForTimeout(120);
       if (expectedCall) assert.ok(calls.some(call => call.startsWith(expectedCall)), 'section did not request its data: ' + section);
