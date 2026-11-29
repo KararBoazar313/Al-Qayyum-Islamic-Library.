@@ -20,18 +20,18 @@ test('database assigns immutable six-digit public IDs and reserves owner ID 313'
 });
 
 test('username policy is enforced in the database with case-insensitive uniqueness',()=>{
-  const sql=read('database/025_immutable_account_identity.sql');
+  const sql=read('database/026_username_policy_6_20.sql');
   assert.match(sql,/uq_user_profiles_username_ci/);
   assert.match(sql,/lower\(username\)/);
   assert.match(sql,/username='K'/);
   assert.match(sql,/username_K_reserved_for_owner/);
-  assert.match(sql,/\^\[A-Za-z\]\{8,32\}\$/);
+  assert.match(sql,/\^\[A-Za-z\]\{6,20\}\$/);
   assert.match(sql,/trg_enforce_account_username/);
 });
 
 test('registration requires and stores a unique alphabetic username with generated public ID',()=>{
   const api=read('server/src/index.js');
-  assert.match(api,/registerSchema=z\.object\(\{email:[\s\S]*?username:z\.string\(\)\.trim\(\)\.min\(8\)[\s\S]*?\^\[A-Za-z\]\{8,32\}\$/);
+  assert.match(api,/registerSchema=z\.object\(\{email:[\s\S]*?username:z\.string\(\)\.trim\(\)\ .min\(6\)[\s\S]*?\^\[A-Za-z\]\{6,20\}\$/);
   assert.match(api,/INSERT INTO qayyum\.users\(account_type\) VALUES\('member'\) RETURNING id,public_id,account_type/);
   assert.match(api,/user_profiles\(user_id,display_name,username\) VALUES\(\$1,\$2,\$3\)/);
   assert.match(api,/username_taken/);
@@ -58,8 +58,8 @@ test('owner username K is fixed and protected from member reservation',()=>{
 
 test('registration and account settings expose the required username and identity rules',()=>{
   const ui=read('app.js');
-  assert.match(ui,/id="registerUsername" required minlength="8" maxlength="32" pattern="\[A-Za-z\]\{8,32\}"/);
-  assert.match(ui,/اسم المستخدم يجب أن يتكون من 8 إلى 32 حرفاً إنجليزياً فقط/);
+  assert.match(ui,/id="registerUsername" required minlength="8" maxlength="32" pattern="\[A-Za-z\]\{6,20\}"/);
+  assert.match(ui,/اسم المستخدم يجب أن يتكون من 6 إلى 20 حرفاً إنجليزياً فقط/);
   assert.match(ui,/id="profilePublicId"/);
   assert.match(ui,/id="profileAvatarForm"/);
   assert.match(ui,/id="profileCoverForm"/);
