@@ -67,7 +67,7 @@ async function createScheduledBackup({ pool, objectStorage, policy }) {
 
 export function startBackupScheduler({ pool, objectStorage, enabled = process.env.BACKUP_SCHEDULER_ENABLED }) {
   if (enabled === 'false') return null;
-  if (!process.env.DATABASE_URL || objectStorage?.mode === 'local' || !process.env.BACKUP_ENCRYPTION_KEY) {
+  if (!process.env.DATABASE_URL || !['rapidfile', 's3'].includes(objectStorage?.mode) || !process.env.BACKUP_ENCRYPTION_KEY) {
     console.warn('[BACKUP_SCHEDULER_DISABLED] Durable database, private object storage, and BACKUP_ENCRYPTION_KEY are required.');
     return null;
   }
