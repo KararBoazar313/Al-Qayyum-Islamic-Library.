@@ -187,11 +187,13 @@ test('scientific assistant performs source retrieval instead of a placeholder to
 test('owner department creation form is connected to the department API',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(ui,/if\(e\.target\.id==='ownerDepartmentCreateForm'\)/);assert.match(ui,/api\/admin\/departments/)});
 
 
-test('manual backup execution is owner-only, encrypted and stored privately',()=>{
+test('manual backup execution and verification are owner-only, encrypted and stored privately',()=>{
  const api=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
  const service=fs.readFileSync(path.join(root,'server/src/backup-service.js'),'utf8');
- assert.match(api,/api\\/admin\\/backups\\/run',auth,ownerOnly/);
- assert.match(api,/objectStorage\\.put\\(key,payload/);
+ assert.ok(api.includes("app.post('/api/admin/backups/run',auth,ownerOnly"));
+ assert.ok(api.includes("app.post('/api/admin/backups/:id/verify',auth,ownerOnly"));
+ assert.ok(api.includes('objectStorage.put(key,payload'));
  assert.match(service,/aes-256-gcm/);
- assert.match(service,/--format=custom/);\n assert.ok(api.includes("app.post('/api/admin/backups/:id/verify',auth,ownerOnly"));\n assert.match(service,/pg_restore/);
-});
+ assert.match(service,/--format=custom/);
+ assert.match(service,/pg_restore/);
+});});
