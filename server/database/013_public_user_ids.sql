@@ -15,9 +15,10 @@ SELECT setval(
   ),
   true
 );
+UPDATE qayyum.users SET public_id = '313' WHERE account_type = 'owner';
 UPDATE qayyum.users
 SET public_id = LPAD(nextval('qayyum.user_public_id_seq')::text, 6, '0')
-WHERE public_id IS NULL OR btrim(public_id) = '';
+WHERE public_id IS NULL OR btrim(public_id) = '' OR (account_type <> 'owner' AND public_id = '313');
 CREATE OR REPLACE FUNCTION qayyum.assign_public_user_id()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
