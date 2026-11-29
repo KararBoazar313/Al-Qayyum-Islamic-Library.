@@ -43,5 +43,9 @@ BEGIN
     RAISE EXCEPTION 'username_must_be_6_to_20_english_letters' USING ERRCODE='23514';
   END IF;
   RETURN NEW;
-END $$;
+END $;
+DROP TRIGGER IF EXISTS trg_enforce_account_username ON qayyum.user_profiles;
+CREATE TRIGGER trg_enforce_account_username
+BEFORE INSERT OR UPDATE OF username, user_id ON qayyum.user_profiles
+FOR EACH ROW EXECUTE FUNCTION qayyum.enforce_account_username();
 COMMIT;
