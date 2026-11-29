@@ -12,6 +12,7 @@ SELECT setval(
   ), 99999)),
   true
 );
+ALTER SEQUENCE qayyum.user_public_id_seq MAXVALUE 999999 NO CYCLE;
 UPDATE qayyum.users SET public_id='313' WHERE account_type='owner';
 DO $$
 DECLARE r record; n bigint;
@@ -47,9 +48,9 @@ WITH ranked AS (
 UPDATE qayyum.user_profiles p SET username=NULL
 FROM ranked r WHERE r.user_id=p.user_id AND r.rn>1;
 
-UPDATE qayyum.user_profiles p SET username='K'
-FROM qayyum.users u
-WHERE u.id=p.user_id AND u.account_type='owner';
+INSERT INTO qayyum.user_profiles(user_id,username)
+SELECT id,'K' FROM qayyum.users WHERE account_type='owner'
+ON CONFLICT(user_id) DO UPDATE SET username='K',updated_at=now();
 
 -- Existing accounts without a compliant username get a deterministic,
 -- unique temporary handle; users can replace it from Account Settings.
