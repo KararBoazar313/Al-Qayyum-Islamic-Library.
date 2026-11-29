@@ -72,9 +72,11 @@ test('hadith and rijal interfaces have working entry forms and matching database
   }
 });
 
-test('backup interface does not claim execution or restore when service is unavailable', () => {
-  assert.ok(api.includes('executionConfigured:false'));
-  assert.ok(ui.includes('إنشاء النسخة والاستعادة الآمنة يحتاجان ربط منفّذ نسخ احتياطي'));
+test('backup interface exposes only the implemented encrypted manual backup action', () => {
+  assert.ok(api.includes("api/admin/backups/run',auth,ownerOnly"));
+  assert.ok(api.includes('createEncryptedPostgresDump'));
+  assert.ok(ui.includes('data-action="backup-run"'));
+  assert.ok(ui.includes('BACKUP_ENCRYPTION_KEY'));
   assert.ok(!ui.includes('data-action="backup-restore"'));
 });
 
