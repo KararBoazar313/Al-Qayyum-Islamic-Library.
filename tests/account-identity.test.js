@@ -65,3 +65,13 @@ test('registration and account settings expose the required username and identit
   assert.match(ui,/id="profileCoverForm"/);
   assert.match(ui,/إعدادات الحساب والملف الشخصي/);
 });
+
+
+test('profile and site identity image failures never leave broken image elements',()=>{
+  const ui=read('app.js');
+  assert.match(ui,/image-fallback/);
+  assert.match(ui,/preview\.hidden=true;if\(fallback\)fallback\.hidden=false/);
+  assert.match(ui,/preview\.onerror=/);
+  const api=read('server/src/index.js');
+  assert.equal((api.match(/durable_private_storage_not_configured/g)||[]).length>=4,true);
+});
