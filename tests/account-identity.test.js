@@ -41,7 +41,7 @@ test('registration requires and stores a unique alphabetic username with generat
 test('Google first-time registration requires a chosen username without changing existing Google login',()=>{
   const api=read('server/src/index.js');
   assert.match(api,/username_required_for_new_google_account/);
-  assert.match(api,/v\\.username\\.toLowerCase\\(\\)/);
+  assert.match(api,/v\.username\.toLowerCase\(\)/);
   const ui=read('app.js');
   assert.match(ui,/id="googleUsername"/);
   assert.match(ui,/googleUsername\?\{username:googleUsername\}/);
