@@ -16,3 +16,20 @@ test('stores the provider canonical ID rather than the requested upload name', a
 test('rejects storage providers that do not return a usable object ID', async () => {
   await assert.rejects(() => storeEncryptedBackup({ async put() { return null; } }, 'requested-uuid', Buffer.from('x')), /backup_storage_did_not_return_object_id/);
 });
+
+test('propagates provider upload failures without masking them', async () => {
+  const providerError = new Error('provider_unavailable');
+  await assert.rejects(
+    () => storeEncryptedBackup({ async put() { throw providerError; } }, 'requested-uuid', Buffer.from('x')),
+    error => error === providerError
+  );
+});
+
+test('rejects empty and non-string canonical provider IDs', async () => {
+  for (const invalidId of ['', 123, undefined]) {
+    await assert.rejects(
+      () => storeEncryptedBackup({ async put() { return invalidId; } }, 'requested-uuid', Buffer.from('x')),
+      /backup_storage_did_not_return_object_id/
+    );
+  }
+});
