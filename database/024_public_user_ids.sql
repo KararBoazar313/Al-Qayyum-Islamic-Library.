@@ -17,6 +17,6 @@ BEGIN
 END;
 $$;
 DROP TRIGGER IF EXISTS trg_assign_public_user_id ON qayyum.users;
-CREATE TRIGGER trg_assign_public_user_id BEFORE INSERT ON qayyum.users FOR EACH ROW EXECUTE FUNCTION qayyum.assign_public_user_id();
+CREATE TRIGGER trg_assign_public_user_id BEFORE INSERT OR UPDATE OF public_id, account_type ON qayyum.users FOR EACH ROW EXECUTE FUNCTION qayyum.assign_public_user_id();
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_public_id_numeric ON qayyum.users(public_id) WHERE public_id IS NOT NULL;
 COMMIT;
