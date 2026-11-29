@@ -83,8 +83,8 @@ test('frontend assets are wired and the browser bundle parses before deployment'
   const { spawnSync } = await import('node:child_process');
   const checked = spawnSync(process.execPath, ['--check', path.join(root, 'app.js')], { encoding: 'utf8' });
   assert.equal(checked.status, 0, checked.stderr || 'app.js syntax check failed');
-  assert.ok(html.includes('href="styles.css"'));
-  assert.ok(html.includes('src="app.js?v=20261128.10"'));
+  assert.match(html,/href="styles\.css(?:\?v=[^"]+)?"/);
+  assert.match(html,/src="app\.js\?v=\d+\.\d+"/);
   assert.ok(css.includes('QAYYUM 2030'));
   assert.ok(css.includes('--navy:#063f35'));
   assert.ok(css.includes('--paper:#f5f9f7'));
