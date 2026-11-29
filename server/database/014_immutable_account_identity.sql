@@ -1,6 +1,13 @@
 BEGIN;
 SET search_path TO qayyum, public;
 
+-- Bring the account-profile columns used by the live API into this migration
+-- stream as well; all additions are idempotent for already-upgraded databases.
+ALTER TABLE qayyum.user_profiles ADD COLUMN IF NOT EXISTS avatar_mime_type VARCHAR(80);
+ALTER TABLE qayyum.user_profiles ADD COLUMN IF NOT EXISTS cover_object_key TEXT;
+ALTER TABLE qayyum.user_profiles ADD COLUMN IF NOT EXISTS cover_mime_type VARCHAR(80);
+ALTER TABLE qayyum.user_profiles ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+
 -- Preserve the reserved owner identity and normalize legacy member IDs once.
 CREATE SEQUENCE IF NOT EXISTS qayyum.user_public_id_seq
   START WITH 100000 INCREMENT BY 1 MINVALUE 100000 MAXVALUE 999999 NO CYCLE;
