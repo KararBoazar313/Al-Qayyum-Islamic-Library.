@@ -76,3 +76,12 @@ test('profile and site identity image failures never leave broken image elements
   const api=read('server/src/index.js');
   assert.equal((api.match(/durable_private_storage_not_configured/g)||[]).length>=4,true);
 });
+
+
+test('account audit log uses explicit UUID and text casts for the actor and target ID',()=>{
+  const api=read('server/src/index.js');
+  for(const action of ['terms_accepted','profile_updated','profile_avatar_updated','profile_cover_updated','profile_cover_deleted','profile_password_changed','profile_avatar_deleted']){
+    assert.ok(api.includes("VALUES($1::uuid,'"+action+"','user',$1::text"),'missing explicit casts for '+action);
+  }
+  assert.doesNotMatch(api,/VALUES\(\$1,'(?:terms_accepted|profile_updated|profile_avatar_updated|profile_cover_updated|profile_cover_deleted|profile_password_changed|profile_avatar_deleted)','user',\$1/);
+});
