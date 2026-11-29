@@ -196,4 +196,4 @@ test('manual backup execution and verification are owner-only, encrypted and sto
  assert.match(service,/aes-256-gcm/);
  assert.match(service,/--format=custom/);
  assert.match(service,/pg_restore/);
-});});
+});
