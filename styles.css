@@ -537,3 +537,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid #72a998!important;outl
     background-size:cover!important;
   }
 }
+
+/* Render the shrine as a real image element so it cannot disappear behind theme backgrounds. */
+.home-center .home-hero{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#063c34!important}
+.home-center .home-hero .shrine-hero-photo{
+  display:block!important;visibility:visible!important;position:absolute!important;inset:0!important;
+  z-index:0!important;width:100%!important;height:100%!important;max-width:none!important;
+  object-fit:cover!important;object-position:center!important;opacity:.92!important;pointer-events:none!important
+}
+.home-center .home-hero::before{
+  content:""!important;position:absolute!important;inset:0!important;z-index:1!important;
+  display:block!important;background:linear-gradient(90deg,rgba(1,35,29,.56),rgba(2,43,35,.22) 52%,rgba(2,43,35,.48))!important;
+  pointer-events:none!important
+}
+.home-center .home-hero>.hero-copy,.home-center .home-hero>.hero-search,
+.home-center .home-hero>.search-feedback,.home-center .home-hero>.hero-filters{
+  position:relative!important;z-index:2!important
+}
+.home-center .home-hero .hero-copy,.home-center .home-hero .hero-copy *{
+  color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.6)!important
+}
+.home-center .home-hero .hero-search{background:rgba(255,255,255,.94)!important}
+.brand-emblem{width:66px!important;height:66px!important;object-fit:contain!important;display:block!important}
