@@ -331,7 +331,8 @@ if(e.target.id==='profileForm'){e.preventDefault();if(!API_BASE||!apiToken()){to
   e.preventDefault();
   const form=e.target,status=$('#authStatus'),submit=form.querySelector('button[type="submit"]');
   const password=$('#registerPassword').value,confirmation=$('#registerPasswordConfirm').value,username=$('#registerUsername').value.trim();
-  if(!/^[A-Za-z]{8,32}$/.test(username)){status.textContent='اسم المستخدم يجب أن يتكون من 8 إلى 32 حرفاً إنجليزياً فقط.';$('#registerUsername').focus();return}\n   if(password!==confirmation){status.textContent='كلمتا المرور غير متطابقتين.';$('#registerPasswordConfirm').focus();return}
+  if(!/^[A-Za-z]{8,32}$/.test(username)){status.textContent='اسم المستخدم يجب أن يتكون من 8 إلى 32 حرفاً إنجليزياً فقط.';$('#registerUsername').focus();return}
+   if(password!==confirmation){status.textContent='كلمتا المرور غير متطابقتين.';$('#registerPasswordConfirm').focus();return}
   if(!$('#acceptTerms').checked){status.textContent='يجب الموافقة على القوانين وشروط الاستخدام أولاً.';return}
   if(!API_BASE){status.textContent='خادم التسجيل غير مضبوط حالياً. حاول لاحقاً.';return}
   if(submit){submit.disabled=true;submit.textContent='جارٍ حفظ التسجيل…'}
