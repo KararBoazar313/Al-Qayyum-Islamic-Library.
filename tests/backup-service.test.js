@@ -16,3 +16,10 @@ test('encrypted backup round-trip preserves bytes and rejects tampering', () => 
 test('encrypted backup rejects unknown formats', () => {
   assert.throws(() => decryptBackup(Buffer.from('not-a-backup'), Buffer.alloc(32)));
 });
+
+
+test('backup verification rejects invalid PostgreSQL dump inputs before invoking pg_restore', async () => {
+ const { verifyPostgresCustomDump } = await import('../server/src/backup-service.js');
+ await assert.rejects(() => verifyPostgresCustomDump('not-a-buffer'), /invalid_postgres_dump/);
+ await assert.rejects(() => verifyPostgresCustomDump(Buffer.from('x')), /invalid_postgres_dump/);
+});
