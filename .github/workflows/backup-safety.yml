@@ -1,6 +1,15 @@
 name: Backup safety checks
 
 on:
+  push:
+    branches: [fix/backup-provider-object-ids]
+    paths:
+      - "server/src/backup-service.js"
+      - "server/src/backup-scheduler.js"
+      - "server/src/private-object-storage.js"
+      - "server/src/index.js"
+      - "tests/backup-*.test.js"
+      - ".github/workflows/backup-safety.yml"
   pull_request:
     branches: [main]
     paths:
