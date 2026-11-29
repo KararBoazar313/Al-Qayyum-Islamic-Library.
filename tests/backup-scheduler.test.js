@@ -20,3 +20,27 @@ test('manual and unknown policies are never auto-scheduled', () => {
   assert.equal(isBackupDue(new Date(), null, 'hourly'), false);
   assert.equal(isBackupDue(new Date(), null, 'daily'), true);
 });
+
+test('scheduler remains off when explicitly disabled', async () => {
+  const { startBackupScheduler } = await import('../server/src/backup-scheduler.js');
+  const scheduler = startBackupScheduler({ pool: {}, objectStorage: { mode: 'rapidfile' }, enabled: 'false' });
+  assert.equal(scheduler, null);
+});
+
+test('scheduler remains off when durable private storage is not configured', async () => {
+  const { startBackupScheduler } = await import('../server/src/backup-scheduler.js');
+  const previous = {
+    databaseUrl: process.env.DATABASE_URL,
+    encryptionKey: process.env.BACKUP_ENCRYPTION_KEY
+  };
+  delete process.env.DATABASE_URL;
+  delete process.env.BACKUP_ENCRYPTION_KEY;
+  try {
+    assert.equal(startBackupScheduler({ pool: {}, objectStorage: { mode: 'local' } }), null);
+  } finally {
+    if (previous.databaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = previous.databaseUrl;
+    if (previous.encryptionKey === undefined) delete process.env.BACKUP_ENCRYPTION_KEY;
+    else process.env.BACKUP_ENCRYPTION_KEY = previous.encryptionKey;
+  }
+});
