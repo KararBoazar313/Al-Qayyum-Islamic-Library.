@@ -193,5 +193,5 @@ test('manual backup execution is owner-only, encrypted and stored privately',()=
  assert.match(api,/api\\/admin\\/backups\\/run',auth,ownerOnly/);
  assert.match(api,/objectStorage\\.put\\(key,payload/);
  assert.match(service,/aes-256-gcm/);
- assert.match(service,/--format=custom/);
+ assert.match(service,/--format=custom/);\n assert.ok(api.includes("app.post('/api/admin/backups/:id/verify',auth,ownerOnly"));\n assert.match(service,/pg_restore/);
 });
