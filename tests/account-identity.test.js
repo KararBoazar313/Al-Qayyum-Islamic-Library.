@@ -8,7 +8,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
 test('database assigns immutable six-digit public IDs and reserves owner ID 313',()=>{
-  const sql=read('server/database/014_immutable_account_identity.sql');
+  const sql=read('database/025_immutable_account_identity.sql');
   assert.match(sql,/user_public_id_seq/);
   assert.match(sql,/MAXVALUE 999999 NO CYCLE/);
   assert.match(sql,/public_id_is_immutable/);
@@ -20,7 +20,7 @@ test('database assigns immutable six-digit public IDs and reserves owner ID 313'
 });
 
 test('username policy is enforced in the database with case-insensitive uniqueness',()=>{
-  const sql=read('server/database/014_immutable_account_identity.sql');
+  const sql=read('database/025_immutable_account_identity.sql');
   assert.match(sql,/uq_user_profiles_username_ci/);
   assert.match(sql,/lower\(username\)/);
   assert.match(sql,/username='K'/);
