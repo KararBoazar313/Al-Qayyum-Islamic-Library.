@@ -21,8 +21,9 @@ test('database assigns immutable six-digit public IDs and reserves owner ID 313'
 
 test('username policy is enforced in the database with case-insensitive uniqueness',()=>{
   const sql=read('database/026_username_policy_6_20.sql');
-  assert.match(sql,/uq_user_profiles_username_ci/);
-  assert.match(sql,/lower\(username\)/);
+  const identity=read('database/025_immutable_account_identity.sql');
+  assert.match(identity,/uq_user_profiles_username_ci/);
+  assert.match(identity,/lower\(username\)/);
   assert.match(sql,/username='K'/);
   assert.match(sql,/username_K_reserved_for_owner/);
   assert.match(sql,/\^\[A-Za-z\]\{6,20\}\$/);
