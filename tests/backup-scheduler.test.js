@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { isBackupDue } from '../server/src/backup-scheduler.js';
+
+test('scheduled backup cadence handles daily and weekly intervals', () => {
+  const now = new Date('2026-11-29T12:00:00.000Z');
+  assert.equal(isBackupDue(now, '2026-11-28T11:59:59.000Z', 'daily'), true);
+  assert.equal(isBackupDue(now, '2026-11-28T12:00:01.000Z', 'daily'), false);
+  assert.equal(isBackupDue(now, '2026-11-22T12:00:00.000Z', 'weekly'), true);
+  assert.equal(isBackupDue(now, '2026-11-22T12:00:01.000Z', 'weekly'), false);
+});
+
+test('monthly cadence clamps dates to the final day of shorter months', () => {
+  assert.equal(isBackupDue(new Date('2026-02-28T00:00:00Z'), '2026-01-31T00:00:00Z', 'monthly'), true);
+  assert.equal(isBackupDue(new Date('2026-02-27T23:59:59Z'), '2026-01-31T00:00:00Z', 'monthly'), false);
+});
+
+test('manual and unknown policies are never auto-scheduled', () => {
+  assert.equal(isBackupDue(new Date(), null, 'manual'), false);
+  assert.equal(isBackupDue(new Date(), null, 'hourly'), false);
+  assert.equal(isBackupDue(new Date(), null, 'daily'), true);
+});
