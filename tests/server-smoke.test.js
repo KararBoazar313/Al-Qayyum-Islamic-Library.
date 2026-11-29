@@ -104,7 +104,7 @@ test('profile page exposes editable name, username, biography, language, timezon
 
 test('settings save language, privacy, and accessibility preferences to account or local storage',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(ui,/settings-save/);assert.match(ui,/profileVisibility/);assert.match(ui,/saveReadingProgress/);assert.match(ui,/saveSettingsPreferences/);assert.match(ui,/api\/preferences\/platform/)});
 test('owner community panel lists and manages active, paused, rejected and pending spaces',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(ui,/loadCommunityOwnerQueue/);assert.match(ui,/community-members/);assert.match(ui,/community-pending-posts/);assert.match(s,/api\/admin\/community\/spaces',auth,ownerOnly/);assert.match(s,/WHERE \(\$1::text IS NULL OR s\.status=\$1\)/)});
-test('owner backup panel reads and updates database-backed policies without claiming execution is enabled',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(ui,/loadOwnerBackups/);assert.match(ui,/backup-policy-save/);assert.match(s,/api\/admin\/backups',auth,ownerOnly/);assert.match(s,/api\/admin\/backups\/policies\/:id',auth,ownerOnly/);assert.match(s,/executionConfigured:false/)});
+test('owner backup panel reads and updates database-backed policies without claiming execution is enabled',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(ui,/loadOwnerBackups/);assert.match(ui,/backup-policy-save/);assert.match(s,/api\/admin\/backups',auth,ownerOnly/);assert.match(s,/api\/admin\/backups\/policies\/:id',auth,ownerOnly/);assert.match(s,/api\\/admin\\/backups\\/run',auth,ownerOnly/);assert.match(s,/createEncryptedPostgresDump/);assert.match(s,/executionConfigured,storageMode/)});
 test('owner audit log UI is connected to its authenticated API endpoint',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(ui,/async function loadOwnerAuditLogs/);assert.match(ui,/api\/admin\/audit-logs/);assert.match(ui,/ownerAuditLogList/)});
 
 test('account password changes verify the current credential and hash the replacement',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/api\/profile\/password',auth/);assert.match(s,/bcrypt\.compare\(v\.currentPassword/);assert.match(s,/bcrypt\.hash\(v\.newPassword,12\)/);assert.match(s,/profile_password_changed/);assert.match(s,/password_change_unavailable/)});
@@ -185,3 +185,13 @@ test('API startup applies pending database migrations before listening',()=>{con
 test('scientific assistant performs source retrieval instead of a placeholder toast',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');const handlers=ui.match(/if\(e\.target\.id==='assistantForm'\)/g)||[];assert.equal(handlers.length,1);assert.match(ui,/api\/catalog\/works\?q=/);assert.match(ui,/api\/content\/article\?q=/);assert.match(ui,/assistant-save-draft/);assert.match(ui,/assistant-external-search/) });
 
 test('owner department creation form is connected to the department API',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(ui,/if\(e\.target\.id==='ownerDepartmentCreateForm'\)/);assert.match(ui,/api\/admin\/departments/)});
+
+
+test('manual backup execution is owner-only, encrypted and stored privately',()=>{
+ const api=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ const service=fs.readFileSync(path.join(root,'server/src/backup-service.js'),'utf8');
+ assert.match(api,/api\\/admin\\/backups\\/run',auth,ownerOnly/);
+ assert.match(api,/objectStorage\\.put\\(key,payload/);
+ assert.match(service,/aes-256-gcm/);
+ assert.match(service,/--format=custom/);
+});
