@@ -58,6 +58,9 @@ test('owner center: navigation, data loading, content submission and role protec
     });
 
     await page.goto(origin + '/index.html#dashboard', { waitUntil:'domcontentloaded' });
+    // This test covers owner workflows, not the startup movie. Hide the fixed overlay
+    // immediately after navigation so it cannot intercept Playwright pointer events.
+    await page.addStyleTag({ content:'#qayyumIntro{display:none!important;pointer-events:none!important}' });
     await page.locator('.owner-layout').waitFor({ state:'visible' });
     await page.waitForFunction(() => {
       const value = document.querySelector('#ownerStatBooks')?.textContent.trim();
