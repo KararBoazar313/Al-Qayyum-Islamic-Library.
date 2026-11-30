@@ -14,6 +14,11 @@
   <link rel="stylesheet" href="styles.css?v=20261129.3">
 </head>
 <body class="qayyum-home">
+<div id="qayyumIntro" class="qayyum-intro" aria-label="مقدمة مكتبة القيّوم">
+  <video id="qayyumIntroVideo" class="qayyum-intro-video" autoplay muted playsinline preload="auto">
+    <source src="assets/intro-qayyum.mp4" type="video/mp4">
+  </video>
+</div>
 <header class="topbar" id="topbar">
   <div class="top-tools">
     <a class="profile-chip" href="#login"><span class="profile-avatar">♙</span><span><small>مرحباً بك</small><b>حسابك</b></span><span>⌄</span></a>
@@ -68,4 +73,29 @@
 <div id="google_translate_element" aria-hidden="true"></div>
 <script src="app.js?v=20261129.4"></script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+<script>
+(() => {
+  const overlay = document.getElementById('qayyumIntro');
+  const video = document.getElementById('qayyumIntroVideo');
+  if (!overlay || !video) return;
+  let pageReady = document.readyState === 'complete';
+  let videoFinished = false;
+  let failed = false;
+  let dismissed = false;
+  const dismiss = () => {
+    if (dismissed || !pageReady || (!videoFinished && !failed)) return;
+    dismissed = true;
+    overlay.classList.add('qayyum-intro-hidden');
+    window.setTimeout(() => overlay.remove(), 650);
+  };
+  video.addEventListener('ended', () => { videoFinished = true; dismiss(); }, { once: true });
+  video.addEventListener('error', () => { failed = true; dismiss(); }, { once: true });
+  window.addEventListener('load', () => { pageReady = true; dismiss(); }, { once: true });
+  if (pageReady) dismiss();
+  const playAttempt = video.play();
+  if (playAttempt && typeof playAttempt.catch === 'function') {
+    playAttempt.catch(() => { failed = true; dismiss(); });
+  }
+})();
+</script>
 </body></html>
