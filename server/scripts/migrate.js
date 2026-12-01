@@ -20,7 +20,20 @@ const pool=new Pool({
   max:2
 });
 
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../database');
+const scriptDir=path.dirname(fileURLToPath(import.meta.url));
+const migrationCandidates=[
+  process.env.QAYYUM_MIGRATIONS_DIR,
+  path.resolve(scriptDir,'../../database'),
+  path.resolve(scriptDir,'../database')
+].filter(Boolean);
+let root=null;
+for(const candidate of migrationCandidates){
+  try{
+    const entries=await fs.readdir(candidate);
+    if(entries.some(x=>/^\d{3}_.+\.sql$/.test(x))){root=candidate;break;}
+  }catch{}
+}
+if(!root)throw new Error('No Qayyum migration directory found; set QAYYUM_MIGRATIONS_DIR');
 const files=(await fs.readdir(root)).filter(x=>/^\d{3}_.+\.sql$/.test(x)).sort();
 
 // These files belong to an older, parallel hadith/manuscript model that is not
