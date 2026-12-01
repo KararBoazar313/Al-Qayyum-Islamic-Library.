@@ -91,7 +91,7 @@ export async function verifyPostgresCustomDump(dump) {
   });
   const listing = Buffer.concat(chunks).toString('utf8');
   if (!listing.includes('Dumped from database version') || !listing.includes('Dumped by pg_dump version')) throw Object.assign(new Error('postgres_dump_header_missing'), { status: 422 });
-  return { entryCount: listing.split(String.fromCharCode(10)).filter(line => /^\\s*\\d+;/.test(line)).length };
+  return { entryCount: listing.split(String.fromCharCode(10)).filter(line => /^\s*\d+;/.test(line)).length };
 }
 
 
