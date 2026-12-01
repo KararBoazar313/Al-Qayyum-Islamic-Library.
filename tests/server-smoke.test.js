@@ -192,7 +192,7 @@ test('manual backup execution and verification are owner-only, encrypted and sto
  const service=fs.readFileSync(path.join(root,'server/src/backup-service.js'),'utf8');
  assert.ok(api.includes("app.post('/api/admin/backups/run',auth,ownerOnly"));
  assert.ok(api.includes("app.post('/api/admin/backups/:id/verify',auth,ownerOnly"));
- assert.ok(api.includes('objectStorage.put(key,payload'));
+ assert.ok(api.includes('storeEncryptedBackup(objectStorage,crypto.randomUUID(),payload'));
  assert.match(service,/aes-256-gcm/);
  assert.match(service,/--format=custom/);
  assert.match(service,/pg_restore/);
