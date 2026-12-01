@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 const root=path.resolve(import.meta.dirname||'.','..');
 test('owner bootstrap verifies Supabase TLS with the configured CA certificate',()=>{const s=fs.readFileSync(path.join(root,'server/src/bootstrap-owner.js'),'utf8');assert.match(s,/SUPABASE_CA_CERT/);assert.match(s,/rejectUnauthorized:true/);assert.match(s,/sslmode/)});
 test('server enforces JWT secret configuration',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/JWT_SECRET.*length<32/)});
-test('file reads require the latest rights review to approve access',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/rr\.id FROM qayyum\.rights_reviews rr WHERE rr\.file_id=f\.id ORDER BY rr\.reviewed_at DESC NULLS LAST,rr\.id DESC LIMIT 1/);assert.match(s,/file_must_pass_malware_review_before_access_approval/);assert.match(s,/api\/admin\/files\/review-queue/)});
+test('file reads require the latest rights review to approve access',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/rr\.id FROM qayyum\.rights_reviews rr WHERE rr\.file_id=f\.id ORDER BY rr\.reviewed_at DESC NULLS LAST,rr\.id DESC LIMIT 1/);assert.match(s,/automated_malware_scan_required/);assert.match(s,/api\/admin\/files\/review-queue/)});
 test('rejected and infected files leave the active review queue unless held for further review',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/p\.scan_status IN \('pending','error'\) OR r\.decision='hold'/)});
-test('admin file review UI exposes quarantine queue and requires scan evidence',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(ui,/api\/admin\/files\/review-queue/);assert.match(ui,/file-review-save/);assert.match(ui,/فُحص هذا الملف فعلياً/)});
+test('admin file review UI exposes quarantine queue and requires scan evidence',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(ui,/api\/admin\/files\/review-queue/);assert.match(ui,/file-review-save/);assert.match(ui,/حالة الفحص الآلي/);assert.match(ui,/fileScan-.*disabled/)});
 test('quarantined files can only be downloaded by authenticated admins for offline scanning',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(s,/api\/admin\/files\/:id\/quarantine',auth,admin/);assert.match(s,/application\/octet-stream/);assert.match(s,/Cache-Control','no-store/);assert.match(ui,/file-quarantine-download/)});
 test('private uploads are quarantined and rights default to hold',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/PRIVATE_STORAGE_DIR/);assert.match(s,/unknown','unknown','hold/);assert.match(s,/private_file_objects/)});
 test('notes are owner scoped and private by default',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/WHERE user_id=\$1/);assert.match(s,/visibility[\s\S]*private/)});
@@ -22,7 +22,7 @@ test('department creation and assignments are owner-controlled and audited',()=>
 test('dashboard exposes real member and staff administration actions',()=>{const s=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(s,/loadAdminMembers/);assert.match(s,/loadAdminStaff/);assert.match(s,/member-roles/);assert.match(s,/department-assign/) });
 
 
-test('admin access is owner-granted, account-backed, and revocable',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/api\/auth\/me/);assert.match(s,/SELECT account_type,status FROM qayyum\.users WHERE id=\$1/);assert.match(s,/api\/admin\/members\/:id\/access/);assert.match(s,/account_type=\$2,status='active'/);assert.match(s,/admin_access_granted/);assert.match(s,/admin_access_revoked/);assert.match(s,/ownerOnly/)});
+test('admin access is owner-granted, account-backed, and revocable',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/api\/auth\/me/);assert.match(s,/SELECT account_type,status,token_version/);assert.match(s,/api\/admin\/members\/:id\/access/);assert.match(s,/account_type=\$2,status='active'/);assert.match(s,/admin_access_granted/);assert.match(s,/admin_access_revoked/);assert.match(s,/ownerOnly/)});
 test('owner center is not rendered for ordinary members or administrators',()=>{const s=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(s,/key==='dashboard'&&currentSession\?\.accountType!=='owner'/);assert.match(s,/key==='admin'&&!currentSession\?\.isAdmin/);assert.match(s,/a\[href="\#dashboard"\]/)});
 
 
@@ -240,4 +240,58 @@ test('public ID migration initializes the sequence within its configured minimum
   const forward=fs.readFileSync(path.join(root,'database/029_public_id_sequence_bounds.sql'),'utf8');
   assert.match(forward,/MINVALUE 100000 MAXVALUE 999999/);
   assert.match(forward,/GREATEST\(\s*100000/);
+});
+
+test('JWT sessions are invalidated after password, role, or account-status changes',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/claims\.token_version\?\?0/);
+ assert.match(s,/token_version=token_version\+1/);
+ assert.match(s,/api\/auth\/logout-all/);
+});
+test('scientific work publication is owner-only',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/api\/admin\/works\/:id\/publish',auth,ownerOnly/);
+});
+test('human file reviewers cannot mark a file malware-clean; approvals require stored scanner result',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/api\/admin\/files\/:id\/review',auth,ownerOnly/);
+ assert.match(s,/automated_malware_scan_required/);
+ assert.doesNotMatch(s,/UPDATE qayyum\.private_file_objects SET scan_status=\$2/);
+});
+
+test('privileged API requires encrypted TOTP enrollment and recent step-up',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/createCipheriv\('aes-256-gcm'/);
+ assert.match(s,/createDecipheriv\('aes-256-gcm'/);
+ assert.match(s,/api\/security\/mfa\/totp\/enroll/);
+ assert.match(s,/api\/security\/mfa\/totp\/step-up/);
+ assert.match(s,/mfa_enrollment_required/);
+ assert.match(s,/mfa_step_up_required/);
+ assert.match(s,/\(Date\.now\(\)\/1000-Number\(req\.user\.mfa_at\)\)<=900/);
+});
+
+test('MFA verification endpoints are rate limited and step-up expires after a short freshness window',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/const mfaRateLimit=rateLimit/);
+ assert.match(s,/mfa\/totp\/verify',auth,mfaRateLimit/);
+ assert.match(s,/mfa\/totp\/step-up',auth,mfaRateLimit/);
+ assert.match(s,/<=900/);
+});
+
+test('password changes revoke sessions atomically and published content edits require owner approval',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ const password=s.slice(s.indexOf("app.patch('/api/profile/password'"),s.indexOf("app.get('/api/profile/avatar'"));
+ assert.match(password,/BEGIN/);
+ assert.match(password,/token_version=token_version\+1/);
+ assert.match(password,/sessionsRevoked:true/);
+ assert.match(s,/owner_approval_required_for_published_content/);
+});
+
+test('MFA recovery codes are stored as hashes and consumed once',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/mfa\/totp\/recovery-codes/);
+ assert.match(s,/mfa_recovery_codes_generated/);
+ assert.match(s,/public_key_data/);
+ assert.match(s,/hashes\.filter\(x=>x!==hash\)/);
+ assert.match(s,/invalid_totp_or_recovery_code/);
 });
