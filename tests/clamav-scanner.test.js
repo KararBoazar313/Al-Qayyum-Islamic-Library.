@@ -110,3 +110,13 @@ test('invalid configured size ceiling fails closed', async () => {
     error => error.code === 'clamav_invalid_size_configuration'
   );
 });
+
+test('non-canonical OK-like text is not accepted as a clean verdict', async () => {
+  const fake = await fakeClam('untrusted proxy says OK');
+  try {
+    await assert.rejects(
+      scanWithClamAV(Buffer.from('%PDF-test'), { host: fake.host, port: fake.port }),
+      error => error.code === 'clamav_scan_error'
+    );
+  } finally { await fake.close(); }
+});
