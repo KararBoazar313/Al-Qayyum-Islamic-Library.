@@ -52,7 +52,7 @@ test('encrypted PostgreSQL backup can be decrypted, listed and restored into a s
   const dumpPath = path.join(tempDir, 'backup.dump');
   try {
     await fs.writeFile(dumpPath, decrypted, { mode: 0o600 });
-    run('pg_restore-16', ['--no-owner', '--no-acl', '--dbname', target.toString(), dumpPath], env);
+    run('/usr/lib/postgresql/16/bin/pg_restore', ['--no-owner', '--no-acl', '--dbname', target.toString(), dumpPath], env);
     const restored = run('psql', ['--no-psqlrc', '--tuples-only', '--no-align', '--set', 'ON_ERROR_STOP=1',
       '--dbname', target.toString(), '--command',
       "SELECT string_agg(id::text || ':' || label, ',' ORDER BY id) FROM public.backup_restore_probe;"
