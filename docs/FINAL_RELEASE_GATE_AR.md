@@ -18,7 +18,7 @@
 ## تغييرات كود/قاعدة بيانات قيد التحقق
 
 - [ ] إصلاح معالج أخطاء بث الملفات واختباره.
-- [ ] تطبيق migrations `027_security_and_index_cleanup.sql` و`028_research_schema_compatibility.sql` بعد نجاح الاختبارات.
+- [ ] تطبيق migrations `027_security_and_index_cleanup.sql` و`028_research_schema_compatibility.sql` و`029_public_id_sequence_bounds.sql` و`029_public_id_sequence_bounds.sql` بعد نجاح الاختبارات.
 - [ ] إصلاح اختلاف migrations 009 و010 حتى تعمل قاعدة جديدة من الصفر، ثم التحقق من جميع migrations على PostgreSQL 17 معزول.
 - [ ] اختبار واجهة الهاتف والمالك عبر Playwright.
 - [ ] إعادة تشغيل فاحص الأداء والأمان بعد تطبيق migrations.
