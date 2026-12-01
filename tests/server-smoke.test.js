@@ -286,3 +286,12 @@ test('password changes revoke sessions atomically and published content edits re
  assert.match(password,/sessionsRevoked:true/);
  assert.match(s,/owner_approval_required_for_published_content/);
 });
+
+test('MFA recovery codes are stored as hashes and consumed once',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/mfa\/totp\/recovery-codes/);
+ assert.match(s,/mfa_recovery_codes_generated/);
+ assert.match(s,/public_key_data/);
+ assert.match(s,/hashes\.filter\(x=>x!==hash\)/);
+ assert.match(s,/invalid_totp_or_recovery_code/);
+});
