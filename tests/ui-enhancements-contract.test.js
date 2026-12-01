@@ -59,3 +59,14 @@ test('reduced motion is respected', () => {
   assert.ok(js.includes('prefers-reduced-motion: reduce'));
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
 });
+
+test('password visibility, six-cell OTP and reusable dialog patterns are wired', () => {
+  assert.ok(js.includes('installPasswordToggles'));
+  assert.ok(js.includes('button.dataset.passwordToggle'));
+  assert.ok(js.includes('installOtpSlots'));
+  assert.ok(js.includes('qayyum-otp-slot'));
+  assert.ok(js.includes("input.value.replace(/\\\\D/g"));
+  assert.ok(js.includes('installDialogPatterns'));
+  assert.ok(css.includes('.qayyum-otp-slots'));
+  assert.ok(css.includes('dialog.qayyum-dialog-drawer[open]'));
+});
