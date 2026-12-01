@@ -1,7 +1,6 @@
 import net from 'node:net';
 
 const DEFAULT_TIMEOUT_MS = 15_000;
-// Stay below ClamAV clamd's common 25 MiB StreamMaxLength default.
 const DEFAULT_MAX_BYTES = 20 * 1024 * 1024;
 
 function scannerError(code, status = 503) {
@@ -14,11 +13,6 @@ function writeSocket(socket, chunk) {
   });
 }
 
-/**
- * Scan an in-memory PDF/EPUB buffer using ClamAV's clamd INSTREAM protocol.
- * No scanner configuration, protocol error, timeout, or unexpected response
- * is treated as a clean result: uploads fail closed.
- */
 export async function scanWithClamAV(buffer, options = {}) {
   const host = options.host ?? process.env.CLAMAV_HOST;
   const port = Number(options.port ?? process.env.CLAMAV_PORT ?? 3310);
@@ -65,14 +59,14 @@ export async function scanWithClamAV(buffer, options = {}) {
       const end = response.indexOf(0);
       if (end < 0) return;
       const verdict = response.subarray(0, end).toString('utf8').trim();
-      if (/\bOK$/i.test(verdict)) return finish(null, { status: 'clean', engine: 'clamav', verdict });
-      if (/\bFOUND$/i.test(verdict)) return finish(scannerError('clamav_infected_file_rejected', 422));
+      if (new RegExp('OK$','i').test(verdict)) return finish(null, { status: 'clean', engine: 'clamav', verdict });
+      if (new RegExp('FOUND$','i').test(verdict)) return finish(scannerError('clamav_infected_file_rejected', 422));
       finish(scannerError('clamav_scan_error', 502));
     });
 
     socket.once('connect', async () => {
       try {
-        await writeSocket(socket, Buffer.from('zINSTREAM\0', 'ascii'));
+        await writeSocket(socket, Buffer.from('zINSTREAM\\0', 'ascii'));
         const chunkSize = 64 * 1024;
         for (let offset = 0; offset < buffer.length; offset += chunkSize) {
           const chunk = buffer.subarray(offset, Math.min(offset + chunkSize, buffer.length));
