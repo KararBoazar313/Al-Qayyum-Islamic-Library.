@@ -213,3 +213,10 @@ test('migration 027 hardens trigger search paths and cleans duplicate and missin
   }
   assert.doesNotMatch(sql,/ENABLE ROW LEVEL SECURITY/);
 });
+
+test('migration runner prefers the integrated root migration directory and supports an explicit override',()=>{
+  const s=fs.readFileSync(path.join(root,'server/scripts/migrate.js'),'utf8');
+  assert.match(s,/process\.env\.QAYYUM_MIGRATIONS_DIR/);
+  assert.match(s,/path\.resolve\(scriptDir,'\.\.\/\.\.\/database'\)/);
+  assert.match(s,/path\.resolve\(scriptDir,'\.\.\/database'\)/);
+});
