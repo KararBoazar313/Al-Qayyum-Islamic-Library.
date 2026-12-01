@@ -34,8 +34,8 @@ test('encrypted PostgreSQL backup can be decrypted, listed and restored into a s
   const target = new URL(sourceUrl);
   target.pathname = '/qayyum_restore_target';
   const env = databaseEnv(sourceUrl);
-  run('createdb', ['qayyum_backup_source'], env);
-  run('createdb', ['qayyum_restore_target'], env);
+  run('createdb', ['--maintenance-db=postgres', 'qayyum_backup_source'], env);
+  run('createdb', ['--maintenance-db=postgres', 'qayyum_restore_target'], env);
   assert.equal(decodeURIComponent(source.pathname.replace(/^\//, '')), 'qayyum_backup_source');
 
   run('psql', ['--no-psqlrc', '--set', 'ON_ERROR_STOP=1', '--dbname', sourceUrl, '--command',
