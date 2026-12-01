@@ -114,7 +114,7 @@ export async function verifyPostgresCustomDump(dump) {
       throw Object.assign(new Error('postgres_dump_header_missing'), { status: 422 });
     }
     return {
-      entryCount: listing.split(String.fromCharCode(10)).filter(line => /^\\s*\\d+;/.test(line)).length
+      entryCount: listing.split(String.fromCharCode(10)).filter(line => /^\s*\d+;/.test(line)).length
     };
   } finally {
     await fs.rm(tempDir, { recursive: true, force: true });
