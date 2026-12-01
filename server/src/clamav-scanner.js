@@ -59,7 +59,75 @@ export async function scanWithClamAV(buffer, options = {}) {
       const end = response.indexOf(0);
       if (end < 0) return;
       const verdict = response.subarray(0, end).toString('utf8').trim();
-      if (new RegExp('OK$','i').test(verdict)) return finish(null, { status: 'clean', engine: 'clamav', verdict });
+      if (new RegExp('^stream:\\s*OK return finish(null, { status: 'clean', engine: 'clamav', verdict });
+      if (new RegExp('^stream:\\s*.+\\s+FOUND return finish(scannerError('clamav_infected_file_rejected', 422));
+      finish(scannerError('clamav_scan_error', 502));
+    });
+
+    socket.once('connect', async () => {
+      try {
+        await writeSocket(socket, Buffer.from('zINSTREAM\0', 'ascii'));
+        const chunkSize = 64 * 1024;
+        for (let offset = 0; offset < buffer.length; offset += chunkSize) {
+          const chunk = buffer.subarray(offset, Math.min(offset + chunkSize, buffer.length));
+          const size = Buffer.allocUnsafe(4);
+          size.writeUInt32BE(chunk.length, 0);
+          await writeSocket(socket, size);
+          await writeSocket(socket, chunk);
+        }
+        await writeSocket(socket, Buffer.alloc(4));
+      } catch {
+        finish(scannerError('clamav_stream_failed', 503));
+      }
+    });
+  });
+}
+,'i').test(verdict)) return finish(null, { status: 'clean', engine: 'clamav', verdict });
+      if (new RegExp('FOUND$','i').test(verdict)) return finish(scannerError('clamav_infected_file_rejected', 422));
+      finish(scannerError('clamav_scan_error', 502));
+    });
+
+    socket.once('connect', async () => {
+      try {
+        await writeSocket(socket, Buffer.from('zINSTREAM\0', 'ascii'));
+        const chunkSize = 64 * 1024;
+        for (let offset = 0; offset < buffer.length; offset += chunkSize) {
+          const chunk = buffer.subarray(offset, Math.min(offset + chunkSize, buffer.length));
+          const size = Buffer.allocUnsafe(4);
+          size.writeUInt32BE(chunk.length, 0);
+          await writeSocket(socket, size);
+          await writeSocket(socket, chunk);
+        }
+        await writeSocket(socket, Buffer.alloc(4));
+      } catch {
+        finish(scannerError('clamav_stream_failed', 503));
+      }
+    });
+  });
+}
+,'i').test(verdict)) return finish(scannerError('clamav_infected_file_rejected', 422));
+      finish(scannerError('clamav_scan_error', 502));
+    });
+
+    socket.once('connect', async () => {
+      try {
+        await writeSocket(socket, Buffer.from('zINSTREAM\0', 'ascii'));
+        const chunkSize = 64 * 1024;
+        for (let offset = 0; offset < buffer.length; offset += chunkSize) {
+          const chunk = buffer.subarray(offset, Math.min(offset + chunkSize, buffer.length));
+          const size = Buffer.allocUnsafe(4);
+          size.writeUInt32BE(chunk.length, 0);
+          await writeSocket(socket, size);
+          await writeSocket(socket, chunk);
+        }
+        await writeSocket(socket, Buffer.alloc(4));
+      } catch {
+        finish(scannerError('clamav_stream_failed', 503));
+      }
+    });
+  });
+}
+,'i').test(verdict)) return finish(null, { status: 'clean', engine: 'clamav', verdict });
       if (new RegExp('FOUND$','i').test(verdict)) return finish(scannerError('clamav_infected_file_rejected', 422));
       finish(scannerError('clamav_scan_error', 502));
     });
