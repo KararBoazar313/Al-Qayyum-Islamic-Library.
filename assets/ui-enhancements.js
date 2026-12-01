@@ -49,6 +49,9 @@
     const page = document.getElementById('pageView');
     if (page) pageObserver.observe(page, { childList: true, subtree: true });
     installThemeSettings();
+    installPasswordToggles();
+    installOtpSlots();
+    installDialogPatterns();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observePage, { once: true });
   else observePage();
@@ -166,6 +169,74 @@
   }
   window.QayyumUI=Object.freeze({setTheme,applyTheme,presenceDot,avatarGroup});
 
+
+  // Password visibility controls are delegated so they work on login and registration forms.
+  function installPasswordToggles() {
+    if (document.documentElement.dataset.passwordTogglesReady) return;
+    document.documentElement.dataset.passwordTogglesReady = '1';
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-password-toggle]');
+      if (!button) return;
+      const input = document.getElementById(button.dataset.passwordToggle);
+      if (!input) return;
+      const visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(visible));
+      button.setAttribute('aria-label', visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+      button.title = visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور';
+      input.focus({ preventScroll: true });
+    });
+  }
+
+  // Six visible OTP cells backed by the original accessible one-time-code input.
+  function installOtpSlots() {
+    document.querySelectorAll('input[autocomplete="one-time-code"]:not([data-otp-ready])').forEach(input => {
+      input.dataset.otpReady = '1';
+      input.inputMode = 'numeric';
+      input.maxLength = 6;
+      input.pattern = '[0-9]{6}';
+      const host = document.createElement('div');
+      host.className = 'qayyum-otp-control';
+      host.setAttribute('dir', 'ltr');
+      const slots = document.createElement('div');
+      slots.className = 'qayyum-otp-slots';
+      slots.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 6; i++) {
+        const cell = document.createElement('span');
+        cell.className = 'qayyum-otp-slot';
+        slots.append(cell);
+      }
+      input.parentNode.insertBefore(host, input);
+      host.append(input, slots);
+      input.classList.add('qayyum-otp-native');
+      const paint = () => {
+        const cells = slots.querySelectorAll('.qayyum-otp-slot');
+        [...cells].forEach((cell, index) => {
+          cell.textContent = input.value[index] || '';
+          cell.classList.toggle('is-current', index === input.value.length && input.value.length < 6);
+        });
+      };
+      input.addEventListener('input', () => {
+        const clean = input.value.replace(/\\D/g, '').slice(0, 6);
+        if (input.value !== clean) input.value = clean;
+        paint();
+      });
+      input.addEventListener('focus', paint);
+      input.addEventListener('blur', paint);
+      host.addEventListener('click', () => input.focus());
+      paint();
+    });
+  }
+
+  // Reusable native dialog helpers: modal by default, bottom-sheet presentation on phones.
+  function installDialogPatterns() {
+    document.querySelectorAll('dialog').forEach(dialog => {
+      dialog.classList.add('qayyum-dialog');
+      if (dialog.id === 'languageDialog' || dialog.hasAttribute('data-ui-sheet')) dialog.classList.add('qayyum-sheet');
+      if (dialog.hasAttribute('data-ui-drawer')) dialog.classList.add('qayyum-dialog-drawer');
+    });
+  }
+
   function boot() {
     document.getElementById('languageDialog')?.classList.add('qayyum-sheet');
     installAccountMenu();
@@ -176,6 +247,6 @@
     installThemeSettings();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
-  const homeObserver=new MutationObserver(()=>{installAccountMenu();installNavigationDrawer();installMarquee();installSearchCombobox();installTextScramble();});
+  const homeObserver=new MutationObserver(()=>{installAccountMenu();installNavigationDrawer();installMarquee();installSearchCombobox();installTextScramble();installPasswordToggles();installOtpSlots();installDialogPatterns();});
   if(document.body)homeObserver.observe(document.body,{childList:true,subtree:true});
 })();
