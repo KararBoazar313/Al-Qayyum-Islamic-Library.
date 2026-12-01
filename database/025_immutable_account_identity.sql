@@ -13,10 +13,10 @@ CREATE SEQUENCE IF NOT EXISTS qayyum.user_public_id_seq
   START WITH 100000 INCREMENT BY 1 MINVALUE 100000 MAXVALUE 999999 NO CYCLE;
 SELECT setval(
   'qayyum.user_public_id_seq',
-  GREATEST(99999, COALESCE((
+  GREATEST(100000, COALESCE((
     SELECT MAX(public_id::bigint) FROM qayyum.users
     WHERE public_id ~ '^[0-9]{6}$' AND public_id::bigint BETWEEN 100000 AND 999999
-  ), 99999)),
+  ), 100000)),
   true
 );
 ALTER SEQUENCE qayyum.user_public_id_seq MAXVALUE 999999 NO CYCLE;
