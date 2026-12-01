@@ -1,0 +1,34 @@
+name: API Docker image build
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "Dockerfile.api"
+      - "server/**"
+      - "database/**"
+      - "app.js"
+      - "index.html"
+      - "styles.css"
+      - "tests/**"
+      - ".github/workflows/docker-api-build.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile.api"
+      - "server/**"
+      - "database/**"
+      - "app.js"
+      - "index.html"
+      - "styles.css"
+      - "tests/**"
+      - ".github/workflows/docker-api-build.yml"
+
+jobs:
+  docker-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image and run its embedded checks
+        run: docker build --file Dockerfile.api --tag qayyum-api:ci .
