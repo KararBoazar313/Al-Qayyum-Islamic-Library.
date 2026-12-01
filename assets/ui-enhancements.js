@@ -217,7 +217,7 @@
         });
       };
       input.addEventListener('input', () => {
-        const clean = input.value.replace(/\\D/g, '').slice(0, 6);
+        const clean = input.value.replace(/\D/g, '').slice(0, 6);
         if (input.value !== clean) input.value = clean;
         paint();
       });
