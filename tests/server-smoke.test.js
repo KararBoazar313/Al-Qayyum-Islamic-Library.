@@ -277,3 +277,12 @@ test('MFA verification endpoints are rate limited and step-up expires after a sh
  assert.match(s,/mfa\/totp\/step-up',auth,mfaRateLimit/);
  assert.match(s,/Number\(req\.user\.mfa_at\)\)\)<=900/);
 });
+
+test('password changes revoke sessions atomically and published content edits require owner approval',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ const password=s.slice(s.indexOf("app.patch('/api/profile/password'"),s.indexOf("app.get('/api/profile/avatar'"));
+ assert.match(password,/BEGIN/);
+ assert.match(password,/token_version=token_version\+1/);
+ assert.match(password,/sessionsRevoked:true/);
+ assert.match(s,/owner_approval_required_for_published_content/);
+});
