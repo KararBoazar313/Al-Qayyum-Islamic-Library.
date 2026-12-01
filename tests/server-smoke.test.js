@@ -232,3 +232,12 @@ test('research migrations reconcile the legacy platform schema with the current 
   assert.match(m28,/ADD COLUMN IF NOT EXISTS user_id/);
   assert.match(m28,/ADD COLUMN IF NOT EXISTS section_kind/);
 });
+
+test('public ID migration initializes the sequence within its configured minimum',()=>{
+  const sql=fs.readFileSync(path.join(root,'database/025_immutable_account_identity.sql'),'utf8');
+  assert.match(sql,/GREATEST\(100000, COALESCE/);
+  assert.doesNotMatch(sql,/GREATEST\(99999, COALESCE/);
+  const forward=fs.readFileSync(path.join(root,'database/029_public_id_sequence_bounds.sql'),'utf8');
+  assert.match(forward,/MINVALUE 100000 MAXVALUE 999999/);
+  assert.match(forward,/GREATEST\(100000/);
+});
