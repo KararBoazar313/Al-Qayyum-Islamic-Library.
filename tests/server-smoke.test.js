@@ -22,7 +22,7 @@ test('department creation and assignments are owner-controlled and audited',()=>
 test('dashboard exposes real member and staff administration actions',()=>{const s=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(s,/loadAdminMembers/);assert.match(s,/loadAdminStaff/);assert.match(s,/member-roles/);assert.match(s,/department-assign/) });
 
 
-test('admin access is owner-granted, account-backed, and revocable',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/api\/auth\/me/);assert.match(s,/SELECT account_type,status FROM qayyum\.users WHERE id=\$1/);assert.match(s,/api\/admin\/members\/:id\/access/);assert.match(s,/account_type=\$2,status='active'/);assert.match(s,/admin_access_granted/);assert.match(s,/admin_access_revoked/);assert.match(s,/ownerOnly/)});
+test('admin access is owner-granted, account-backed, and revocable',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/api\/auth\/me/);assert.match(s,/SELECT account_type,status,token_version/);assert.match(s,/api\/admin\/members\/:id\/access/);assert.match(s,/account_type=\$2,status='active'/);assert.match(s,/admin_access_granted/);assert.match(s,/admin_access_revoked/);assert.match(s,/ownerOnly/)});
 test('owner center is not rendered for ordinary members or administrators',()=>{const s=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(s,/key==='dashboard'&&currentSession\?\.accountType!=='owner'/);assert.match(s,/key==='admin'&&!currentSession\?\.isAdmin/);assert.match(s,/a\[href="\#dashboard"\]/)});
 
 
@@ -257,4 +257,15 @@ test('human file reviewers cannot mark a file malware-clean; approvals require s
  assert.match(s,/api\/admin\/files\/:id\/review',auth,ownerOnly/);
  assert.match(s,/automated_malware_scan_required/);
  assert.doesNotMatch(s,/UPDATE qayyum\.private_file_objects SET scan_status=\$2/);
+});
+
+test('privileged API requires encrypted TOTP enrollment and recent step-up',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/createCipheriv\('aes-256-gcm'/);
+ assert.match(s,/createDecipheriv\('aes-256-gcm'/);
+ assert.match(s,/api\/security\/mfa\/totp\/enroll/);
+ assert.match(s,/api\/security\/mfa\/totp\/step-up/);
+ assert.match(s,/mfa_enrollment_required/);
+ assert.match(s,/mfa_step_up_required/);
+ assert.match(s,/\(Date\.now\(\)\/1000-Number\(req\.user\.mfa_at\)\)<=900/);
 });
