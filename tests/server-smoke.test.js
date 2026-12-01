@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
+import crypto from 'node:crypto';import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
 const root=path.resolve(import.meta.dirname||'.','..');
 test('owner bootstrap verifies Supabase TLS with the configured CA certificate',()=>{const s=fs.readFileSync(path.join(root,'server/src/bootstrap-owner.js'),'utf8');assert.match(s,/SUPABASE_CA_CERT/);assert.match(s,/rejectUnauthorized:true/);assert.match(s,/sslmode/)});
 test('server enforces JWT secret configuration',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/JWT_SECRET.*length<32/)});
