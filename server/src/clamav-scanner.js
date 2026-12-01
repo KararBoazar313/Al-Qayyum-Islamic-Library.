@@ -70,7 +70,7 @@ export async function scanWithClamAV(buffer, options = {}) {
 
     socket.once('connect', async () => {
       try {
-        await writeSocket(socket, Buffer.from('zINSTREAM\\0', 'ascii'));
+        await writeSocket(socket, Buffer.from('zINSTREAM\0', 'ascii'));
         const chunkSize = 64 * 1024;
         for (let offset = 0; offset < buffer.length; offset += chunkSize) {
           const chunk = buffer.subarray(offset, Math.min(offset + chunkSize, buffer.length));
