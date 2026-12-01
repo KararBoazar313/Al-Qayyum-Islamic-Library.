@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { createEncryptedPostgresDump, backupKey } from './backup-service.js';
+import { createEncryptedPostgresDump, backupKey, storeEncryptedBackup } from './backup-service.js';
 
 const LOCK_ID = '4815162342';
 const CHECK_INTERVAL_MS = 5 * 60 * 1000;
@@ -35,8 +35,7 @@ async function createScheduledBackup({ pool, objectStorage, policy }) {
   let objectKey = null;
   try {
     const payload = await createEncryptedPostgresDump();
-    objectKey = crypto.randomUUID();
-    await objectStorage.put(objectKey, payload, 'application/vnd.qayyum.encrypted-postgres-backup');
+    objectKey = await storeEncryptedBackup(objectStorage, crypto.randomUUID(), payload);
     const checksum = crypto.createHash('sha256').update(payload).digest('hex');
     await pool.query(
       "UPDATE qayyum.backup_runs SET status='succeeded',completed_at=now(),storage_object_key=$2,checksum_sha256=$3,byte_size=$4,result_note='اكتملت النسخة المجدولة المشفرة' WHERE id=$1",
@@ -68,7 +67,7 @@ async function createScheduledBackup({ pool, objectStorage, policy }) {
 
 export function startBackupScheduler({ pool, objectStorage, enabled = process.env.BACKUP_SCHEDULER_ENABLED }) {
   if (enabled === 'false') return null;
-  if (!process.env.DATABASE_URL || objectStorage?.mode === 'local' || !process.env.BACKUP_ENCRYPTION_KEY) {
+  if (!process.env.DATABASE_URL || !['rapidfile', 's3'].includes(objectStorage?.mode) || !process.env.BACKUP_ENCRYPTION_KEY) {
     console.warn('[BACKUP_SCHEDULER_DISABLED] Durable database, private object storage, and BACKUP_ENCRYPTION_KEY are required.');
     return null;
   }

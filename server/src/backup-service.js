@@ -93,3 +93,14 @@ export async function verifyPostgresCustomDump(dump) {
   if (!listing.includes('Dumped from database version') || !listing.includes('Dumped by pg_dump version')) throw Object.assign(new Error('postgres_dump_header_missing'), { status: 422 });
   return { entryCount: listing.split(String.fromCharCode(10)).filter(line => /^\\s*\\d+;/.test(line)).length };
 }
+
+
+// Persist the provider's canonical object identifier. Some providers (for example Rapidfile)
+// return an ID different from the requested upload name; reads and deletes must use that ID.
+export async function storeEncryptedBackup(objectStorage, requestedKey, payload) {
+  const storedKey = await objectStorage.put(requestedKey, payload, 'application/vnd.qayyum.encrypted-postgres-backup');
+  if (typeof storedKey !== 'string' || !storedKey.trim()) {
+    throw Object.assign(new Error('backup_storage_did_not_return_object_id'), { status: 502 });
+  }
+  return storedKey;
+}
