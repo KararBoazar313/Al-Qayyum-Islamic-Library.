@@ -220,3 +220,15 @@ test('migration runner prefers the integrated root migration directory and suppo
   assert.match(s,/path\.resolve\(scriptDir,'\.\.\/\.\.\/database'\)/);
   assert.match(s,/path\.resolve\(scriptDir,'\.\.\/database'\)/);
 });
+
+test('research migrations reconcile the legacy platform schema with the current API contract',()=>{
+  const m9=fs.readFileSync(path.join(root,'database/009_user_research_projects.sql'),'utf8');
+  const m10=fs.readFileSync(path.join(root,'database/010_research_structure_sources.sql'),'utf8');
+  const m28=fs.readFileSync(path.join(root,'database/028_research_schema_compatibility.sql'),'utf8');
+  assert.match(m9,/ADD COLUMN IF NOT EXISTS user_id/);
+  assert.match(m9,/owner_user_id DROP NOT NULL/);
+  assert.match(m9,/project_type/);
+  assert.match(m10,/ADD COLUMN IF NOT EXISTS section_kind/);
+  assert.match(m28,/ADD COLUMN IF NOT EXISTS user_id/);
+  assert.match(m28,/ADD COLUMN IF NOT EXISTS section_kind/);
+});
