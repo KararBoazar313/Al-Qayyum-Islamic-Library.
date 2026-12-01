@@ -252,6 +252,14 @@ test('scientific work publication is owner-only',()=>{
  const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
  assert.match(s,/api\/admin\/works\/:id\/publish',auth,ownerOnly/);
 });
+
+test('production book uploads fail closed before Multer buffers an unscanned file',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/const requireProductionMalwareScanner=\(req,res,next\)=>\{\\s*if\(process\.env\.NODE_ENV==='production'\)return res\.status\(503\)\.json\(\{error:'secure_file_scanner_unavailable'/);
+ assert.match(s,/app\.post\('\/api\/catalog\/submissions',auth,requireProductionMalwareScanner,upload\.single\('file'\)/);
+ assert.match(s,/app\.post\('\/api\/files',auth,requireProductionMalwareScanner,upload\.single\('file'\)/);
+});
+
 test('human file reviewers cannot mark a file malware-clean; approvals require stored scanner result',()=>{
  const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
  assert.match(s,/api\/admin\/files\/:id\/review',auth,ownerOnly/);
