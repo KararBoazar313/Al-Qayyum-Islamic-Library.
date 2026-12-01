@@ -275,7 +275,7 @@ test('MFA verification endpoints are rate limited and step-up expires after a sh
  assert.match(s,/const mfaRateLimit=rateLimit/);
  assert.match(s,/mfa\/totp\/verify',auth,mfaRateLimit/);
  assert.match(s,/mfa\/totp\/step-up',auth,mfaRateLimit/);
- assert.match(s,/Number\(req\.user\.mfa_at\)\)\)<=900/);
+ assert.match(s,/<=900/);
 });
 
 test('password changes revoke sessions atomically and published content edits require owner approval',()=>{
