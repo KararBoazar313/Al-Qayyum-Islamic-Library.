@@ -49,8 +49,8 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qayyum_backup_source?sslmode=disable
       BACKUP_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
       PGSSLMODE: disable
-      PG_DUMP_BIN: pg_dump-16
-      PG_RESTORE_BIN: pg_restore-16
+      PG_DUMP_BIN: /usr/lib/postgresql/16/bin/pg_dump
+      PG_RESTORE_BIN: /usr/lib/postgresql/16/bin/pg_restore
     steps:
       - name: Checkout
         uses: actions/checkout@v4
