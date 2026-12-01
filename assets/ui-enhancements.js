@@ -103,7 +103,7 @@
     const close=()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');scrim.hidden=true;};
     const open=()=>{nav.classList.add('open');toggle.setAttribute('aria-expanded','true');scrim.hidden=false;};
     scrim.hidden=true;
-    toggle.addEventListener('click',e=>{e.stopImmediatePropagation();nav.classList.contains('open')?close():open();});
+    toggle.addEventListener('click',e=>{e.stopImmediatePropagation();nav.classList.contains('open')?close():open();},true);
     scrim.addEventListener('click',close);
     nav.addEventListener('click',e=>{if(e.target.closest('a'))close();});
     document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
