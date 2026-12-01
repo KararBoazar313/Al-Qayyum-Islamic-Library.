@@ -241,3 +241,20 @@ test('public ID migration initializes the sequence within its configured minimum
   assert.match(forward,/MINVALUE 100000 MAXVALUE 999999/);
   assert.match(forward,/GREATEST\(\s*100000/);
 });
+
+test('JWT sessions are invalidated after password, role, or account-status changes',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/claims\.token_version\?\?0/);
+ assert.match(s,/token_version=token_version\+1/);
+ assert.match(s,/api\/auth\/logout-all/);
+});
+test('scientific work publication is owner-only',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/api\/admin\/works\/:id\/publish',auth,ownerOnly/);
+});
+test('human file reviewers cannot mark a file malware-clean; approvals require stored scanner result',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/api\/admin\/files\/:id\/review',auth,ownerOnly/);
+ assert.match(s,/automated_malware_scan_required/);
+ assert.doesNotMatch(s,/UPDATE qayyum\.private_file_objects SET scan_status=\$2/);
+});
