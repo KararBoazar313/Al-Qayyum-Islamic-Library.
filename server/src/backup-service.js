@@ -1,5 +1,8 @@
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 
 const MAGIC = Buffer.from('QYB1');
 const MAX_BACKUP_BYTES = Number(process.env.MAX_BACKUP_BYTES || 2 * 1024 * 1024 * 1024);
@@ -80,18 +83,42 @@ export async function createEncryptedPostgresDump() {
 
 export async function verifyPostgresCustomDump(dump) {
   if (!Buffer.isBuffer(dump) || dump.length < 5) throw Object.assign(new Error('invalid_postgres_dump'), { status: 400 });
-  const chunks = [], errors = []; let outputBytes = 0;
-  await new Promise((resolve, reject) => {
-    const child = spawn(process.env.PG_RESTORE_BIN || 'pg_restore', ['--list', '-'], { env: databaseEnvironment(), stdio: ['pipe', 'pipe', 'pipe'] });
-    child.stdout.on('data', chunk => { outputBytes += chunk.length; if (outputBytes <= 65536) chunks.push(chunk); });
-    child.stderr.on('data', chunk => { if (errors.reduce((n, part) => n + part.length, 0) < 8192) errors.push(chunk); });
-    child.on('error', error => reject(Object.assign(error, { status: 503, message: error.code === 'ENOENT' ? 'pg_restore_not_installed' : error.message })));
-    child.on('close', code => code === 0 ? resolve() : reject(Object.assign(new Error('pg_restore_validation_failed: ' + Buffer.concat(errors).toString('utf8').slice(0, 1200)), { status: 422 })));
-    child.stdin.on('error', () => {}); child.stdin.end(dump);
-  });
-  const listing = Buffer.concat(chunks).toString('utf8');
-  if (!listing.includes('Dumped from database version') || !listing.includes('Dumped by pg_dump version')) throw Object.assign(new Error('postgres_dump_header_missing'), { status: 422 });
-  return { entryCount: listing.split(String.fromCharCode(10)).filter(line => /^\s*\d+;/.test(line)).length };
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'qayyum-pg-restore-'));
+  const dumpPath = path.join(tempDir, 'backup.dump');
+  try {
+    await fs.writeFile(dumpPath, dump, { mode: 0o600 });
+    const chunks = [], errors = [];
+    let outputBytes = 0;
+    await new Promise((resolve, reject) => {
+      const child = spawn(process.env.PG_RESTORE_BIN || 'pg_restore', ['--list', dumpPath], {
+        env: databaseEnvironment(),
+        stdio: ['ignore', 'pipe', 'pipe']
+      });
+      child.stdout.on('data', chunk => {
+        outputBytes += chunk.length;
+        if (outputBytes <= 65536) chunks.push(chunk);
+      });
+      child.stderr.on('data', chunk => {
+        if (errors.reduce((n, part) => n + part.length, 0) < 8192) errors.push(chunk);
+      });
+      child.on('error', error => reject(Object.assign(error, {
+        status: 503,
+        message: error.code === 'ENOENT' ? 'pg_restore_not_installed' : error.message
+      })));
+      child.on('close', code => code === 0
+        ? resolve()
+        : reject(Object.assign(new Error('pg_restore_validation_failed: ' + Buffer.concat(errors).toString('utf8').slice(0, 1200)), { status: 422 })));
+    });
+    const listing = Buffer.concat(chunks).toString('utf8');
+    if (!listing.includes('Dumped from database version') || !listing.includes('Dumped by pg_dump version')) {
+      throw Object.assign(new Error('postgres_dump_header_missing'), { status: 422 });
+    }
+    return {
+      entryCount: listing.split(String.fromCharCode(10)).filter(line => /^\\s*\\d+;/.test(line)).length
+    };
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true });
+  }
 }
 
 
