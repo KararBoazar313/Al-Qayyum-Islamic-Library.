@@ -28,7 +28,7 @@ export async function scanWithClamAV(buffer, options = {}) {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
     throw scannerError('invalid_scan_payload', 400);
   }
-  if (buffer.length > maxBytes) {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) {\n    throw scannerError('clamav_invalid_size_configuration', 503);\n  }\n  if (buffer.length > maxBytes) {
     throw scannerError('clamav_upload_size_limit_exceeded', 413);
   }
   if (typeof host !== 'string' || !host.trim() || !Number.isInteger(port) || port < 1 || port > 65535) {
