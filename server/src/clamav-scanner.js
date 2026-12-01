@@ -1,7 +1,8 @@
 import net from 'node:net';
 
 const DEFAULT_TIMEOUT_MS = 15_000;
-const DEFAULT_MAX_BYTES = 50 * 1024 * 1024;
+// Stay below ClamAV clamd's common 25 MiB StreamMaxLength default.
+const DEFAULT_MAX_BYTES = 20 * 1024 * 1024;
 
 function scannerError(code, status = 503) {
   return Object.assign(new Error(code), { code, status });
