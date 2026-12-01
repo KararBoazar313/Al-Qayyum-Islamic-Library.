@@ -94,3 +94,19 @@ test('unexpected connection close fails closed', async () => {
     );
   } finally { await fake.close(); }
 });
+
+test('connection refusal fails closed as unavailable', async () => {
+  const fake = await fakeClam('stream: OK');
+  await fake.close();
+  await assert.rejects(
+    scanWithClamAV(Buffer.from('%PDF-test'), { host: fake.host, port: fake.port, timeoutMs: 1000 }),
+    error => error.code === 'clamav_unavailable' || error.code === 'clamav_connection_closed_without_verdict'
+  );
+});
+
+test('invalid configured size ceiling fails closed', async () => {
+  await assert.rejects(
+    scanWithClamAV(Buffer.from('%PDF-test'), { host: '127.0.0.1', port: 1, maxBytes: Number.NaN }),
+    error => error.code === 'clamav_invalid_size_configuration'
+  );
+});
