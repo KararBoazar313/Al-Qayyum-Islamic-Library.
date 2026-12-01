@@ -1,0 +1,75 @@
+name: Backup safety checks
+
+on:
+  push:
+    branches: [fix/backup-provider-object-ids]
+    paths:
+      - "server/src/backup-service.js"
+      - "server/src/backup-scheduler.js"
+      - "server/src/private-object-storage.js"
+      - "server/src/index.js"
+      - "Dockerfile.api"
+      - "tests/backup-*.test.js"
+      - ".github/workflows/backup-safety.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "server/src/backup-service.js"
+      - "server/src/backup-scheduler.js"
+      - "server/src/private-object-storage.js"
+      - "server/src/index.js"
+      - "tests/backup-*.test.js"
+      - ".github/workflows/backup-safety.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-safety-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backup-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qayyum_backup_source?sslmode=disable
+      BACKUP_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      PGSSLMODE: disable
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install API dependencies
+        run: npm install --prefix server --no-audit --no-fund
+      - name: Syntax-check backup modules
+        run: |
+          node --check server/src/backup-service.js
+          node --check server/src/backup-scheduler.js
+          node --check server/src/private-object-storage.js
+          node --check server/src/index.js
+      - name: Run backup unit tests without production credentials
+        run: |
+          node --test tests/backup-service.test.js tests/backup-scheduler.test.js tests/backup-storage-id.test.js
+      - name: Install PostgreSQL client for isolated restore test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Test encrypted backup round-trip in isolated PostgreSQL databases
+        run: node --test tests/backup-restore.integration.test.js
