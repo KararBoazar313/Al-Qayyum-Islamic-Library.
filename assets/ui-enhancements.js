@@ -78,7 +78,7 @@
 
   // Click-operated account menu; no hover-only interaction.
   function installAccountMenu() {
-    const chip = document.querySelector('.top-tools .profile-chip');
+    const chip = document.querySelector('.top-tools a.profile-chip');
     if (!chip || chip.dataset.accountMenuReady) return;
     chip.dataset.accountMenuReady = '1';
     chip.outerHTML = '<div class="account-menu-wrap"><button class="profile-chip account-menu-trigger" id="accountMenuButton" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="accountMenu"><span class="profile-avatar" aria-hidden="true">♙</span><span><small>مرحباً بك</small><b>حسابك</b></span><span aria-hidden="true">⌄</span></button><div class="account-menu" id="accountMenu" role="menu" hidden><div class="account-menu-heading"><b>حساب مكتبة القيّوم</b><small>إدارة القراءة والإعدادات</small></div><a role="menuitem" href="#personal">مكتبتي الشخصية</a><a role="menuitem" href="#settings">الإعدادات والمظهر</a><a role="menuitem" href="#login">تسجيل الدخول</a><button role="menuitem" type="button" data-action="logout">تسجيل الخروج</button></div></div>';
@@ -140,8 +140,10 @@
 
   // Data-driven reusable components. Presence is only rendered when a real status is supplied.
   function presenceDot(status='offline') {
+    const aliases={online:'available',active:'available',idle:'away',dnd:'busy',unavailable:'offline'};
+    const normalized=aliases[String(status||'').toLowerCase()]||String(status||'').toLowerCase();
     const allowed=['available','away','busy','offline','warning'];
-    const safe=allowed.includes(status)?status:'offline';
+    const safe=allowed.includes(normalized)?normalized:'offline';
     const dot=document.createElement('span');
     dot.className='qayyum-presence-dot is-'+safe;
     dot.setAttribute('role','img');
