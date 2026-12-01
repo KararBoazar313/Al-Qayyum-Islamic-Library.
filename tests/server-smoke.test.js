@@ -239,5 +239,5 @@ test('public ID migration initializes the sequence within its configured minimum
   assert.doesNotMatch(sql,/GREATEST\(99999, COALESCE/);
   const forward=fs.readFileSync(path.join(root,'database/029_public_id_sequence_bounds.sql'),'utf8');
   assert.match(forward,/MINVALUE 100000 MAXVALUE 999999/);
-  assert.match(forward,/GREATEST\(100000/);
+  assert.match(forward,/GREATEST\(\s*100000/);
 });
