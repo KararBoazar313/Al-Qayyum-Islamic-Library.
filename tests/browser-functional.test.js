@@ -141,3 +141,56 @@ test('owner center: navigation, data loading, content submission and role protec
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test('mobile home and owner center fit the viewport and expose the compact navigation', { timeout: 120000 }, async () => {
+  const server = http.createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    const target = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
+    if (!target.startsWith(root)) { res.writeHead(403).end(); return; }
+    fs.readFile(target, (error, bytes) => {
+      if (error) { res.writeHead(404).end('not found'); return; }
+      res.writeHead(200, { 'content-type': mime[path.extname(target)] || 'application/octet-stream' });
+      res.end(bytes);
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch({ headless:true });
+  try {
+    const context = await browser.newContext({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true });
+    await context.addInitScript(() => { try { localStorage.setItem('qayyum-session-token','test-owner-token'); } catch {} });
+    const page = await context.newPage();
+    const pageErrors=[];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.route('https://al-qayyum-library-api-production.up.railway.app/**', async route => {
+      const p=new URL(route.request().url()).pathname;
+      const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','access-control-allow-headers':'authorization,content-type'};
+      if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers,body:''});return}
+      let body={};
+      if(p==='/api/auth/me') body={id:'owner-mobile-test',publicId:'313',displayName:'مالك الاختبار',accountType:'owner',isOwner:true,isAdmin:true};
+      else if(p==='/api/site/identity'||p==='/api/admin/site-identity') body={siteName:'مكتبة القيّوم',siteSubtitle:'مكتبة علمية',siteSlogan:'معرفة وإيمان',footerNote:'',hasLogo:false,hasEmblem:false,hasFavicon:false};
+      else if(p==='/api/admin/dashboard/stats') body={books:0,members:0,spaces:0,pending_reviews:0};
+      else if(p.startsWith('/api/admin/')) body={items:[],policies:[],runs:[],summary:{}};
+      await route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify(body)});
+    });
+    await page.goto(origin+'/index.html#home',{waitUntil:'domcontentloaded'});
+    await page.addStyleTag({content:'#qayyumIntro{display:none!important;pointer-events:none!important}'});
+    await page.locator('#homeView').waitFor({state:'visible'});
+    const homeMetrics=await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth}));
+    assert.ok(homeMetrics.documentWidth<=homeMetrics.viewport+1,'mobile homepage overflows horizontally: '+JSON.stringify(homeMetrics));
+    assert.equal(await page.locator('#menuToggle').isVisible(),true,'mobile menu toggle should be visible');
+    await page.locator('#menuToggle').click();
+    assert.equal(await page.locator('#mainNav').isVisible(),true,'mobile navigation should open');
+
+    await page.goto(origin+'/index.html#dashboard',{waitUntil:'domcontentloaded'});
+    await page.locator('.owner-layout').waitFor({state:'visible'});
+    const ownerMetrics=await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth}));
+    assert.ok(ownerMetrics.documentWidth<=ownerMetrics.viewport+1,'mobile owner center overflows horizontally: '+JSON.stringify(ownerMetrics));
+    assert.equal(await page.locator('.owner-sidebar').isVisible(),true,'owner navigation should remain reachable on mobile');
+    assert.deepEqual(pageErrors,[],'uncaught browser errors on mobile');
+    await context.close();
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});

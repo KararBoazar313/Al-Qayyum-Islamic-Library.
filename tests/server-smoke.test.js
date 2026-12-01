@@ -197,3 +197,47 @@ test('manual backup execution and verification are owner-only, encrypted and sto
  assert.match(service,/--format=custom/);
  assert.match(service,/pg_restore/);
 });
+
+test('error middleware delegates stream failures after headers are sent instead of writing a second response',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/app\.use\(\(err,req,res,next\)=>\{if\(res\.headersSent\|\|res\.destroyed\)return next\(err\)/);});
+
+test('migration 027 hardens trigger search paths and cleans duplicate and missing indexes',()=>{
+  const sql=fs.readFileSync(path.join(root,'database/027_security_and_index_cleanup.sql'),'utf8');
+  for(const fn of ['assign_public_user_id','enforce_account_username','enforce_immutable_public_user_id']) {
+    assert.match(sql,new RegExp('ALTER FUNCTION qayyum\\.'+fn+'\\(\\)[\\s\\S]*?SET search_path = pg_catalog, qayyum'));
+  }
+  for(const idx of ['idx_fk_hadith_grades_fc7cc699','idx_fk_hadith_variants_92600a1d','idx_fk_isnad_links_16fece56','idx_fk_isnads_b78a8e81','idx_fk_narrator_assessments_d7df494c','idx_fk_narrator_names_28ebd27a']) {
+    assert.ok(sql.includes('DROP INDEX IF EXISTS qayyum.'+idx), 'missing duplicate index cleanup: '+idx);
+  }
+  for(const idx of ['idx_content_entries_created_by','idx_content_entries_approved_by','idx_content_test_attempts_content_id','idx_site_identity_updated_by']) {
+    assert.ok(sql.includes('CREATE INDEX IF NOT EXISTS '+idx), 'missing FK index: '+idx);
+  }
+  assert.doesNotMatch(sql,/ENABLE ROW LEVEL SECURITY/);
+});
+
+test('migration runner prefers the integrated root migration directory and supports an explicit override',()=>{
+  const s=fs.readFileSync(path.join(root,'server/scripts/migrate.js'),'utf8');
+  assert.match(s,/process\.env\.QAYYUM_MIGRATIONS_DIR/);
+  assert.match(s,/path\.resolve\(scriptDir,'\.\.\/\.\.\/database'\)/);
+  assert.match(s,/path\.resolve\(scriptDir,'\.\.\/database'\)/);
+});
+
+test('research migrations reconcile the legacy platform schema with the current API contract',()=>{
+  const m9=fs.readFileSync(path.join(root,'database/009_user_research_projects.sql'),'utf8');
+  const m10=fs.readFileSync(path.join(root,'database/010_research_structure_sources.sql'),'utf8');
+  const m28=fs.readFileSync(path.join(root,'database/028_research_schema_compatibility.sql'),'utf8');
+  assert.match(m9,/ADD COLUMN IF NOT EXISTS user_id/);
+  assert.match(m9,/owner_user_id DROP NOT NULL/);
+  assert.match(m9,/project_type/);
+  assert.match(m10,/ADD COLUMN IF NOT EXISTS section_kind/);
+  assert.match(m28,/ADD COLUMN IF NOT EXISTS user_id/);
+  assert.match(m28,/ADD COLUMN IF NOT EXISTS section_kind/);
+});
+
+test('public ID migration initializes the sequence within its configured minimum',()=>{
+  const sql=fs.readFileSync(path.join(root,'database/025_immutable_account_identity.sql'),'utf8');
+  assert.match(sql,/GREATEST\(100000, COALESCE/);
+  assert.doesNotMatch(sql,/GREATEST\(99999, COALESCE/);
+  const forward=fs.readFileSync(path.join(root,'database/029_public_id_sequence_bounds.sql'),'utf8');
+  assert.match(forward,/MINVALUE 100000 MAXVALUE 999999/);
+  assert.match(forward,/GREATEST\(\s*100000/);
+});
