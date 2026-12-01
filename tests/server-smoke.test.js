@@ -197,3 +197,5 @@ test('manual backup execution and verification are owner-only, encrypted and sto
  assert.match(service,/--format=custom/);
  assert.match(service,/pg_restore/);
 });
+
+test('error middleware delegates stream failures after headers are sent instead of writing a second response',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/app\.use\(\(err,req,res,next\)=>\{if\(res\.headersSent\|\|res\.destroyed\)return next\(err\)/);});
