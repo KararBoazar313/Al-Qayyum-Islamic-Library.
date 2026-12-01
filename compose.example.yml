@@ -15,7 +15,7 @@ services:
       retries: 10
 
   clamav:
-    image: clamav/clamav:stable
+    image: clamav/clamav:1.5.5-debian13-slim
     restart: unless-stopped
     volumes:
       - qayyum_clamav_db:/var/lib/clamav
