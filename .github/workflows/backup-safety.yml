@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_PASSWORD: postgres
         ports:
@@ -49,8 +49,6 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qayyum_backup_source?sslmode=disable
       BACKUP_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
       PGSSLMODE: disable
-      PG_DUMP_BIN: /usr/lib/postgresql/16/bin/pg_dump
-      PG_RESTORE_BIN: /usr/lib/postgresql/16/bin/pg_restore
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -70,6 +68,6 @@ jobs:
       - name: Install PostgreSQL client for isolated restore test
         run: |
           sudo apt-get update
-          sudo apt-get install -y postgresql-client-16
+          sudo apt-get install -y postgresql-client
       - name: Test encrypted backup round-trip in isolated PostgreSQL databases
         run: node --test tests/backup-restore.integration.test.js
