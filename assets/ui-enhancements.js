@@ -165,6 +165,7 @@
   window.QayyumUI=Object.freeze({setTheme,applyTheme,presenceDot,avatarGroup});
 
   function boot() {
+    document.getElementById('languageDialog')?.classList.add('qayyum-sheet');
     installAccountMenu();
     installNavigationDrawer();
     installMarquee();
