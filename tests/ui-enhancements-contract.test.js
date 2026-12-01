@@ -29,6 +29,8 @@ test('accessible account menu and mobile drawer are click and keyboard operable'
   assert.ok(js.includes("e.key==='Escape'"));
   assert.ok(js.includes('nav-drawer-scrim'));
   assert.ok(js.includes('aria-expanded'));
+  assert.ok(js.includes(".top-tools a.profile-chip"));
+  assert.ok(js.includes("},true);"));
 });
 
 test('marquee, bento grid, text scramble and native searchable combobox are present', () => {
