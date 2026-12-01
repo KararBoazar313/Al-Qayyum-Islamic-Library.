@@ -199,3 +199,17 @@ test('manual backup execution and verification are owner-only, encrypted and sto
 });
 
 test('error middleware delegates stream failures after headers are sent instead of writing a second response',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/app\.use\(\(err,req,res,next\)=>\{if\(res\.headersSent\|\|res\.destroyed\)return next\(err\)/);});
+
+test('migration 027 hardens trigger search paths and cleans duplicate and missing indexes',()=>{
+  const sql=fs.readFileSync(path.join(root,'database/027_security_and_index_cleanup.sql'),'utf8');
+  for(const fn of ['assign_public_user_id','enforce_account_username','enforce_immutable_public_user_id']) {
+    assert.match(sql,new RegExp('ALTER FUNCTION qayyum\\.'+fn+'\\(\\)[\\s\\S]*?SET search_path = pg_catalog, qayyum'));
+  }
+  for(const idx of ['idx_fk_hadith_grades_fc7cc699','idx_fk_hadith_variants_92600a1d','idx_fk_isnad_links_16fece56','idx_fk_isnads_b78a8e81','idx_fk_narrator_assessments_d7df494c','idx_fk_narrator_names_28ebd27a']) {
+    assert.ok(sql.includes('DROP INDEX IF EXISTS qayyum.'+idx), 'missing duplicate index cleanup: '+idx);
+  }
+  for(const idx of ['idx_content_entries_created_by','idx_content_entries_approved_by','idx_content_test_attempts_content_id','idx_site_identity_updated_by']) {
+    assert.ok(sql.includes('CREATE INDEX IF NOT EXISTS '+idx), 'missing FK index: '+idx);
+  }
+  assert.doesNotMatch(sql,/ENABLE ROW LEVEL SECURITY/);
+});
