@@ -305,9 +305,11 @@ test('MFA recovery codes are stored as hashes and consumed once',()=>{
 
 
 test('production upload routes return HTTP 503 before processing multipart book files',async()=>{
- const previousNodeEnv=process.env.NODE_ENV,previousJwtSecret=process.env.JWT_SECRET;
+ const previousNodeEnv=process.env.NODE_ENV,previousJwtSecret=process.env.JWT_SECRET,previousDatabaseUrl=process.env.DATABASE_URL;
  process.env.NODE_ENV='test';
  process.env.JWT_SECRET='test-only-secret-for-upload-guard-integration-test';
+ // Keep this HTTP guard test isolated from any configured database or remote service.
+ process.env.DATABASE_URL='';
  let server;
  try{
   const {app}=await import('../server/src/index.js');
@@ -330,5 +332,6 @@ test('production upload routes return HTTP 503 before processing multipart book 
   if(server)await new Promise(resolve=>server.close(resolve));
   if(previousNodeEnv===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previousNodeEnv;
   if(previousJwtSecret===undefined)delete process.env.JWT_SECRET;else process.env.JWT_SECRET=previousJwtSecret;
+  if(previousDatabaseUrl===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=previousDatabaseUrl;
  }
 });
