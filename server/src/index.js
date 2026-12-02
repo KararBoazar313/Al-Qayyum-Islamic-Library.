@@ -12,7 +12,7 @@ const app=express(), {Pool}=pg, here=path.dirname(fileURLToPath(import.meta.url)
 app.set('trust proxy', 1);
 const databaseUrl=process.env.DATABASE_URL?new URL(process.env.DATABASE_URL):null; if(databaseUrl)for(const key of ['sslmode','sslrootcert','sslcert','sslkey'])databaseUrl.searchParams.delete(key); const pool=databaseUrl?new Pool({connectionString:databaseUrl.toString(),ssl:process.env.PGSSL==='true'?{ca:process.env.SUPABASE_CA_CERT||undefined,rejectUnauthorized:true}:undefined,connectionTimeoutMillis:10000,idleTimeoutMillis:30000,keepAlive:true,max:10}):null;
 const storage=path.resolve(process.env.PRIVATE_STORAGE_DIR||path.join(here,'../storage/private')); const objectStorage=createPrivateObjectStorage({storageDir:storage}); const max=Number(process.env.MAX_UPLOAD_BYTES||52428800);
-app.disable('x-powered-by'); app.use(helmet({crossOriginResourcePolicy:{policy:'same-site'}}));
+app.disable('x-powered-by'); app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'}}));
 const allowedOrigins = new Set([
   'https://kararboazar313.github.io',
   ...(process.env.CORS_ORIGIN || '').split(',').map(x => x.trim()).filter(Boolean)
