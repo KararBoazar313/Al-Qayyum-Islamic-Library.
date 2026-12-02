@@ -80,3 +80,11 @@ test('desktop header pins the account controls to the opposite corner and restor
   assert.match(css, /grid-template-areas:"brand tools" "search search"/);
   assert.match(css, /\.qayyum-home #topbar>\.admin/);
 });
+
+
+test('password visibility toggle handles capture-phase clicks and finds the associated input robustly',()=>{
+ assert.ok(js.includes("}, true);"));
+ assert.ok(js.includes("target?.closest('[data-password-toggle]')"));
+ assert.ok(js.includes(`wrap?.querySelector('input[type="password"], input[type="text"]')`));
+ assert.ok(js.includes("button.setAttribute('aria-pressed', String(visible))"));
+});
