@@ -308,3 +308,5 @@ test('MFA step-up token is issued only after a valid TOTP or one-time recovery c
  assert.ok(s.includes("aal:'aal2',mfa_at:now"));
  assert.ok(s.includes("expiresIn:'2h'"));
 });
+
+test('public site identity images allow cross-origin embedding from GitHub Pages',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/crossOriginResourcePolicy:\{policy:'cross-origin'\}/)});
