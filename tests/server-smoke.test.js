@@ -267,15 +267,15 @@ test('privileged API requires encrypted TOTP enrollment and recent step-up',()=>
  assert.match(s,/api\/security\/mfa\/totp\/step-up/);
  assert.match(s,/mfa_enrollment_required/);
  assert.match(s,/mfa_step_up_required/);
- assert.match(s,/\(Date\.now\(\)\/1000-Number\(req\.user\.mfa_at\)\)<=900/);
+ assert.match(s,/\(Date\.now\(\)\/1000-Number\(req\.user\.mfa_at\)\)<=7200/);
 });
 
-test('MFA verification endpoints are rate limited and step-up expires after a short freshness window',()=>{
+test('MFA verification endpoints are rate limited and step-up remains valid for the elevated session',()=>{
  const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
  assert.match(s,/const mfaRateLimit=rateLimit/);
  assert.match(s,/mfa\/totp\/verify',auth,mfaRateLimit/);
  assert.match(s,/mfa\/totp\/step-up',auth,mfaRateLimit/);
- assert.match(s,/<=900/);
+ assert.match(s,/<=7200/);
 });
 
 test('password changes revoke sessions atomically and published content edits require owner approval',()=>{
