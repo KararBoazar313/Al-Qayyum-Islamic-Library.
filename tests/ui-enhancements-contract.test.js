@@ -70,3 +70,13 @@ test('password visibility, six-cell OTP and reusable dialog patterns are wired',
   assert.ok(css.includes('.qayyum-otp-slots'));
   assert.ok(css.includes('dialog.qayyum-dialog-drawer[open]'));
 });
+
+
+test('desktop header pins the account controls to the opposite corner and restores centered brand/search', () => {
+  assert.match(css, /grid-template-areas:"admin brand search tools"/);
+  assert.match(css, /grid-area:tools!important/);
+  assert.match(css, /grid-area:brand!important/);
+  assert.match(css, /grid-area:search!important/);
+  assert.match(css, /grid-template-areas:"brand tools" "search search"/);
+  assert.match(css, /\.qayyum-home #topbar>\.admin/);
+});
