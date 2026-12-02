@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {createHmac} from 'node:crypto';
 const root=path.resolve(import.meta.dirname||'.','..');
 test('owner bootstrap verifies Supabase TLS with the configured CA certificate',()=>{const s=fs.readFileSync(path.join(root,'server/src/bootstrap-owner.js'),'utf8');assert.match(s,/SUPABASE_CA_CERT/);assert.match(s,/rejectUnauthorized:true/);assert.match(s,/sslmode/)});
 test('server enforces JWT secret configuration',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/JWT_SECRET.*length<32/)});
@@ -98,7 +98,7 @@ test('account forms include password visibility, confirmation, terms consent and
 
 test('member profile can be viewed and edited only by its authenticated account',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/app\.get\('\/api\/profile',auth/);assert.match(s,/app\.patch\('\/api\/profile',auth/);assert.match(s,/LEFT JOIN qayyum\.user_profiles p ON p\.user_id=u\.id/);assert.match(s,/u\.public_id/);assert.match(s,/username_taken/);assert.match(s,/profile_updated/)});
 test('numeric public member IDs are assigned by the database while owner ID 313 stays reserved',()=>{const sql=fs.readFileSync(path.join(root,'server/database/013_public_user_ids.sql'),'utf8');const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(sql,/user_public_id_seq/);assert.match(sql,/NEW\.account_type\s*=\s*'owner'/);assert.match(sql,/NEW\.public_id := '313'/);assert.match(sql,/BEFORE INSERT OR UPDATE/);assert.match(sql,/UPDATE qayyum\.users SET public_id = '313' WHERE account_type = 'owner'/);assert.match(fs.readFileSync(path.join(root,'server/scripts/migrate.js'),'utf8'),/server\/database|\.\.\/database/);assert.match(s,/publicId:p\.public_id/)});
-test('book submission creates a draft work, edition, quarantined file and review tasks',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(s,/app\.post\('\/api\/catalog\/submissions',auth,upload\.single\('file'\)/);assert.match(s,/INSERT INTO qayyum\.works/);assert.match(s,/INSERT INTO qayyum\.editions/);assert.match(s,/INSERT INTO qayyum\.review_tasks/);assert.match(s,/scan_status\) VALUES\(\$1,\$2,\$3,\$4,\$5,\$6,'pending'\)/);assert.match(ui,/bookSubmissionForm/);assert.match(ui,/apiRequest\('\/api\/catalog\/submissions'/)});
+test('book submission creates a draft work, edition, quarantined file and review tasks',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(s,/app\.post\('\/api\/catalog\/submissions',auth,requireProductionMalwareScanner,upload\.single\('file'\)/);assert.match(s,/INSERT INTO qayyum\.works/);assert.match(s,/INSERT INTO qayyum\.editions/);assert.match(s,/INSERT INTO qayyum\.review_tasks/);assert.match(s,/scan_status\) VALUES\(\$1,\$2,\$3,\$4,\$5,\$6,'pending'\)/);assert.match(ui,/bookSubmissionForm/);assert.match(ui,/apiRequest\('\/api\/catalog\/submissions'/)});
 test('profile avatars are private, signature-checked, size-limited, and removable',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/profileUpload=multer/);assert.match(s,/5\*1024\*1024/);assert.match(s,/avatar_signature_mismatch/);assert.match(s,/app\.get\('\/api\/profile\/avatar',auth/);assert.match(s,/app\.delete\('\/api\/profile\/avatar',auth/);assert.match(s,/objectStorage\.get/);assert.match(s,/profile_avatar_deleted/)});
 test('profile page exposes editable name, username, biography, language, timezone and avatar controls',()=>{const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');for(const id of ['profileForm','profileDisplayName','profileUsername','profileBio','profileLanguage','profileTimezone','profileAvatarForm','profileAvatarFile'])assert.match(ui,new RegExp(id));assert.match(ui,/loadMyProfile/);assert.match(ui,/api\/profile\/avatar/)});
 
@@ -310,3 +310,35 @@ test('MFA step-up token is issued only after a valid TOTP or one-time recovery c
 });
 
 test('public site identity images allow cross-origin embedding from GitHub Pages',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/crossOriginResourcePolicy:\{policy:'cross-origin'\}/)});
+
+
+test('production upload routes return HTTP 503 before processing multipart book files',async()=>{
+ const previousNodeEnv=process.env.NODE_ENV,previousJwtSecret=process.env.JWT_SECRET,previousDatabaseUrl=process.env.DATABASE_URL;
+ process.env.NODE_ENV='test';
+ process.env.JWT_SECRET='test-only-secret-for-upload-guard-integration-test';
+ process.env.DATABASE_URL='';
+ let server;
+ try{
+  const {app}=await import('../server/src/index.js');
+  process.env.NODE_ENV='production';
+  server=app.listen(0,'127.0.0.1');
+  await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject)});
+  const address=server.address();
+  const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
+  const unsigned=encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:'00000000-0000-4000-8000-000000000313',account_type:'member'});
+  const signature=createHmac('sha256',process.env.JWT_SECRET).update(unsigned).digest('base64url');
+  const token=unsigned+'.'+signature;
+  for(const route of ['/api/catalog/submissions','/api/files']){
+   const form=new FormData();
+   form.append('file',new Blob([Buffer.from('%PDF-1.7 test fixture')],{type:'application/pdf'}),'guard-test.pdf');
+   const response=await fetch('http://127.0.0.1:'+address.port+route,{method:'POST',headers:{Authorization:'Bearer '+token},body:form});
+   assert.equal(response.status,503,route+' must reject production uploads before Multer');
+   assert.deepEqual(await response.json(),{error:'secure_file_scanner_unavailable',message:'Book uploads are temporarily disabled until secure malware scanning is available.'});
+  }
+ }finally{
+  if(server)await new Promise(resolve=>server.close(resolve));
+  if(previousNodeEnv===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previousNodeEnv;
+  if(previousJwtSecret===undefined)delete process.env.JWT_SECRET;else process.env.JWT_SECRET=previousJwtSecret;
+  if(previousDatabaseUrl===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=previousDatabaseUrl;
+ }
+});
