@@ -310,3 +310,35 @@ test('MFA step-up token is issued only after a valid TOTP or one-time recovery c
 });
 
 test('public site identity images allow cross-origin embedding from GitHub Pages',()=>{const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');assert.match(s,/crossOriginResourcePolicy:\{policy:'cross-origin'\}/)});
+
+
+test('production upload routes return HTTP 503 before processing multipart book files',async()=>{
+ const previousNodeEnv=process.env.NODE_ENV,previousJwtSecret=process.env.JWT_SECRET,previousDatabaseUrl=process.env.DATABASE_URL;
+ process.env.NODE_ENV='test';
+ process.env.JWT_SECRET='test-only-secret-for-upload-guard-integration-test';
+ process.env.DATABASE_URL='';
+ let server;
+ try{
+  const {app}=await import('../server/src/index.js');
+  process.env.NODE_ENV='production';
+  server=app.listen(0,'127.0.0.1');
+  await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject)});
+  const address=server.address();
+  const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
+  const unsigned=encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:'00000000-0000-4000-8000-000000000313',account_type:'member'});
+  const signature=crypto.createHmac('sha256',process.env.JWT_SECRET).update(unsigned).digest('base64url');
+  const token=unsigned+'.'+signature;
+  for(const route of ['/api/catalog/submissions','/api/files']){
+   const form=new FormData();
+   form.append('file',new Blob([Buffer.from('%PDF-1.7 test fixture')],{type:'application/pdf'}),'guard-test.pdf');
+   const response=await fetch('http://127.0.0.1:'+address.port+route,{method:'POST',headers:{Authorization:'Bearer '+token},body:form});
+   assert.equal(response.status,503,route+' must reject production uploads before Multer');
+   assert.deepEqual(await response.json(),{error:'secure_file_scanner_unavailable',message:'Book uploads are temporarily disabled until secure malware scanning is available.'});
+  }
+ }finally{
+  if(server)await new Promise(resolve=>server.close(resolve));
+  if(previousNodeEnv===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previousNodeEnv;
+  if(previousJwtSecret===undefined)delete process.env.JWT_SECRET;else process.env.JWT_SECRET=previousJwtSecret;
+  if(previousDatabaseUrl===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=previousDatabaseUrl;
+ }
+});
