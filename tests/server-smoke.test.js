@@ -295,3 +295,17 @@ test('MFA recovery codes are stored as hashes and consumed once',()=>{
  assert.match(s,/hashes\.filter\(x=>x!==hash\)/);
  assert.match(s,/invalid_totp_or_recovery_code/);
 });
+
+
+test('TOTP step-up accepts six numeric digits and MFA assurance matches the two-hour elevated token',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/code:z\.string\(\)\.regex\(\/\^\(\?:\\d\{6\}\|\[A-Fa-f0-9\]\{16\}\)\$\//);
+ assert.match(s,/if\(\/\^\\d\{6\}\$\//);
+ assert.match(s,/Number\(req\.user\.mfa_at\)\)\)<=7200/);
+});
+test('MFA step-up token is issued only after a valid TOTP or one-time recovery code',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.match(s,/invalid_totp_or_recovery_code/);
+ assert.match(s,/aal:'aal2',mfa_at:now/);
+ assert.match(s,/expiresIn:'2h'/);
+});
