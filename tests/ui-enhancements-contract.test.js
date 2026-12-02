@@ -80,3 +80,17 @@ test('desktop header pins the account controls to the opposite corner and restor
   assert.match(css, /grid-template-areas:"brand tools" "search search"/);
   assert.match(css, /\.qayyum-home #topbar>\.admin/);
 });
+
+
+test('password visibility toggle handles capture-phase clicks and finds the associated input robustly',()=>{
+ assert.match(js,/document\.addEventListener\('click',[\s\S]*?\}, true\)/);
+ assert.ok(js.includes("target?.closest('[data-password-toggle]')"));
+ assert.ok(js.includes("wrap?.querySelector('input[type=\"password\"], input[type=\"text\"]')"));
+ assert.ok(js.includes("button.setAttribute('aria-pressed', String(visible))"));
+});
+test('admin MFA step-up is single-flight across concurrent protected requests and does not recurse indefinitely',()=>{
+ assert.ok(app.includes('mfaStepUpPromise'));
+ assert.ok(app.includes('completeMfaStepUp(token)'));
+ assert.ok(app.includes('__mfaStepUpRetried'));
+ assert.ok(app.includes('if(mfaRetried)'));
+});
