@@ -9,8 +9,8 @@
   "theme_color": "#063c34",
   "icons": [
     {
-      "src": "assets/qayyum-logo.png?v=20261129",
-      "sizes": "any",
+      "src": "assets/qayyum-logo.png?v=20261202",
+      "sizes": "96x96",
       "type": "image/png",
       "purpose": "any"
     }
