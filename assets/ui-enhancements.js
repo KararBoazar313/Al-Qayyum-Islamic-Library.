@@ -172,20 +172,27 @@
 
   // Password visibility controls are delegated so they work on login and registration forms.
   function installPasswordToggles() {
-    if (document.documentElement.dataset.passwordTogglesReady) return;
+    if (document.documentElement.dataset.passwordTogglesReady === '1') return;
     document.documentElement.dataset.passwordTogglesReady = '1';
+    // Capture the click before form-level handlers; this remains active after SPA page re-renders.
     document.addEventListener('click', event => {
-      const button = event.target.closest('[data-password-toggle]');
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const button = target?.closest('[data-password-toggle]');
       if (!button) return;
-      const input = document.getElementById(button.dataset.passwordToggle);
+      event.preventDefault();
+      const wrap = button.closest('.password-input-wrap');
+      const input = (button.dataset.passwordToggle && document.getElementById(button.dataset.passwordToggle))
+        || wrap?.querySelector('input[type="password"], input[type="text"]');
       if (!input) return;
       const visible = input.type === 'password';
       input.type = visible ? 'text' : 'password';
+      button.type = 'button';
       button.setAttribute('aria-pressed', String(visible));
       button.setAttribute('aria-label', visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
       button.title = visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور';
+      button.dataset.visible = String(visible);
       input.focus({ preventScroll: true });
-    });
+    }, true);
   }
 
   // Six visible OTP cells backed by the original accessible one-time-code input.
