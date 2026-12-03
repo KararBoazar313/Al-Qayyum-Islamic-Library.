@@ -1,30 +1,57 @@
-# تشغيل قاعدة بيانات القيّوم (تجريبي)
+# تشغيل قاعدة بيانات القيّوم (بيئة اختبار)
 
-المتطلبات: PostgreSQL 16+ وامتداد `pgcrypto`، وقاعدة بيانات اختبار فارغة.
+المتطلبات:
+- Node.js 20 أو أحدث.
+- PostgreSQL 16 أو أحدث مع امتداد `pgcrypto`.
+- قاعدة بيانات اختبار فارغة ومستخدم قاعدة بيانات بصلاحيات مناسبة.
+- ضبط `DATABASE_URL` في بيئة التشغيل؛ لا تضع بيانات الاتصال في Git.
 
-نفّذ بالترتيب من مجلد المشروع:
+## طريقة التشغيل المعتمدة
+
+لا تشغّل ملفات SQL يدوياً واحداً تلو الآخر. مشغّل الترحيلات هو المصدر المعتمد لترتيب الملفات، وتسجيلها، وتنفيذ كل ملف داخل معاملة مستقلة.
+
+من مجلد `server/`:
+
 ```bash
-psql -v ON_ERROR_STOP=1 -d qayyum_test -f database/001_core_schema.sql
-psql -v ON_ERROR_STOP=1 -d qayyum_test -f database/002_platform_modules.sql
-psql -v ON_ERROR_STOP=1 -d qayyum_test -f database/003_catalog_import.sql
-psql -v ON_ERROR_STOP=1 -d qayyum_test -f database/004_security_community_backups.sql
+npm install
+npm run migrate
 ```
 
-تحقق أولي بعد التنفيذ:
+يكتشف المشغّل ملفات SQL المرقّمة. يحتوي المستودع حالياً على **31 ملف SQL**، ويطبّق المشغّل **25 ترحيلاً نشطاً** بالترتيب:
+- `001` إلى `011`.
+- `012_manuscript_registry.sql`.
+- `018` إلى `030`.
+
+ينشئ المشغّل سجلّ الترحيلات `qayyum.schema_migrations`، ويتجاوز الترحيلات المسجلة سابقاً. لا يشغّل تلقائياً ملفات النموذج القديم/غير المدمج التالية:
+- `012_manuscript_collation.sql` — يتعارض رقمياً مع `012_manuscript_registry.sql` وهو نموذج مخطوطات قديم منفصل.
+- `013_hadith_corpus.sql` إلى `017_hadith_workspace_indexes.sql` — ملفات نموذج قديم غير مربوط بمسارات API الحالية.
+
+لا تغيّر قائمة التجاوزات أو تعِد ترقيم الملفات دون مراجعة اعتماديات SQL واختبارات قاعدة بيانات فارغة.
+
+## تحقق بعد الترحيل
+
+نفّذ في قاعدة الاختبار:
+
 ```sql
+SELECT version, filename, applied_at
+FROM qayyum.schema_migrations
+ORDER BY version;
+
 SELECT table_schema, count(*) AS table_count
 FROM information_schema.tables
 WHERE table_schema='qayyum' AND table_type='BASE TABLE'
 GROUP BY table_schema;
+
 SELECT public_id, account_type FROM qayyum.users;
 SELECT to_regclass('qayyum.direct_messages') AS direct_messages_table;
 ```
 
-المتوقع: لا تُنشأ بيانات مالك تلقائياً، وجدول `direct_messages` غير موجود. لا تنفذ الاختبار على قاعدة إنتاج.
+المتوقع ألا ينشئ الترحيل حساب المالك تلقائياً. لا تنفّذ هذه التجربة على قاعدة الإنتاج، وخذ نسخة احتياطية قابلة للاستعادة قبل أي ترحيل على قاعدة تحتوي بيانات.
 
 ## ملاحظات أمنية وتشغيلية
+
 - لا تنشئ حساب المالك 313 قبل إعداد إجراء خادمي آمن، وتفعيل MFA، وتخزين الأسرار خارج المستودع.
 - قيد المعرّف 313 في المخطط يمنع استخدامه لحساب غير المالك، لكن يجب اختبار منع إنشاء أكثر من مالك في بيئة PostgreSQL حقيقية قبل الإنتاج.
 - جداول SQL وحدها لا تنفذ API أو سياسات وصول صفية أو تشفير ملفات أو نسخاً احتياطية فعلية.
 - راجع الصلاحيات، RLS، الحذف، وسجل التدقيق واختبر الاستعادة قبل إطلاق الخدمة.
-- لا توجد نتيجة اختبار PostgreSQL فعلية مرفقة بهذه الحزمة؛ شغّل الأوامر أعلاه على بيئة اختبار واحتفظ بالمخرجات.
+- نجاح فحوصات GitHub Actions لا يثبت أن PostgreSQL الإنتاجية متصلة أو أن الترحيلات نُفذت عليها. لا توجد نتيجة تكامل PostgreSQL إنتاجية مؤكدة في هذا المستودع.
