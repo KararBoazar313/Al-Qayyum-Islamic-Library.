@@ -55,6 +55,9 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qayyum_test
         run: node --test tests/server-migration-ledger.integration.test.js
       - name: Run backend and browser smoke tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qayyum_test
+          JWT_SECRET: qayyum-owner-dashboard-integration-test-secret-32-bytes-minimum
         run: |
           npx --prefix server playwright install --with-deps chromium
           npm test --prefix server

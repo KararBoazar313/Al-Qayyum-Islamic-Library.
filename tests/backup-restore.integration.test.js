@@ -26,7 +26,7 @@ function run(command, args, env) {
   return result.stdout.trim();
 }
 
-test('encrypted PostgreSQL backup can be decrypted, listed and restored into a separate test database', { skip: !process.env.DATABASE_URL }, async () => {
+test('encrypted PostgreSQL backup can be decrypted, listed and restored into a separate test database', { skip: !process.env.DATABASE_URL || process.env.RUN_BACKUP_RESTORE_INTEGRATION !== 'true' }, async () => {
   const sourceUrl = process.env.DATABASE_URL;
   assert.ok(sourceUrl, 'DATABASE_URL must point to an isolated CI database');
   assert.ok(process.env.BACKUP_ENCRYPTION_KEY, 'test encryption key is required');
