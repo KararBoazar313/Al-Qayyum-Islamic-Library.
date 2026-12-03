@@ -11,7 +11,7 @@ const require=createRequire(new URL('../server/package.json',import.meta.url));
 const {Pool}=require('pg');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 
-test('migration runner refuses a legacy 012 ledger entry without changing the old schema',async()=>{
+test('migration runner refuses a legacy 012 ledger entry without changing the old schema',{skip:!process.env.DATABASE_URL},async()=>{
   assert.ok(process.env.DATABASE_URL,'DATABASE_URL must point to a disposable local PostgreSQL test database');
   const sourceUrl=new URL(process.env.DATABASE_URL);
   assert.ok(['localhost','127.0.0.1'].includes(sourceUrl.hostname),'integration test is restricted to local PostgreSQL');
