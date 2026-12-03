@@ -1,0 +1,36 @@
+name: Catalog metadata staging
+on:
+  pull_request:
+    paths:
+      - "data/catalog/**"
+      - "tools/openiti_json_to_staging.py"
+      - "tests/test_openiti_staging.py"
+      - "tools_validate_catalog.py"
+      - ".github/workflows/catalog-metadata-staging.yml"
+  push:
+    branches: [main]
+    paths:
+      - "data/catalog/**"
+      - "tools/openiti_json_to_staging.py"
+      - "tests/test_openiti_staging.py"
+      - "tools_validate_catalog.py"
+      - ".github/workflows/catalog-metadata-staging.yml"
+permissions:
+  contents: read
+jobs:
+  validate-metadata-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest tests/test_openiti_staging.py -v
+      - name: Convert metadata snapshot
+        run: |
+          python tools/openiti_json_to_staging.py data/catalog/pilot-openiti-metadata-2026-12-03.json --out /tmp/openiti-batch.csv --raw /tmp/openiti-raw.jsonl
+      - name: Validate canonical catalog CSV
+        run: python tools_validate_catalog.py /tmp/openiti-batch.csv --out /tmp/validation.json
+      - name: Dry-run import plan
+        run: python tools/import_batch.py /tmp/openiti-batch.csv --out /tmp/import-plan.json --dry-run
