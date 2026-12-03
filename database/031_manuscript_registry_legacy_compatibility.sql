@@ -53,6 +53,13 @@ BEGIN
   ) THEN
     ALTER TABLE qayyum.manuscript_witnesses ALTER COLUMN project_id DROP NOT NULL;
   END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='qayyum' AND table_name='manuscript_witnesses' AND column_name='shelfmark'
+  ) THEN
+    ALTER TABLE qayyum.manuscript_witnesses ALTER COLUMN shelfmark DROP NOT NULL;
+  END IF;
 END $$;
 
 -- Historical rows did not record a bibliographic title. Use an explicit
