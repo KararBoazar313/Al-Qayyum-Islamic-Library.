@@ -1,10 +1,10 @@
 {
   "project": "مكتبة القيّوم",
-  "version": "2026.12-migration-docs-sync",
+  "version": "2026.12-manuscript-ledger-compatibility",
   "default_language": "ar",
   "additional_languages": 50,
-  "sql_files": 31,
-  "active_sql_migrations": 25,
+  "sql_files": 32,
+  "active_sql_migrations": 26,
   "skipped_legacy_sql_migrations": [
     "012_manuscript_collation.sql",
     "013_hadith_corpus.sql",
@@ -55,13 +55,13 @@
   "research_projects_status": "account-scoped-api-and-ui; migration-009-pending-on-production-db",
   "phase48_report": "docs/PHASE48_RESEARCH_PROJECTS_API_AR.md",
   "phase_status_report": "docs/PHASE_STATUS_AR.md",
-  "latest_migration": "030_session_revocation.sql",
+  "latest_migration": "031_manuscript_registry_legacy_compatibility.sql",
   "research_catalog_linking": "authenticated search of approved editions and ownership-scoped bibliography links implemented; production migration pending",
   "hadith_search_status": "authenticated search and detail UI/API; staff curation endpoints; corpus records still need sourced import",
   "rijal_search_status": "authenticated narrator search and detail UI/API; attributed assessment endpoints; verified biographies still need sourced import",
-  "manuscript_catalogue_status": "migration 012_manuscript_registry.sql; authenticated search, admin submission, owner review and audit logging; actual catalogue import pending",
+  "manuscript_catalogue_status": "migration 012_manuscript_registry.sql plus 031 legacy-schema compatibility; preserves legacy records and fields; old entries remain pending with unknown rights; authenticated search, admin submission, owner review and audit logging; actual catalogue import pending",
   "phase_51_60_report": "docs/PHASES_51_60_GROUPED_AR.md",
-  "migration_runner": "server/scripts/migrate.js; 25 active migrations from 001-030; transactional ledger; legacy files listed in skipped_legacy_sql_migrations",
+  "migration_runner": "server/scripts/migrate.js; 26 active migrations from 001-031; recognizes only the exact legacy 012_manuscript_collation.sql ledger alias when the legacy table exists and 031 compatibility migration is present; unknown filename mismatches fail closed",
   "owner_bootstrap": "server/src/bootstrap-owner.js; assigns reserved public_id 313",
   "api_frontend_connection": "qayyum-api-base meta tag already present in index.html; backend deployment and readiness still pending"
 }
