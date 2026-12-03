@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-03",
+  "dataset": "OpenITI/KITAB metadata snapshot",
+  "dataset_url": "https://github.com/OpenITI/kitab-metadata-automation/blob/master/output/OpenITI_Github_clone_metadata_light.json",
+  "dataset_license_note": "The OpenITI corpus is distributed under CC BY-NC-SA 4.0, but each record's upstream source, edition, editorial material, translation, cover and downloadable file must be reviewed separately. Metadata presence is not permission to rehost.",
+  "import_status": "metadata_only",
+  "files_imported": false,
+  "public_download_enabled": false,
+  "records": [
+    {
+      "work_title": "الكافي",
+      "author": "محمد بن يعقوب الكليني",
+      "tradition": "إمامي اثنا عشري",
+      "subject": "حديث",
+      "language": "ara",
+      "version_uri": "0329IbnYacqubKulayni.Kafi.Shia001122Vols-ara1",
+      "openiti_status": "pri",
+      "token_count": 1118542,
+      "uncorrected_ocr": false,
+      "quality_tags": [
+        "NO_MAJOR_ISSUES",
+        "APPENDIX",
+        "PRIMARY_VERSION",
+        "CLEANED_VERSION",
+        "MARKDOWN"
+      ],
+      "source_uri": "https://raw.githubusercontent.com/OpenITI/0350AH/master/data/0329IbnYacqubKulayni/0329IbnYacqubKulayni.Kafi/0329IbnYacqubKulayni.Kafi.Shia001122Vols-ara1.mARkdown",
+      "rights_status": "metadata_only",
+      "rehosting_allowed": false,
+      "notes": "نسخة أساسية في بيانات KITAB، ومصدرها الظاهر Shia؛ يلزم فحص المصدر والطبعة ومكونات النسخة."
+    },
+    {
+      "work_title": "نهج البلاغة",
+      "author": "الشريف الرضي",
+      "tradition": "تراث إمامي/مشترك مع توثيق مصدر الجمع",
+      "subject": "تراث وخطب",
+      "language": "ara",
+      "version_uri": "0406SharifRadi.NahjBalagha.Shia20200618-ara1",
+      "openiti_status": "pri",
+      "token_count": 74242,
+      "uncorrected_ocr": false,
+      "quality_tags": [
+        "NO_MAJOR_ISSUES",
+        "PRIMARY_VERSION",
+        "CLEANED_VERSION",
+        "MARKDOWN"
+      ],
+      "source_uri": "https://raw.githubusercontent.com/OpenITI/0425AH/master/data/0406SharifRadi/0406SharifRadi.NahjBalagha/0406SharifRadi.NahjBalagha.Shia20200618-ara1.mARkdown",
+      "rights_status": "metadata_only",
+      "rehosting_allowed": false,
+      "notes": "تظهر في بيانات KITAB كنسخة أساسية ومنقحة؛ لا يعني ذلك التحقق من حقوق الطبعة أو المواد التحريرية."
+    },
+    {
+      "work_title": "شرح نهج البلاغة",
+      "author": "ابن أبي الحديد",
+      "tradition": "تراث عربي؛ يصنفه KITAB ضمن وسوم سنية وأدبية مع ارتباطه بتراث شرح نهج البلاغة",
+      "subject": "شرح وبلاغة",
+      "language": "ara",
+      "version_uri": "0656IbnAbiHadid.SharhNahjBalagha.Shia002185Vols-ara1",
+      "openiti_status": "pri",
+      "token_count": 1246630,
+      "uncorrected_ocr": false,
+      "quality_tags": [
+        "CLEANED_VERSION",
+        "PRIMARY_VERSION",
+        "COMPLETED"
+      ],
+      "source_uri": "https://raw.githubusercontent.com/OpenITI/0675AH/master/data/0656IbnAbiHadid/0656IbnAbiHadid.SharhNahjBalagha/0656IbnAbiHadid.SharhNahjBalagha.Shia002185Vols-ara1.completed",
+      "rights_status": "metadata_only",
+      "rehosting_allowed": false,
+      "notes": "حالة Completed تخص حالة معالجة النص في بيانات corpus، وليست اعتماداً لحقوق إعادة النشر."
+    },
+    {
+      "work_title": "المبسوط",
+      "author": "شمس الأئمة السرخسي",
+      "tradition": "حنفي",
+      "subject": "فقه",
+      "language": "ara",
+      "version_uri": "0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1",
+      "openiti_status": "pri",
+      "token_count": 2474865,
+      "uncorrected_ocr": false,
+      "quality_tags": [
+        "_HANAFI",
+        "_FIQH",
+        "PRIMARY_VERSION",
+        "CLEANED_VERSION"
+      ],
+      "source_uri": "https://raw.githubusercontent.com/OpenITI/0500AH/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1",
+      "rights_status": "metadata_only",
+      "rehosting_allowed": false,
+      "notes": "وسوم corpus تشير إلى الفقه الحنفي؛ مصدر النسخة وحقوق الطبعة بحاجة إلى توثيق."
+    },
+    {
+      "work_title": "بدائع الصنائع في ترتيب الشرائع",
+      "author": "علاء الدين الكاساني",
+      "tradition": "حنفي",
+      "subject": "فقه",
+      "language": "ara",
+      "version_uri": "0587IbnMascudCalaDinKasani.BadaicSanaic.JK000150-ara1",
+      "openiti_status": "pri",
+      "token_count": 1451241,
+      "uncorrected_ocr": false,
+      "quality_tags": [
+        "_HANAFI",
+        "_FIQH",
+        "PRIMARY_VERSION",
+        "CLEANED_VERSION"
+      ],
+      "source_uri": "https://raw.githubusercontent.com/OpenITI/0600AH/master/data/0587IbnMascudCalaDinKasani/0587IbnMascudCalaDinKasani.BadaicSanaic/0587IbnMascudCalaDinKasani.BadaicSanaic.JK000150-ara1",
+      "rights_status": "metadata_only",
+      "rehosting_allowed": false,
+      "notes": "وسوم corpus تشير إلى الفقه الحنفي؛ مصدر النسخة وحقوق الطبعة بحاجة إلى توثيق."
+    },
+    {
+      "work_title": "المدونة الكبرى",
+      "author": "سحنون بن سعيد",
+      "tradition": "مالكي",
+      "subject": "فقه",
+      "language": "ara",
+      "version_uri": "0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+      "openiti_status": "pri",
+      "token_count": 937964,
+      "uncorrected_ocr": false,
+      "quality_tags": [
+        "_MALIKI",
+        "_FIQH",
+        "PRIMARY_VERSION",
+        "CLEANED_VERSION"
+      ],
+      "source_uri": "https://raw.githubusercontent.com/OpenITI/0250AH/master/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+      "rights_status": "metadata_only",
+      "rehosting_allowed": false,
+      "notes": "وسوم corpus تشير إلى الفقه المالكي؛ يلزم تحديد الطبعة ومصدر النص."
+    },
+    {
+      "work_title": "الأم",
+      "author": "محمد بن إدريس الشافعي",
+      "tradition": "شافعي",
+      "subject": "فقه",
+      "language": "ara",
+      "version_uri": "0204Shafici.Umm.JK000147-ara1",
+      "openiti_status": "pri",
+      "token_count": 1188658,
+      "uncorrected_ocr": false,
+      "quality_tags": [
+        "_FIQH",
+        "ShamAY@فقه شافعي",
+        "PRIMARY_VERSION",
+        "CLEANED_VERSION"
+      ],
+      "source_uri": "https://raw.githubusercontent.com/OpenITI/0225AH/master/data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1",
+      "rights_status": "metadata_only",
+      "rehosting_allowed": false,
+      "notes": "وسوم corpus تشير إلى الفقه الشافعي؛ يلزم تحديد الطبعة ومصدر النص."
+    },
+    {
+      "work_title": "المغني",
+      "author": "موفق الدين ابن قدامة المقدسي",
+      "tradition": "حنبلي",
+      "subject": "فقه",
+      "language": "ara",
+      "version_uri": "0620IbnQudamaMaqdisi.Mughni.JK000154-ara1",
+      "openiti_status": "pri",
+      "token_count": 1747737,
+      "uncorrected_ocr": false,
+      "quality_tags": [
+        "_HANBALI",
+        "_FIQH",
+        "PRIMARY_VERSION",
+        "CLEANED_VERSION"
+      ],
+      "source_uri": "https://raw.githubusercontent.com/OpenITI/0625AH/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.Mughni/0620IbnQudamaMaqdisi.Mughni.JK000154-ara1",
+      "rights_status": "metadata_only",
+      "rehosting_allowed": false,
+      "notes": "وسوم corpus تشير إلى الفقه الحنبلي؛ يلزم تحديد الطبعة ومصدر النص."
+    }
+  ]
+}
