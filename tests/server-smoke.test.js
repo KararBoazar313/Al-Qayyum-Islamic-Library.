@@ -343,3 +343,10 @@ test('production upload routes return HTTP 503 before processing multipart book 
   if(previousDatabaseUrl===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=previousDatabaseUrl;
  }
 });
+
+test('API client preserves non-JSON and empty error response details for owner diagnostics',()=>{
+  const ui=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  assert.match(ui,/const rawResponse=response\.status===204\?'':await response\.text\(\)/);
+  assert.match(ui,/fallbackDetail=rawResponse\.trim\(\)/);
+  assert.match(ui,/response\.headers\.get\('content-type'\)/);
+});
