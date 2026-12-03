@@ -147,7 +147,7 @@ test('migration runner reconciles the recognized legacy 012 schema and rejects u
       await pool.query('DROP SCHEMA IF EXISTS qayyum CASCADE').catch(()=>{});
       await pool.end();
     }
-    await admin.query(`DROP DATABASE IF EXISTS ${databaseName} WITH (FORCE)`).catch(()=>{});
+    await admin.query(`DROP DATABASE IF EXISTS ${databaseName}`).catch(()=>{});
     await admin.end();
     await fs.rm(migrationsDir,{recursive:true,force:true});
   }
