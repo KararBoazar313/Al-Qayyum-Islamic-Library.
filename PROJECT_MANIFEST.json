@@ -1,9 +1,18 @@
 {
   "project": "مكتبة القيّوم",
-  "version": "2026.11-grouped-phases-51-60",
+  "version": "2026.12-migration-docs-sync",
   "default_language": "ar",
   "additional_languages": 50,
-  "sql_files": 12,
+  "sql_files": 31,
+  "active_sql_migrations": 25,
+  "skipped_legacy_sql_migrations": [
+    "012_manuscript_collation.sql",
+    "013_hadith_corpus.sql",
+    "014_narrators_isnad.sql",
+    "015_scientific_review_workflows.sql",
+    "016_research_quality_indexes.sql",
+    "017_hadith_workspace_indexes.sql"
+  ],
   "backend_connected": false,
   "translation_complete": false,
   "owner_id_reserved": 313,
@@ -24,7 +33,7 @@
   "tests_python": "tests/test_catalog_pipeline.py",
   "tests_node": "tests/server-smoke.test.js",
   "deployment_guide": "docs/API_AND_DEPLOYMENT_AR.md",
-  "implementation_status": "local code package includes phase 50 research catalog links and grouped 51-60 hadith, rijal, and manuscript software; production database, verified corpus, security review, and hosting pending",
+  "implementation_status": "local code package includes research catalog, hadith, rijal, manuscript and grouped platform modules; production database, verified corpus, security review, and hosting pending",
   "sql_migrations_executed": false,
   "real_catalog_records_imported": false,
   "production_deployed": false,
@@ -46,13 +55,13 @@
   "research_projects_status": "account-scoped-api-and-ui; migration-009-pending-on-production-db",
   "phase48_report": "docs/PHASE48_RESEARCH_PROJECTS_API_AR.md",
   "phase_status_report": "docs/PHASE_STATUS_AR.md",
-  "latest_migration": "012_manuscript_registry.sql",
+  "latest_migration": "030_session_revocation.sql",
   "research_catalog_linking": "authenticated search of approved editions and ownership-scoped bibliography links implemented; production migration pending",
   "hadith_search_status": "authenticated search and detail UI/API; staff curation endpoints; corpus records still need sourced import",
   "rijal_search_status": "authenticated narrator search and detail UI/API; attributed assessment endpoints; verified biographies still need sourced import",
-  "manuscript_catalogue_status": "migration 012, authenticated search, admin submission, owner review and audit logging; actual catalogue import pending",
+  "manuscript_catalogue_status": "migration 012_manuscript_registry.sql; authenticated search, admin submission, owner review and audit logging; actual catalogue import pending",
   "phase_51_60_report": "docs/PHASES_51_60_GROUPED_AR.md",
-  "migration_runner": "server/scripts/migrate.js; migrations 001-012; transactional ledger",
+  "migration_runner": "server/scripts/migrate.js; 25 active migrations from 001-030; transactional ledger; legacy files listed in skipped_legacy_sql_migrations",
   "owner_bootstrap": "server/src/bootstrap-owner.js; assigns reserved public_id 313",
-  "api_frontend_connection": "requires adding qayyum-api-base meta tag to index.html after API deployment"
+  "api_frontend_connection": "qayyum-api-base meta tag already present in index.html; backend deployment and readiness still pending"
 }
