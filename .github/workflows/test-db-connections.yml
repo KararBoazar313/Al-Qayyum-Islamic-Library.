@@ -10,6 +10,8 @@ on:
       - "app.js"
       - "styles.css"
       - "database/**"
+      - "docs/**"
+      - "PROJECT_MANIFEST.json"
       - "server/package.json"
       - "server/scripts/**"
       - "server/src/**"
@@ -41,6 +43,7 @@ jobs:
           node --check app.js
           node --check server/src/index.js
           node --check server/scripts/migrate.js
+          node -e "JSON.parse(require('node:fs').readFileSync('PROJECT_MANIFEST.json','utf8'))"
       - name: Install API dependencies
         run: npm install --no-audit --no-fund --prefix server
       - name: Validate integrated migrations on isolated PostgreSQL 17
