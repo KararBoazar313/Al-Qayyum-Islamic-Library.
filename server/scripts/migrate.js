@@ -66,8 +66,12 @@ try {
     if(previous) throw new Error(`Duplicate migration version ${version}: ${previous} and ${filename}`);
     seenVersions.set(version,filename);
 
-    const done=await client.query('SELECT 1 FROM qayyum.schema_migrations WHERE version=$1',[version]);
+    const done=await client.query('SELECT filename FROM qayyum.schema_migrations WHERE version=$1',[version]);
     if(done.rowCount){
+      const appliedFilename=done.rows[0].filename;
+      if(appliedFilename!==filename){
+        throw new Error(`Migration version ${version} is recorded as ${appliedFilename}; refusing to skip ${filename}`);
+      }
       console.log(`SKIP applied migration ${filename}`);
       continue;
     }
