@@ -71,5 +71,16 @@
   "production_migration_ledger_rows": 25,
   "production_database_audit_date": "2026-12-03",
   "production_deployment_state": "Railway service is online on commit 71e65a7d212b403a68512e5407e1875ee8f41b81 from 2026-12-01; main is 16 commits ahead; pre-deploy command runs node scripts/migrate.js",
-  "production_security_state": "RLS is disabled on qayyum.site_identity, qayyum.content_entries and qayyum.content_test_attempts; read-only checks found anon/authenticated have no USAGE on schema qayyum and no SELECT grants on these tables. Do not expose the schema without explicit RLS policies."
+  "production_security_state": "RLS is disabled on qayyum.site_identity, qayyum.content_entries and qayyum.content_test_attempts; read-only checks found anon/authenticated have no USAGE on schema qayyum and no SELECT grants on these tables. Do not expose the schema without explicit RLS policies.",
+  "production_backup_state": "Read-only audit 2026-12-03: five successful encrypted PostgreSQL dumps and zero failed runs; all five have a stored object key, SHA-256 checksum and nonzero byte size. Latest completed 2026-12-03T10:27:31.598Z. No checksum/decryption/archive verification or full restore test is recorded. Do not treat as proven restorable.",
+  "production_backup_successful_runs": 5,
+  "production_backup_failed_runs": 0,
+  "production_backup_complete_encrypted_objects": 5,
+  "production_backup_latest_success_at": "2026-12-03T10:27:31.598Z",
+  "production_backup_latest_size_bytes": 675736,
+  "production_backup_integrity_verified": false,
+  "production_backup_restore_tested": false,
+  "production_backup_storage_objects_covered": false,
+  "production_backup_report": "docs/PRODUCTION_BACKUP_AUDIT_AR_2026-12-03.md",
+  "production_backup_verification_route": "POST /api/admin/backups/:id/verify (owner-only; verifies stored-object checksum, decryption and pg_restore archive listing, not a full restore)"
 }
