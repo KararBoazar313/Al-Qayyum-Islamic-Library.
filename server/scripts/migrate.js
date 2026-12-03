@@ -49,6 +49,13 @@ const skippedLegacy=new Set([
   '017_hadith_workspace_indexes.sql'
 ]);
 
+const legacyMigrationAliases=new Map([
+  ['012',new Set(['012_manuscript_collation.sql'])]
+]);
+const compatibilityMigrations=new Map([
+  ['012','031_manuscript_registry_legacy_compatibility.sql']
+]);
+
 const client=await pool.connect();
 try {
   await client.query('CREATE SCHEMA IF NOT EXISTS qayyum');
@@ -70,6 +77,16 @@ try {
     if(done.rowCount){
       const appliedFilename=done.rows[0].filename;
       if(appliedFilename!==filename){
+        const compatibilityMigration=compatibilityMigrations.get(version);
+        const recognizedLegacy=legacyMigrationAliases.get(version)?.has(appliedFilename);
+        if(recognizedLegacy&&compatibilityMigration&&files.includes(compatibilityMigration)){
+          const legacyTable=await client.query("SELECT to_regclass('qayyum.manuscript_witnesses') AS relation");
+          if(!legacyTable.rows[0]?.relation){
+            throw new Error(`Legacy migration ${appliedFilename} is recorded, but qayyum.manuscript_witnesses is missing; restore the legacy table before applying ${compatibilityMigration}`);
+          }
+          console.log(`SKIP recognized legacy migration ${appliedFilename}; ${compatibilityMigration} will reconcile the schema`);
+          continue;
+        }
         throw new Error(`Migration version ${version} is recorded as ${appliedFilename}; refusing to skip ${filename}`);
       }
       console.log(`SKIP applied migration ${filename}`);
