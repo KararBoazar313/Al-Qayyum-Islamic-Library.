@@ -115,7 +115,7 @@
     },
     {
       "work_title": "المدونة الكبرى",
-      "author": "سحنون بن سعيد",
+      "author": "سحنون بن سعيد (وفق Author ID في URI)",
       "tradition": "مالكي",
       "subject": "فقه",
       "language": "ara",
@@ -132,7 +132,8 @@
       "source_uri": "https://raw.githubusercontent.com/OpenITI/0250AH/master/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
       "rights_status": "metadata_only",
       "rehosting_allowed": false,
-      "notes": "وسوم corpus تشير إلى الفقه المالكي؛ يلزم تحديد الطبعة ومصدر النص."
+      "notes": "يوجد تعارض في سجل KITAB: URI وauthor_lat يشيران إلى سحنون بن سعيد، بينما author_ar يعرض مالكاً؛ لا تعتمد نسبة المؤلف قبل مراجعة ملف YAML الأصلي.",
+      "author_metadata_conflict": true
     },
     {
       "work_title": "الأم",
