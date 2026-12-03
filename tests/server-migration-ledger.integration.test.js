@@ -119,11 +119,16 @@ test('migration runner reconciles the recognized legacy 012 schema and rejects u
     assert.equal(record.rows[0].repository,'مكتبة النجف');
     assert.equal(record.rows[0].notes,'ملاحظات الفهرسة القديمة');
 
-    const projectColumn=await pool.query(
-      `SELECT is_nullable FROM information_schema.columns
-       WHERE table_schema='qayyum' AND table_name='manuscript_witnesses' AND column_name='project_id'`
+    const optionalColumns=await pool.query(
+      `SELECT column_name,is_nullable FROM information_schema.columns
+       WHERE table_schema='qayyum' AND table_name='manuscript_witnesses'
+         AND column_name IN ('project_id','shelfmark')`
     );
-    assert.equal(projectColumn.rows[0]?.is_nullable,'YES','legacy project_id must be optional for current API inserts');
+    assert.deepEqual(
+      Object.fromEntries(optionalColumns.rows.map(row=>[row.column_name,row.is_nullable])),
+      {project_id:'YES',shelfmark:'YES'},
+      'legacy project_id and shelfmark must be optional for current API inserts'
+    );
 
     // Only the exact historical filename is accepted. An unknown filename mismatch
     // must continue to fail closed, even when the compatibility migration is present.
