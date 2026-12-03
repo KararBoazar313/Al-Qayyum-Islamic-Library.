@@ -47,6 +47,14 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qayyum_test
         run: npm run migrate --prefix server
+      - name: Prepare isolated legacy-ledger database
+        env:
+          PGPASSWORD: postgres
+        run: createdb -h 127.0.0.1 -p 5432 -U postgres qayyum_legacy_test
+      - name: Exercise duplicate-012 legacy ledger on isolated PostgreSQL 17
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qayyum_legacy_test
+        run: node --test tests/server-migration-ledger.integration.test.js
       - name: Run backend and browser smoke tests
         run: |
           npx --prefix server playwright install --with-deps chromium
