@@ -37,7 +37,8 @@ function runPgRestore(dumpPath, target) {
     PGDATABASE: target.database,
     PGUSER: target.user,
     PGPASSWORD: target.password,
-    PGSSLMODE: 'require'
+    PGSSLMODE: process.env.PGSSLMODE || 'verify-full',
+    PGSSLROOTCERT: process.env.PGSSLROOTCERT || undefined
   };
   return new Promise((resolve, reject) => {
     const child = spawn(process.env.PG_RESTORE_BIN || 'pg_restore', [
@@ -95,15 +96,13 @@ async function main() {
 
   const pool = new Pool({
     connectionString: sourceUrl,
-    ssl: process.env.PGSSL === 'true'
-      ? { ca: process.env.SUPABASE_CA_CERT || undefined, rejectUnauthorized: true }
-      : undefined,
+    ssl: { ca: process.env.SUPABASE_CA_CERT || undefined, rejectUnauthorized: true },
     connectionTimeoutMillis: 10000,
     max: 2
   });
   const targetPool = new Pool({
     connectionString: targetUrl,
-    ssl: { rejectUnauthorized: false },
+    ssl: { ca: process.env.RESTORE_TARGET_CA_CERT || undefined, rejectUnauthorized: true },
     connectionTimeoutMillis: 10000,
     max: 1
   });
