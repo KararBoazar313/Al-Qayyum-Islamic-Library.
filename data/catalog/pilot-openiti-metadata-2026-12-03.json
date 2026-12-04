@@ -28,7 +28,28 @@
       "source_uri": "https://raw.githubusercontent.com/OpenITI/0350AH/master/data/0329IbnYacqubKulayni/0329IbnYacqubKulayni.Kafi/0329IbnYacqubKulayni.Kafi.Shia001122Vols-ara1.mARkdown",
       "rights_status": "metadata_only",
       "rehosting_allowed": false,
-      "notes": "نسخة أساسية في بيانات KITAB، ومصدرها الظاهر Shia؛ يلزم فحص المصدر والطبعة ومكونات النسخة."
+      "notes": "نسخة أساسية في بيانات KITAB، ومصدرها الظاهر Shia؛ يلزم فحص المصدر والطبعة ومكونات النسخة.",
+      "source_metadata": {
+        "review_status": "source_header_checked",
+        "checked_at": "2026-12-04",
+        "repository": "OpenITI/0350AH",
+        "file_path": "data/0329IbnYacqubKulayni/0329IbnYacqubKulayni.Kafi/0329IbnYacqubKulayni.Kafi.Shia001122Vols-ara1.mARkdown",
+        "file_blob_sha": "d5579dabff0863aca8338cdbe4ef011271eb638e",
+        "openiti_header": {
+          "001.AuthorNAME": "أبو جعفر محمد بن يعقوب بن اسحاق الكليني",
+          "002.AuthorSHORTNAME": "الكليني",
+          "003.AuthorSHORTNAMEtrans": "al-Kulaynī",
+          "004.AuthorBORN": "301",
+          "006.AuthorDIED": "328, 329",
+          "008.LEGALSCHOOL": "الشيعة الاثنا عشرية",
+          "010.BookTITLE": "الكافي",
+          "013.EdPUBLISHER": "دار الكتب الإسلامية، طهران, 1968",
+          "014.BookVOLS": "8",
+          "015.BookGENRE": "الفقه والفروع",
+          "019.LibURI": "Shia001122Vols"
+        }
+      },
+      "attribution_review_required": false
     },
     {
       "work_title": "نهج البلاغة",
@@ -49,7 +70,32 @@
       "source_uri": "https://raw.githubusercontent.com/OpenITI/0425AH/master/data/0406SharifRadi/0406SharifRadi.NahjBalagha/0406SharifRadi.NahjBalagha.Shia20200618-ara1.mARkdown",
       "rights_status": "metadata_only",
       "rehosting_allowed": false,
-      "notes": "تظهر في بيانات KITAB كنسخة أساسية ومنقحة؛ لا يعني ذلك التحقق من حقوق الطبعة أو المواد التحريرية."
+      "notes": "تظهر في بيانات KITAB كنسخة أساسية ومنقحة؛ لا يعني ذلك التحقق من حقوق الطبعة أو المواد التحريرية. The staging snapshot identifies الشريف الرضي, while this OpenITI header lists خطب الإمام علي (ع) as AuthorNAME. The distinction between compiler and attributed speaker is not resolved by the header; human bibliographic review is required.",
+      "source_metadata": {
+        "review_status": "source_header_checked",
+        "checked_at": "2026-12-04",
+        "repository": "OpenITI/0425AH",
+        "file_path": "data/0406SharifRadi/0406SharifRadi.NahjBalagha/0406SharifRadi.NahjBalagha.Shia20200618-ara1.mARkdown",
+        "file_blob_sha": "bb957c2b03c43eb209c32f86d62c4d002eec187b",
+        "openiti_header": {
+          "000.SortField": "Shia_001107Vols",
+          "000.BookURI": "#0040.CaliIbnAbiTalib.NahjBalagha",
+          "010.AuthorNAME": "خطب الإمام علي (ع)",
+          "011.AuthorDIED": "40",
+          "020.BookTITLE": "نهج البلاغة",
+          "021.BookSUBJ": "مصادر الحديث الشيعية ـ قسم الفقه",
+          "022.BookVOLS": "4",
+          "030.LibURI": "Shia_001107Vols",
+          "031.LibREADONLINE": "http://shiaonlinelibrary.com/الكتب/1107_نهج-البلاغة-خطب-الإمام-علي-(ع)-ج-1",
+          "040.EdEDITOR": "شرح : الشيخ محمد عبده",
+          "041.EdNUMBER": "الأولى",
+          "043.EdPUBLISHER": "NODATA",
+          "044.EdPLACE": "NODATA",
+          "045.EdYEAR": "1412 - 1370 ش"
+        }
+      },
+      "attribution_review_required": true,
+      "attribution_review_note": "The staging snapshot identifies الشريف الرضي, while this OpenITI header lists خطب الإمام علي (ع) as AuthorNAME. The distinction between compiler and attributed speaker is not resolved by the header; human bibliographic review is required."
     },
     {
       "work_title": "شرح نهج البلاغة",
@@ -69,7 +115,31 @@
       "source_uri": "https://raw.githubusercontent.com/OpenITI/0675AH/master/data/0656IbnAbiHadid/0656IbnAbiHadid.SharhNahjBalagha/0656IbnAbiHadid.SharhNahjBalagha.Shia002185Vols-ara1.completed",
       "rights_status": "metadata_only",
       "rehosting_allowed": false,
-      "notes": "حالة Completed تخص حالة معالجة النص في بيانات corpus، وليست اعتماداً لحقوق إعادة النشر."
+      "notes": "حالة Completed تخص حالة معالجة النص في بيانات corpus، وليست اعتماداً لحقوق إعادة النشر.",
+      "source_metadata": {
+        "review_status": "source_header_checked",
+        "checked_at": "2026-12-04",
+        "repository": "OpenITI/0675AH",
+        "file_path": "data/0656IbnAbiHadid/0656IbnAbiHadid.SharhNahjBalagha/0656IbnAbiHadid.SharhNahjBalagha.Shia002185Vols-ara1.completed",
+        "file_blob_sha": "db5ea4fcc8c24d7f0e5d48d10228166b4795a4e9",
+        "openiti_header": {
+          "000.SortField": "Shia_002185Vols",
+          "000.BookURI": "NOCODE",
+          "010.AuthorNAME": "ابن أبي الحديد",
+          "011.AuthorDIED": "656",
+          "020.BookTITLE": "شرح نهج البلاغة",
+          "021.BookSUBJ": "مصادر الحديث السنية ـ القسم العام",
+          "022.BookVOLS": "20",
+          "030.LibURI": "Shia_002185Vols",
+          "031.LibREADONLINE": "http://shiaonlinelibrary.com/الكتب/2185_شرح-نهج-البلاغة-ابن-أبي-الحديد-ج-1",
+          "040.EdEDITOR": "محمد أبو الفضل إبراهيم",
+          "041.EdNUMBER": "الأولى",
+          "043.EdPUBLISHER": "NODATA",
+          "044.EdPLACE": "NODATA",
+          "045.EdYEAR": "1378 - 1959 م"
+        }
+      },
+      "attribution_review_required": false
     },
     {
       "work_title": "المبسوط",
@@ -90,7 +160,27 @@
       "source_uri": "https://raw.githubusercontent.com/OpenITI/0500AH/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1",
       "rights_status": "metadata_only",
       "rehosting_allowed": false,
-      "notes": "وسوم corpus تشير إلى الفقه الحنفي؛ مصدر النسخة وحقوق الطبعة بحاجة إلى توثيق."
+      "notes": "وسوم corpus تشير إلى الفقه الحنفي؛ مصدر النسخة وحقوق الطبعة بحاجة إلى توثيق.",
+      "source_metadata": {
+        "review_status": "source_header_checked",
+        "checked_at": "2026-12-04",
+        "repository": "OpenITI/0500AH",
+        "file_path": "data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1",
+        "file_blob_sha": "d79593b2888860cc7415d1d3ab6f9f1fab4fa931",
+        "openiti_header": {
+          "000.SortField": "JK_000266",
+          "000.BookURI": "NOCODE",
+          "010.AuthorNAME": "شمس الدين السرخسي",
+          "011.AuthorDIED": "483",
+          "020.BookTITLE": "المبسوط",
+          "021.BookSUBJ": "الفقه الحنفي :: كتب الفقه الإسلامي",
+          "022.BookVOLS": "30",
+          "030.LibURI": "JK_000266",
+          "043.EdPUBLISHER": "دار المعرفة",
+          "044.EdPLACE": "بيروت"
+        }
+      },
+      "attribution_review_required": false
     },
     {
       "work_title": "بدائع الصنائع في ترتيب الشرائع",
@@ -111,7 +201,29 @@
       "source_uri": "https://raw.githubusercontent.com/OpenITI/0600AH/master/data/0587IbnMascudCalaDinKasani/0587IbnMascudCalaDinKasani.BadaicSanaic/0587IbnMascudCalaDinKasani.BadaicSanaic.JK000150-ara1",
       "rights_status": "metadata_only",
       "rehosting_allowed": false,
-      "notes": "وسوم corpus تشير إلى الفقه الحنفي؛ مصدر النسخة وحقوق الطبعة بحاجة إلى توثيق."
+      "notes": "وسوم corpus تشير إلى الفقه الحنفي؛ مصدر النسخة وحقوق الطبعة بحاجة إلى توثيق.",
+      "source_metadata": {
+        "review_status": "source_header_checked",
+        "checked_at": "2026-12-04",
+        "repository": "OpenITI/0600AH",
+        "file_path": "data/0587IbnMascudCalaDinKasani/0587IbnMascudCalaDinKasani.BadaicSanaic/0587IbnMascudCalaDinKasani.BadaicSanaic.JK000150-ara1",
+        "file_blob_sha": "65f7cae27e3da5d09671cf5780361cda846b4d44",
+        "openiti_header": {
+          "000.SortField": "JK_000150",
+          "000.BookURI": "NOCODE",
+          "010.AuthorNAME": "علاء الدين الكاساني",
+          "011.AuthorDIED": "587",
+          "020.BookTITLE": "بدائع الصنائع في ترتيب الشرائع",
+          "021.BookSUBJ": "الفقه الحنفي :: كتب الفقه الإسلامي",
+          "022.BookVOLS": "7",
+          "030.LibURI": "JK_000150",
+          "041.EdNUMBER": "الثانية",
+          "043.EdPUBLISHER": "دار الكتاب العربي",
+          "044.EdPLACE": "بيروت",
+          "045.EdYEAR": "1982"
+        }
+      },
+      "attribution_review_required": false
     },
     {
       "work_title": "المدونة الكبرى",
@@ -132,8 +244,30 @@
       "source_uri": "https://raw.githubusercontent.com/OpenITI/0250AH/master/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
       "rights_status": "metadata_only",
       "rehosting_allowed": false,
-      "notes": "يوجد تعارض في سجل KITAB: URI وauthor_lat يشيران إلى سحنون بن سعيد، بينما author_ar يعرض مالكاً؛ لا تعتمد نسبة المؤلف قبل مراجعة ملف YAML الأصلي.",
-      "author_metadata_conflict": true
+      "notes": "يوجد تعارض في سجل KITAB: URI وauthor_lat يشيران إلى سحنون بن سعيد، بينما author_ar يعرض مالكاً؛ لا تعتمد نسبة المؤلف قبل مراجعة ملف YAML الأصلي. The repository path is under SahnunIbnSacid, but the OpenITI file header identifies مالك بن أنس and BookURI #0179.MalikIbnAnas. The attribution conflict must remain unresolved pending human review.",
+      "author_metadata_conflict": true,
+      "source_metadata": {
+        "review_status": "source_header_checked",
+        "checked_at": "2026-12-04",
+        "repository": "OpenITI/0250AH",
+        "file_path": "data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+        "file_blob_sha": "1c95dae727be8cedf410119c7768fad25c50a94b",
+        "openiti_header": {
+          "000.SortField": "JK_000227",
+          "000.BookURI": "#0179.MalikIbnAnas.MudawwanaKubra",
+          "010.AuthorAKA": "مالك",
+          "010.AuthorNAME": "مالك بن أنس",
+          "011.AuthorDIED": "179",
+          "020.BookTITLE": "المدونة الكبرى",
+          "021.BookSUBJ": "الفقه المالكي :: كتب الفقه الإسلامي :: كتب المصنفات والآثار",
+          "022.BookVOLS": "16*6",
+          "030.LibURI": "JK_000227",
+          "043.EdPUBLISHER": "دار صادر",
+          "044.EdPLACE": "بيروت"
+        }
+      },
+      "attribution_review_required": true,
+      "attribution_review_note": "The repository path is under SahnunIbnSacid, but the OpenITI file header identifies مالك بن أنس and BookURI #0179.MalikIbnAnas. The attribution conflict must remain unresolved pending human review."
     },
     {
       "work_title": "الأم",
@@ -154,7 +288,31 @@
       "source_uri": "https://raw.githubusercontent.com/OpenITI/0225AH/master/data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1",
       "rights_status": "metadata_only",
       "rehosting_allowed": false,
-      "notes": "وسوم corpus تشير إلى الفقه الشافعي؛ يلزم تحديد الطبعة ومصدر النص."
+      "notes": "وسوم corpus تشير إلى الفقه الشافعي؛ يلزم تحديد الطبعة ومصدر النص.",
+      "source_metadata": {
+        "review_status": "source_header_checked",
+        "checked_at": "2026-12-04",
+        "repository": "OpenITI/0225AH",
+        "file_path": "data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1",
+        "file_blob_sha": "51242425bb4cb75952d52db1e8d1b886c040a885",
+        "openiti_header": {
+          "000.SortField": "JK_000147",
+          "000.BookURI": "#0204.IbnIdrisShafici.Umm",
+          "010.AuthorAKA": "الشافعي",
+          "010.AuthorNAME": "محمد بن إدريس الشافعي أبو عبد الله",
+          "011.AuthorBORN": "150",
+          "011.AuthorDIED": "204",
+          "020.BookTITLE": "الأم",
+          "021.BookSUBJ": "الفقه الشافعي :: كتب الفقه الإسلامي :: كتب المصنفات والآثار",
+          "022.BookVOLS": "8*4",
+          "030.LibURI": "JK_000147",
+          "041.EdNUMBER": "الثانية",
+          "043.EdPUBLISHER": "دار المعرفة",
+          "044.EdPLACE": "بيروت",
+          "045.EdYEAR": "1393"
+        }
+      },
+      "attribution_review_required": false
     },
     {
       "work_title": "المغني",
@@ -175,7 +333,31 @@
       "source_uri": "https://raw.githubusercontent.com/OpenITI/0625AH/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.Mughni/0620IbnQudamaMaqdisi.Mughni.JK000154-ara1",
       "rights_status": "metadata_only",
       "rehosting_allowed": false,
-      "notes": "وسوم corpus تشير إلى الفقه الحنبلي؛ يلزم تحديد الطبعة ومصدر النص."
+      "notes": "وسوم corpus تشير إلى الفقه الحنبلي؛ يلزم تحديد الطبعة ومصدر النص.",
+      "source_metadata": {
+        "review_status": "source_header_checked",
+        "checked_at": "2026-12-04",
+        "repository": "OpenITI/0625AH",
+        "file_path": "data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.Mughni/0620IbnQudamaMaqdisi.Mughni.JK000154-ara1",
+        "file_blob_sha": "75a39460c129b55616b88e37b9ffaa225b4b5ecd",
+        "openiti_header": {
+          "000.SortField": "JK_000154",
+          "000.BookURI": "NOCODE",
+          "010.AuthorAKA": "ابن قدامة",
+          "010.AuthorNAME": "عبد الله بن أحمد بن قدامة المقدسي أبو محمد",
+          "011.AuthorBORN": "541",
+          "011.AuthorDIED": "620",
+          "020.BookTITLE": "المغني في فقه الإمام أحمد بن حنبل الشيباني",
+          "021.BookSUBJ": "الفقه الحنبلي :: الفقه وأصوله :: كتب الفقه الإسلامي",
+          "022.BookVOLS": "12",
+          "030.LibURI": "JK_000154",
+          "041.EdNUMBER": "الأولى",
+          "043.EdPUBLISHER": "دار الفكر",
+          "044.EdPLACE": "بيروت",
+          "045.EdYEAR": "1405"
+        }
+      },
+      "attribution_review_required": false
     }
   ]
 }
