@@ -22,7 +22,7 @@ Run from the server package/runtime where the existing production backup depende
 - `RESTORE_TARGET_PROJECT_REF=nhgwdjvwovjvjjerutzg`.
 - `RESTORE_TARGET_DATABASE_URL`: direct connection string for the dedicated test project's database.
 - `RESTORE_BACKUP_RUN_ID`: exact successful backup run UUID to restore.
-- `PGSSL=true` and the existing CA setting if required by the source connection.
+- TLS certificate verification is enabled for both connections. If your environment uses a private CA, provide `SUPABASE_CA_CERT` for the source and `RESTORE_TARGET_CA_CERT` for the test target. The `pg_restore` subprocess uses `PGSSLMODE=verify-full` by default; only set `PGSSLROOTCERT` to a trusted CA file path when needed.
 
 Do not copy secret values into command history, pull requests, logs, or messages. Set them in the secure environment's variable manager.
 
