@@ -295,3 +295,12 @@ test('MFA recovery codes are stored as hashes and consumed once',()=>{
  assert.match(s,/hashes\.filter\(x=>x!==hash\)/);
  assert.match(s,/invalid_totp_or_recovery_code/);
 });
+
+
+test('production MFA step-up regex accepts six digits instead of a literal backslash-d',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ assert.ok(s.includes(String.raw`code:z.string().regex(/^(?:\d{6}|[A-Fa-f0-9]{16})$/)`));
+ assert.ok(s.includes(String.raw`if(/^\d{6}$/.test(v.code))`));
+ assert.ok(!s.includes(String.raw`code:z.string().regex(/^(?:\\d{6}|[A-Fa-f0-9]{16})$/)`));
+ assert.ok(!s.includes(String.raw`if(/^\\d{6}$/.test(v.code))`));
+});
