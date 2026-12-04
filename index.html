@@ -15,9 +15,10 @@
 </head>
 <body class="qayyum-home">
 <div id="qayyumIntro" class="qayyum-intro" aria-label="مقدمة مكتبة القيّوم">
-  <video id="qayyumIntroVideo" class="qayyum-intro-video" autoplay muted playsinline preload="auto">
+  <video id="qayyumIntroVideo" class="qayyum-intro-video" autoplay muted playsinline preload="auto" aria-hidden="true">
     <source src="assets/intro-qayyum.mp4" type="video/mp4">
   </video>
+  <button id="qayyumIntroSkip" class="qayyum-intro-skip" type="button" aria-label="تخطّي الفيديو الافتتاحي">تخطّي <span aria-hidden="true">←</span></button>
 </div>
 <header class="topbar" id="topbar">
   <div class="top-tools">
@@ -77,24 +78,40 @@
 (() => {
   const overlay = document.getElementById('qayyumIntro');
   const video = document.getElementById('qayyumIntroVideo');
-  if (!overlay || !video) return;
+  const skipButton = document.getElementById('qayyumIntroSkip');
+  if (!overlay || !video || !skipButton) return;
+
   let pageReady = document.readyState === 'complete';
-  let videoFinished = false;
-  let failed = false;
   let dismissed = false;
-  const dismiss = () => {
-    if (dismissed || !pageReady || (!videoFinished && !failed)) return;
+
+  const dismissWhenReady = () => {
+    if (!pageReady || dismissed) return;
     dismissed = true;
     overlay.classList.add('qayyum-intro-hidden');
     window.setTimeout(() => overlay.remove(), 650);
   };
-  video.addEventListener('ended', () => { videoFinished = true; dismiss(); }, { once: true });
-  video.addEventListener('error', () => { failed = true; dismiss(); }, { once: true });
-  window.addEventListener('load', () => { pageReady = true; dismiss(); }, { once: true });
-  if (pageReady) dismiss();
+
+  skipButton.addEventListener('click', () => {
+    video.pause();
+    skipButton.textContent = 'بانتظار جاهزية المكتبة…';
+    skipButton.disabled = true;
+    dismissWhenReady();
+  });
+
+  // The intro must never cover a page that has finished loading.
+  window.addEventListener('load', () => {
+    pageReady = true;
+    dismissWhenReady();
+  }, { once: true });
+
+  if (pageReady) dismissWhenReady();
+
   const playAttempt = video.play();
   if (playAttempt && typeof playAttempt.catch === 'function') {
-    playAttempt.catch(() => { failed = true; dismiss(); });
+    playAttempt.catch(() => {
+      // A blocked or unavailable video must not prevent the site from opening.
+      video.setAttribute('data-playback-unavailable', 'true');
+    });
   }
 })();
 </script>

@@ -568,6 +568,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid #72a998!important;outl
   transition:opacity .6s ease;overflow:hidden
 }
 .qayyum-intro-video{display:block;width:100%;height:100%;object-fit:contain;background:#031f1b}
+.qayyum-intro-skip{
+  position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));
+  z-index:2;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:10px 20px;
+  border:1px solid rgba(224,236,231,.72);border-radius:999px;
+  background:rgba(5,55,46,.88);color:#f7fbf9;font:700 15px 'Cairo',sans-serif;
+  box-shadow:0 8px 26px rgba(0,0,0,.24);cursor:pointer;backdrop-filter:blur(10px)
+}
+.qayyum-intro-skip:hover{background:rgba(9,91,73,.96)}
+.qayyum-intro-skip:focus-visible{outline:3px solid #d6e5df;outline-offset:4px}
+.qayyum-intro-skip:disabled{cursor:wait;opacity:.9}
 .qayyum-intro.qayyum-intro-hidden{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.qayyum-intro{transition:none}}
 
