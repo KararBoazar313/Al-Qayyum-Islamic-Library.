@@ -295,3 +295,16 @@ test('MFA recovery codes are stored as hashes and consumed once',()=>{
  assert.match(s,/hashes\.filter\(x=>x!==hash\)/);
  assert.match(s,/invalid_totp_or_recovery_code/);
 });
+
+import {totpCodePattern,recoveryCodePattern,stepUpCodePattern} from '../server/src/mfa-code.js';
+
+test('MFA step-up accepts six-digit TOTP and sixteen-character recovery codes',()=>{
+ assert.equal(totpCodePattern.test('123456'),true);
+ assert.equal(totpCodePattern.test('12345'),false);
+ assert.equal(totpCodePattern.test('1234567'),false);
+ assert.equal(recoveryCodePattern.test('0123456789ABCDEF'),true);
+ assert.equal(recoveryCodePattern.test('0123456789ABCDE'),false);
+ assert.equal(stepUpCodePattern.test('123456'),true);
+ assert.equal(stepUpCodePattern.test('0123456789ABCDEF'),true);
+ assert.equal(stepUpCodePattern.test('12AB56'),false);
+});
