@@ -350,3 +350,16 @@ test('API client preserves non-JSON and empty error response details for owner d
   assert.match(ui,/fallbackDetail=rawResponse\.trim\(\)/);
   assert.match(ui,/response\.headers\.get\('content-type'\)/);
 });
+
+import {totpCodePattern,recoveryCodePattern,stepUpCodePattern} from '../server/src/mfa-code.js';
+
+test('MFA step-up accepts six-digit TOTP and sixteen-character recovery codes',()=>{
+ assert.equal(totpCodePattern.test('123456'),true);
+ assert.equal(totpCodePattern.test('12345'),false);
+ assert.equal(totpCodePattern.test('1234567'),false);
+ assert.equal(recoveryCodePattern.test('0123456789ABCDEF'),true);
+ assert.equal(recoveryCodePattern.test('0123456789ABCDE'),false);
+ assert.equal(stepUpCodePattern.test('123456'),true);
+ assert.equal(stepUpCodePattern.test('0123456789ABCDEF'),true);
+ assert.equal(stepUpCodePattern.test('12AB56'),false);
+});
