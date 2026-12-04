@@ -39,7 +39,7 @@ class OpenITIStagingTests(unittest.TestCase):
   self.assertEqual(nahj['openiti_author_name'],'خطب الإمام علي (ع)')
   self.assertEqual(nahj['author_attribution_review_required'],'true')
   mudawwana=rows['المدونة الكبرى']
-  self.assertIn('سحنون',mudawwana['openiti_file_path'])
+  self.assertIn('SahnunIbnSacid',mudawwana['openiti_file_path'])
   self.assertIn('MalikIbnAnas',mudawwana['openiti_book_uri'])
   self.assertEqual(mudawwana['author_name'],'سحنون بن سعيد (وفق Author ID في URI)')
   self.assertEqual(mudawwana['openiti_author_name'],'مالك بن أنس')
