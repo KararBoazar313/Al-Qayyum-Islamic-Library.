@@ -1,12 +1,28 @@
 #!/usr/bin/env python3
-"""Convert the reviewed OpenITI metadata snapshot into the canonical Qayyum CSV staging format.
-No network access, no book-text downloads, no rights inference, and no database writes.
+"""Convert the OpenITI metadata snapshot into Qayyum CSV staging.
+Source headers are provenance only; no rights inference, text download, or DB write.
 """
 import argparse, csv, hashlib, json
 from pathlib import Path
 
-FIELDS = ["record_id","title_ar","title_original","title_alt","author_name","author_death_year_hijri","editor","translator","publisher","publication_place","publication_year","edition","volume_count","language","school_family","madhhab","subject_main","subject_sub","book_type","period","manuscript_or_print","isbn","oclc","openiti_uri","archive_identifier","catalogue_record_url","full_text_url","pdf_url","file_format","access_status","license","source_id","source_record_id","verification_status","duplicate_group_id","notes"]
+FIELDS = [
+    "record_id","title_ar","title_original","title_alt","author_name",
+    "author_death_year_hijri","editor","translator","publisher","publication_place",
+    "publication_year","edition","volume_count","language","school_family","madhhab",
+    "subject_main","subject_sub","book_type","period","manuscript_or_print","isbn","oclc",
+    "openiti_uri","archive_identifier","catalogue_record_url","full_text_url","pdf_url",
+    "file_format","access_status","rights_status","rehosting_allowed","license",
+    "source_id","source_record_id","verification_status","duplicate_group_id","notes",
+    "openiti_repository","openiti_file_path","openiti_file_blob_sha","openiti_sort_field",
+    "openiti_book_uri","openiti_library_uri","openiti_author_name",
+    "openiti_author_born_hijri","openiti_author_died_hijri","openiti_book_title",
+    "openiti_book_subject","openiti_volume_count","openiti_reader_url",
+    "openiti_edition_editor","openiti_edition_number","openiti_publisher_raw",
+    "openiti_publication_place","openiti_publication_year",
+    "author_attribution_review_required","attribution_review_note"
+]
 FAMILY = {"إمامي اثنا عشري":"Shi'i","إسماعيلي":"Ismaili","حنفي":"Sunni","مالكي":"Sunni","شافعي":"Sunni","حنبلي":"Sunni"}
+
 def convert(source):
     raw = source.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
@@ -25,11 +41,21 @@ def convert(source):
         seen.add(version)
         tradition = str(item.get("tradition", ""))
         family = next((v for k,v in FAMILY.items() if tradition.startswith(k)), "Comparative/Unassigned")
+        source_meta = item.get("source_metadata") or {}
+        header = source_meta.get("openiti_header") or {}
+        def h(*keys):
+            for key in keys:
+                value = header.get(key)
+                if value not in (None, ""):
+                    return str(value)
+            return ""
+        review_required = item.get("attribution_review_required") is True
         row = {k:"" for k in FIELDS}
         row.update({
             "record_id": f"openiti:{version}",
             "title_ar": title,
             "title_original": title,
+            # Keep the staging snapshot attribution unchanged when the source header differs.
             "author_name": author,
             "language": item.get("language", ""),
             "school_family": family,
@@ -38,10 +64,32 @@ def convert(source):
             "openiti_uri": version,
             "catalogue_record_url": "https://kitab-project.org/explore/",
             "access_status": "metadata_only",
+            "rights_status": item.get("rights_status", "metadata_only"),
+            "rehosting_allowed": "true" if item.get("rehosting_allowed") is True else "false",
             "license": "",
             "source_id": "SRC001",
             "source_record_id": version,
             "verification_status": "Unverified",
+            "openiti_repository": source_meta.get("repository", ""),
+            "openiti_file_path": source_meta.get("file_path", ""),
+            "openiti_file_blob_sha": source_meta.get("file_blob_sha", ""),
+            "openiti_sort_field": h("000.SortField"),
+            "openiti_book_uri": h("000.BookURI"),
+            "openiti_library_uri": h("019.LibURI", "030.LibURI"),
+            "openiti_author_name": h("001.AuthorNAME", "010.AuthorNAME"),
+            "openiti_author_born_hijri": h("004.AuthorBORN", "011.AuthorBORN"),
+            "openiti_author_died_hijri": h("006.AuthorDIED", "011.AuthorDIED"),
+            "openiti_book_title": h("010.BookTITLE", "020.BookTITLE"),
+            "openiti_book_subject": h("021.BookSUBJ", "015.BookGENRE"),
+            "openiti_volume_count": h("014.BookVOLS", "022.BookVOLS"),
+            "openiti_reader_url": h("031.LibREADONLINE"),
+            "openiti_edition_editor": h("040.EdEDITOR"),
+            "openiti_edition_number": h("041.EdNUMBER", "041.EdNumber"),
+            "openiti_publisher_raw": h("013.EdPUBLISHER", "043.EdPUBLISHER"),
+            "openiti_publication_place": h("044.EdPLACE"),
+            "openiti_publication_year": h("045.EdYEAR"),
+            "author_attribution_review_required": "true" if review_required else "false",
+            "attribution_review_note": item.get("attribution_review_note", ""),
             "notes": "Metadata staging only; rights_status=metadata_only; rehosting_allowed=false; no full-text or PDF imported. "
                      + str(item.get("notes", "")) + f" | snapshot_sha256={digest}"
         })
