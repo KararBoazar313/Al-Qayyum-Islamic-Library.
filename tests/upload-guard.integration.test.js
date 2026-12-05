@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import jwt from 'jsonwebtoken';
+import { createHmac } from 'node:crypto';
 
 // Import the API without a database so the test exercises the real Express middleware
 // chain while keeping all requests and data local to this test process.
@@ -9,6 +9,20 @@ process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = '';
 process.env.JWT_SECRET = 'test-only-upload-guard-secret-with-more-than-32-characters';
 const { app } = await import('../server/src/index.js');
+
+function signTestToken() {
+  const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const header = encode({ alg: 'HS256', typ: 'JWT' });
+  const payload = encode({
+    sub: '00000000-0000-4000-8000-000000000001',
+    account_type: 'member',
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + 120
+  });
+  const input = `${header}.${payload}`;
+  const signature = createHmac('sha256', process.env.JWT_SECRET).update(input).digest('base64url');
+  return `${input}.${signature}`;
+}
 
 test('production upload guard rejects book uploads before Multer on both routes', async () => {
   const server = createServer(app);
@@ -18,11 +32,7 @@ test('production upload guard rejects book uploads before Multer on both routes'
   });
 
   const address = server.address();
-  const token = jwt.sign(
-    { sub: '00000000-0000-4000-8000-000000000001', account_type: 'member' },
-    process.env.JWT_SECRET,
-    { expiresIn: '2m' }
-  );
+  const token = signTestToken();
   const previousEnvironment = process.env.NODE_ENV;
   process.env.NODE_ENV = 'production';
 
