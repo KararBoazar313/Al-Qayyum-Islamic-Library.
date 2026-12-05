@@ -42,26 +42,85 @@ try {
       count(*) FILTER (
         WHERE has_table_privilege(current_user, c.oid, 'SELECT')
       )::int AS selectable_relations,
-      count(*) FILTER (
-        WHERE c.relrowsecurity
-      )::int AS rls_enabled_relations,
-      count(*) FILTER (
-        WHERE c.relforcerowsecurity
-      )::int AS rls_forced_relations
+      count(*) FILTER (WHERE c.relrowsecurity)::int AS rls_enabled_relations,
+      count(*) FILTER (WHERE c.relforcerowsecurity)::int AS rls_forced_relations
     FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'qayyum'
       AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
   `);
 
+  const policies = await pool.query(`
+    SELECT
+      tablename,
+      policyname,
+      permissive,
+      roles,
+      cmd,
+      qual,
+      with_check
+    FROM pg_policies
+    WHERE schemaname = 'qayyum'
+    ORDER BY tablename, policyname
+  `);
+
+  const grants = await pool.query(`
+    SELECT
+      grantee,
+      privilege_type,
+      count(*)::int AS relation_count,
+      array_agg(table_name ORDER BY table_name) AS relations
+    FROM information_schema.table_privileges
+    WHERE table_schema = 'qayyum'
+    GROUP BY grantee, privilege_type
+    ORDER BY grantee, privilege_type
+  `);
+
+  const schemaAccess = await pool.query(`
+    SELECT role_name,
+      has_schema_privilege(role_name, 'qayyum', 'USAGE') AS has_usage,
+      has_schema_privilege(role_name, 'qayyum', 'CREATE') AS has_create
+    FROM (VALUES ('anon'), ('authenticated'), ('service_role'), ('postgres'))
+      AS known_roles(role_name)
+    WHERE to_regrole(role_name) IS NOT NULL
+    ORDER BY role_name
+  `);
+
+  const roles = await pool.query(`
+    SELECT
+      rolname AS role_name,
+      rolsuper AS is_superuser,
+      rolbypassrls AS bypasses_rls,
+      rolinherit AS inherits_roles,
+      rolcanlogin AS can_login,
+      pg_has_role(current_user, oid, 'MEMBER') AS current_role_is_member
+    FROM pg_roles
+    WHERE rolname IN ('anon', 'authenticated', 'service_role', 'postgres')
+       OR rolname = current_user
+    ORDER BY rolname
+  `);
+
+  const policySummary = await pool.query(`
+    SELECT cmd, permissive, count(*)::int AS policy_count
+    FROM pg_policies
+    WHERE schemaname = 'qayyum'
+    GROUP BY cmd, permissive
+    ORDER BY cmd, permissive
+  `);
+
   console.log(JSON.stringify({
-    diagnostic: 'read_only_database_role_inspection',
+    diagnostic: 'read_only_database_security_inspection',
     identity: identity.rows[0] || null,
     access: access.rows[0] || null,
-    note: 'No schema, table, role, grant, or data changes were made.'
+    policy_summary: policySummary.rows,
+    policies: policies.rows,
+    table_grants: grants.rows,
+    schema_access: schemaAccess.rows,
+    relevant_roles: roles.rows,
+    note: 'SELECT-only catalog inspection. No schema, table, role, grant, policy, or data changes were made.'
   }, null, 2));
 } catch (error) {
-  console.error('Database role inspection failed:', error.message);
+  console.error('Database security inspection failed:', error.message);
   process.exitCode = 1;
 } finally {
   await pool.end();
