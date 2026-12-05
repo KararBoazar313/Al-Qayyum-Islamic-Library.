@@ -24,7 +24,7 @@ test('metadata verification requires an audit note and explicit attribution reso
 test('draft creation remains separate and cannot publish or resolve attribution implicitly', () => {
   assert.match(server, /verification_status='verified' AND imported_work_id IS NULL/);
   assert.match(server, /raw\.attribution_review_required===true/);
-  assert.match(server, /'unverified','draft','pending'/);
+  assert.match(server, /VALUES\(\$1,\$2,\$3,\$4,\$5,'unverified','draft','pending'\)/);
   assert.match(server, /'record_converted_to_draft'/);
   assert.match(server, /legacy_approval_disabled/);
   assert.doesNotMatch(server, /record_converted_to_draft[\s\S]{0,800}publication_status='approved'/);
