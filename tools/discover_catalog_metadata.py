@@ -78,7 +78,10 @@ def normalize_record(source, query, raw, snapshot_sha256):
         url = "https://openlibrary.org" + source_record_id if source_record_id.startswith("/") else ""
         year = text_value(raw.get("first_publish_year"))
         isbn = text_value(raw.get("isbn"))
-        subjects = text_value((raw.get("subject") or [])[:8])
+        subject_values = raw.get("subject") or []
+        if not isinstance(subject_values, list):
+            subject_values = [subject_values]
+        subjects = text_value(subject_values[:8])
     elif source == "archive":
         source_id = "SRC003"
         source_record_id = text_value(raw.get("identifier"))
@@ -88,14 +91,18 @@ def normalize_record(source, query, raw, snapshot_sha256):
         url = "https://archive.org/details/" + source_record_id if source_record_id else ""
         year = text_value(raw.get("year"))
         isbn = ""
-        subjects = text_value((raw.get("subject") or [])[:8])
+        subject_values = raw.get("subject") or []
+        if not isinstance(subject_values, list):
+            subject_values = [subject_values]
+        subjects = text_value(subject_values[:8])
     else:
         raise ValueError("unsupported source")
 
     if not source_record_id or not title:
         return None
 
-    return {
+    row = {field: "" for field in FIELDS}
+    row.update({
         "record_id": f"{source_id}:{source_record_id}",
         "title_ar": title if ARABIC_RE.search(title) else "",
         "title_original": title,
@@ -115,7 +122,8 @@ def normalize_record(source, query, raw, snapshot_sha256):
             f"source_snapshot_sha256={snapshot_sha256}. "
             "Author, school affiliation, edition identity, and item-level rights require review."
         ),
-    }
+    })
+    return row
 
 
 def openlibrary_records(query, limit, max_pages):
@@ -136,7 +144,8 @@ def openlibrary_records(query, limit, max_pages):
             break
         collected.extend(("openlibrary", query, doc) for doc in docs)
         offset += len(docs)
-        if offset >= int(payload.get("numFound") or 0) or len(docs) < params["limit"]:
+        num_found = payload.get("numFound")
+        if num_found is not None and offset >= int(num_found):
             break
     return collected
 
