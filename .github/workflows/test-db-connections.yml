@@ -20,12 +20,6 @@ on:
       - "docs/BOOK_SOURCE_AND_RIGHTS_REGISTER_AR.md"
       - "docs/PILOT_BOOK_CANDIDATES_AR.md"
       - "docs/BOOK_METADATA_DISCOVERY_AR.md"
-      - "tools/**"
-      - "data/catalog/**"
-      - "docs/BOOK_CANDIDATE_INDEX_AR.md"
-      - "docs/BOOK_SOURCE_AND_RIGHTS_REGISTER_AR.md"
-      - "docs/PILOT_BOOK_CANDIDATES_AR.md"
-      - "docs/BOOK_METADATA_DISCOVERY_AR.md"
 
 jobs:
   backend-smoke:
