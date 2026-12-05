@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+
+const server = await readFile(new URL('../server/src/index.js', import.meta.url), 'utf8');
+const ui = await readFile(new URL('../catalog-review.js', import.meta.url), 'utf8');
+
+test('catalog import review reads and mutates records through owner-only routes', () => {
+  for (const route of [
+    "app.get('/api/admin/import/batches',auth,ownerOnly",
+    "app.get('/api/admin/import/batches/:id/records',auth,ownerOnly",
+    "app.patch('/api/admin/import/records/:id/review',auth,ownerOnly",
+    "app.post('/api/admin/import/records/:id/create-draft',auth,ownerOnly"
+  ]) assert.ok(server.includes(route), 'missing owner-only route: ' + route);
+});
+
+test('metadata verification requires an audit note and explicit attribution resolution', () => {
+  assert.match(server, /note:z\.string\(\)\.trim\(\)\.min\(5\)\.max\(2000\)/);
+  assert.match(server, /attribution_review_required===true&&v\.status==='verified'&&!v\.attributionResolved/);
+  assert.match(server, /attribution_review_required===true&&v\.status==='verified'&&v\.attributionResolved/);
+  assert.match(server, /'record_reviewed'/);
+});
+
+test('draft creation remains separate and cannot publish or resolve attribution implicitly', () => {
+  assert.match(server, /verification_status='verified' AND imported_work_id IS NULL/);
+  assert.match(server, /raw\.attribution_review_required===true/);
+  assert.match(server, /'unverified','draft','pending'/);
+  assert.match(server, /'record_converted_to_draft'/);
+  assert.match(server, /legacy_approval_disabled/);
+  assert.doesNotMatch(server, /record_converted_to_draft[\s\S]{0,800}publication_status='approved'/);
+});
+
+test('owner catalog interface exposes review actions and never presents publish controls', () => {
+  for (const action of ['import-batches-refresh','import-batch-open','import-record-review','import-record-draft']) {
+    assert.ok(ui.includes(action), 'missing UI action: ' + action);
+  }
+  assert.match(ui, /لا نشر تلقائي/);
+  assert.doesNotMatch(ui, /data-action=["']import-record-publish["']/);
+});

@@ -21,6 +21,25 @@ on:
       - "docs/PILOT_BOOK_CANDIDATES_AR.md"
       - "docs/BOOK_METADATA_DISCOVERY_AR.md"
 
+  pull_request:
+    paths:
+      - ".github/workflows/test-db-connections.yml"
+      - "Dockerfile.api"
+      - "index.html"
+      - "app.js"
+      - "styles.css"
+      - "database/**"
+      - "server/package.json"
+      - "server/scripts/**"
+      - "server/src/**"
+      - "tests/**"
+      - "tools/**"
+      - "data/catalog/**"
+      - "docs/BOOK_CANDIDATE_INDEX_AR.md"
+      - "docs/BOOK_SOURCE_AND_RIGHTS_REGISTER_AR.md"
+      - "docs/PILOT_BOOK_CANDIDATES_AR.md"
+      - "docs/BOOK_METADATA_DISCOVERY_AR.md"
+
 jobs:
   backend-smoke:
     runs-on: ubuntu-24.04
@@ -55,6 +74,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check catalog-review.js
           node --check server/src/index.js
           node --check server/scripts/migrate.js
       - name: Install API dependencies
