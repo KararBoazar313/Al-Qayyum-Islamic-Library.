@@ -93,6 +93,7 @@
   async function openBatch(host, batchId) {
     const target = host.querySelector('#catalogImportRecords');
     if (!target) return;
+    host.dataset.activeBatchId = batchId;
     target.innerHTML = '<div class="empty-state">جارٍ تحميل سجلات الدفعة…</div>';
     try {
       const data = await apiRequest('/api/admin/import/batches/' + encodeURIComponent(batchId) + '/records');
@@ -151,15 +152,15 @@
         const attributionResolved = host.querySelector('#importAttributionResolved-' + CSS.escape(id))?.checked === true;
         await apiRequest('/api/admin/import/records/' + encodeURIComponent(id) + '/review', {method:'PATCH',body:JSON.stringify({status,note,attributionResolved})});
         toast('تم حفظ قرار المراجعة وتسجيله في سجل التدقيق.');
-        const card = button.closest('[data-import-record]');
-        const batchButton = host.querySelector('[data-action="import-batch-open"]');
-        if (card && batchButton) await openBatch(host, batchButton.dataset.id);
+        const activeBatchId = host.dataset.activeBatchId;
+        if (activeBatchId) await openBatch(host, activeBatchId);
+        await loadBatches(host);
       } else {
         if (!confirm('إنشاء مسودة كتاب فقط؟ لن تُنشر ولن تصبح قابلة للقراءة أو التنزيل.')) return;
         const result = await apiRequest('/api/admin/import/records/' + encodeURIComponent(id) + '/create-draft', {method:'POST',body:JSON.stringify({note})});
         toast('أُنشئت مسودة غير منشورة. بقيت مراجعة النسبة والحقوق والنشر منفصلة.');
-        const batchButton = host.querySelector('[data-action="import-batch-open"]');
-        if (batchButton) await openBatch(host, batchButton.dataset.id);
+        const activeBatchId = host.dataset.activeBatchId;
+        if (activeBatchId) await openBatch(host, activeBatchId);
         await loadBatches(host);
       }
     } catch (error) {
