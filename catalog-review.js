@@ -55,7 +55,7 @@
     const conflict = raw.attribution_review_required === true;
     const imported = Boolean(record.imported_work_id);
     const status = record.verification_status || 'unverified';
-    const rawSchool = record.proposed_school_family || raw.proposed_school_family || raw.school_family || '';
+    const rawSchool = record.proposed_school_family || raw.proposed_school_family || raw.school_family || raw.tradition || '';
     const rawLanguage = raw.language || '';
     const validation = Array.isArray(record.validation_errors) ? record.validation_errors : [];
     return `
