@@ -14,6 +14,12 @@ on:
       - "server/scripts/**"
       - "server/src/**"
       - "tests/**"
+      - "tools/**"
+      - "data/catalog/**"
+      - "docs/BOOK_CANDIDATE_INDEX_AR.md"
+      - "docs/BOOK_SOURCE_AND_RIGHTS_REGISTER_AR.md"
+      - "docs/PILOT_BOOK_CANDIDATES_AR.md"
+      - "docs/BOOK_METADATA_DISCOVERY_AR.md"
 
 jobs:
   backend-smoke:
@@ -36,6 +42,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate metadata-only book discovery and OpenITI pilot
+        run: |
+          python -m unittest discover -s tests -p "test_catalog_discovery.py" -v
+          python -m unittest discover -s tests -p "test_openiti_staging.py" -v
+          python tools/openiti_json_to_staging.py data/catalog/pilot-openiti-metadata-2026-12-03.json --out /tmp/openiti-batch.csv --raw /tmp/openiti-raw.jsonl
+          python tools_validate_catalog.py /tmp/openiti-batch.csv --out /tmp/validation.json
+          python tools/import_batch.py /tmp/openiti-batch.csv --out /tmp/import-plan.json --dry-run
       - name: Check JavaScript syntax
         run: |
           node --check app.js
