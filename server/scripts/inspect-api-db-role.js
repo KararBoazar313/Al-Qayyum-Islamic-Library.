@@ -78,8 +78,8 @@ try {
 
   const schemaAccess = await pool.query(`
     SELECT role_name,
-      has_schema_privilege(role_name, 'qayyum', 'USAGE') AS has_usage,
-      has_schema_privilege(role_name, 'qayyum', 'CREATE') AS has_create
+      has_schema_privilege(to_regrole(role_name), 'qayyum', 'USAGE') AS has_usage,
+      has_schema_privilege(to_regrole(role_name), 'qayyum', 'CREATE') AS has_create
     FROM (VALUES ('anon'), ('authenticated'), ('service_role'), ('postgres'))
       AS known_roles(role_name)
     WHERE to_regrole(role_name) IS NOT NULL
