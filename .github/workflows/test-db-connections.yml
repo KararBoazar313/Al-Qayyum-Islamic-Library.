@@ -93,8 +93,10 @@ jobs:
 
           echo "Checking Firebase Google-token verification is configured"
           dummy_token=$(printf 'x%.0s' {1..128})
+          google_payload=$(printf '{"idToken":"%s"}' "$dummy_token")
           google_status=$(curl -sS -o /tmp/qayyum-google-auth.json -w '%{http_code}' -X POST \
             -H "Content-Type: application/json" \
-            -d "{\\"idToken\\":\\"$dummy_token\\"}" \
+            -d "$google_payload" \
             "$base/api/auth/google")
+          cat /tmp/qayyum-google-auth.json
           test "$google_status" = "401"
