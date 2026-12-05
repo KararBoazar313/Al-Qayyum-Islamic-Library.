@@ -57,7 +57,7 @@ Do not automatically download, mirror, republish, or expose book files. Public-d
 |---|---|---|---|
 | مقهى المثقفين | https://t.me/kotob_nnn | Book discussion | Public group link |
 | عشتار لتوفير الكتب | https://t.me/Ishtar_996 | Book requests | Public group link |
-| نقاشات محمد | https://t.me/+ -WTHmCrSJbhmMzcx | Book discussion | Invite link; verify exact invite URL before use |
+| نقاشات محمد | https://t.me/+-WTHmCrSJbhmMzcx | Book discussion | Invite link; verify exact invite URL before use |
 | اقرألي | https://t.me/+FhFcjUXCmWNmZWMx | Audiobook requests | Invite link; access may be restricted |
 | عالم آخر للنقاشات | https://t.me/audiobooks_voice | Discussion | Owner-provided note: temporarily paused |
 
