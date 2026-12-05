@@ -87,6 +87,7 @@ jobs:
         run: |
           npx --prefix server playwright install --with-deps chromium
           npm test --prefix server
+          node --test tests/catalog-import-review.test.js
       - name: Run public author visibility HTTP integration test
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qayyum_test
