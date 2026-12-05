@@ -13,7 +13,7 @@ on:
       - "server/package.json"
       - "server/scripts/**"
       - "server/src/**"
-      - "tests/**"
+      - "tests/**"\n      - "tools/**"\n      - "data/catalog/**"\n      - "docs/BOOK_CANDIDATE_INDEX_AR.md"\n      - "docs/BOOK_SOURCE_AND_RIGHTS_REGISTER_AR.md"\n      - "docs/PILOT_BOOK_CANDIDATES_AR.md"\n      - "docs/BOOK_METADATA_DISCOVERY_AR.md"
 
 jobs:
   backend-smoke:
