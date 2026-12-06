@@ -5,7 +5,8 @@
 - Access: connected account can read this channel; it is read-only.
 - Batch 01: 25 attachment-title records, `telegram-ahlibayt-2026-12-06.csv`
 - Batch 02: 75 attachment-title records, `telegram-ahlibayt-2026-12-06-batch-02.csv`
-- Total: 100 metadata-only candidate records across fiqh, Islamic studies, biography, history, law, literature, economics, politics, medicine, and other subjects.
+- Batch 03: 100 attachment-title records, `telegram-ahlibayt-2026-12-06-batch-03.csv`
+- Total: 200 metadata-only candidate records across fiqh, Islamic studies, biography, history, law, literature, economics, politics, medicine, and other subjects.
 
 ## Important limitations
 
