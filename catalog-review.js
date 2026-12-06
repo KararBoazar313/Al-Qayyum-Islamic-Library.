@@ -44,6 +44,7 @@
             <span>مسودات: ${Number(batch.draft_count || 0)}</span>
           </div>
           <button class="btn secondary" type="button" data-action="import-batch-open" data-id="${esc(batch.id)}">مراجعة سجلات الدفعة</button>
+          ${batch.source_code === 'SRC001' ? '<button class="btn" type="button" data-action="import-batch-publish-metadata" data-id="' + esc(batch.id) + '">نشر بيانات الفهرسة فقط</button>' : ''}
         </article>`).join('') : '<div class="empty-state">لا توجد دفعات استيراد حالياً.</div>';
     } catch (error) {
       target.innerHTML = '<div class="notice-strip warning">تعذر تحميل الدفعات: ' + esc(error.message) + '</div>';
@@ -52,7 +53,7 @@
 
   function recordCard(record) {
     const raw = record.raw_record || {};
-    const conflict = raw.attribution_review_required === true;
+    const conflict = raw.attribution_review_required === true || raw.author_metadata_conflict === true || ['0406SharifRadi.NahjBalagha.Shia20200618-ara1','0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1'].includes(record.source_record_id);
     const imported = Boolean(record.imported_work_id);
     const status = record.verification_status || 'unverified';
     const rawSchool = record.proposed_school_family || raw.proposed_school_family || raw.school_family || raw.tradition || '';
@@ -118,7 +119,7 @@
         <button class="btn secondary" type="button" data-action="import-batches-refresh">تحديث الدفعات</button>
       </div>
       <div id="catalogImportBatches" class="catalog-import-batches"></div>
-      <div class="catalog-import-toolbar" style="margin-top:22px"><h2>سجلات الدفعة المحددة</h2><small>لا نشر تلقائي ولا إتاحة ملفات من هذه الشاشة</small></div>
+      <div class="catalog-import-toolbar" style="margin-top:22px"><h2>سجلات الدفعة المحددة</h2><small>النشر المتاح هنا للبيانات الوصفية فقط؛ لا تُنشر ملفات ولا تُعتمد نسبة المؤلف</small></div>
       <div id="catalogImportRecords"><div class="empty-state">اختر دفعة لعرض سجلاتها.</div></div>`;
     host.insertBefore(section, host.firstChild);
     loadBatches(section);
@@ -136,12 +137,29 @@
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const action = button.dataset.action;
-    if (!['import-batches-refresh','import-batch-open','import-record-review','import-record-draft'].includes(action)) return;
+    if (!['import-batches-refresh','import-batch-open','import-batch-publish-metadata','import-record-review','import-record-draft'].includes(action)) return;
     event.preventDefault();
     const host = document.querySelector('#catalogImportReview');
     if (!host || currentSession?.accountType !== 'owner') return;
     if (action === 'import-batches-refresh') return loadBatches(host);
     if (action === 'import-batch-open') return openBatch(host, button.dataset.id);
+    if (action === 'import-batch-publish-metadata') {
+      if (!confirm('سيُنشر عنوان الكتاب وبياناته الببليوغرافية فقط في الفهرس العام. لن تُرفع ملفات PDF/EPUB، وستبقى نسبة المؤلف والتصنيف العلمي غير محققة أو متنازعاً عليها. هل تؤكد؟')) return;
+      button.disabled = true;
+      try {
+        const result = await apiRequest('/api/admin/import/batches/' + encodeURIComponent(button.dataset.id) + '/publish-metadata-only', {
+          method: 'POST',
+          body: JSON.stringify({note:'موافقة المالك على نشر بيانات OpenITI الببليوغرافية فقط؛ لا تتضمن اعتماد نسبة المؤلف أو إعادة استضافة النصوص أو الطبعات.'})
+        });
+        toast('تم نشر ' + Number(result.publishedMetadata || 0) + ' سجلات وصفية فقط؛ الملفات المنشورة: 0.');
+        await loadBatches(host);
+      } catch (error) {
+        toast('تعذر نشر البيانات الوصفية: ' + error.message);
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
     const id = button.dataset.id;
     const note = host.querySelector('#importNote-' + CSS.escape(id))?.value.trim() || '';
     if (note.length < 5) { toast('اكتب سبب القرار أو مرجع التحقق أولاً.'); return; }
