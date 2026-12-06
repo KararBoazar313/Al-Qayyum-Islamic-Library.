@@ -80,7 +80,7 @@ function main() {
       rights_evidence_url: "",
       redistribution_permission: "no",
       attribution_status: attributionConflict ? "attribution_review" : "unverified",
-      review_status: attributionConflict ? "attribution_review" : "rights_review",
+      review_status: "candidate",
       owner_review_notes: notes
     };
     rows.push(HEADERS.map(key => csv(row[key] ?? "")));
