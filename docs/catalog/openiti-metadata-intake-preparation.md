@@ -24,4 +24,4 @@ The generated CSV is a candidate intake batch only. It defaults every record to 
 - An attribution flag is a warning for the owner's decision, not a separate intake gate; preserve the uncertainty unless the owner resolves it with evidence.
 - File hosting remains blocked until the exact edition/file has documented permission or a verified applicable open license, independently of metadata approval.
 
-The script has been added to the repository but has not been executed in this change. Do not describe a batch as imported until it has actually been run, validated, reviewed, and separately committed through the approved intake process.
+A candidate CSV generated from the existing eight-record snapshot has been committed at `data/catalog/openiti-intake-candidates-2026-12-06.csv` for direct owner review. It contains metadata only; it is not an application/database import. The CSV was generated from the snapshot in this change, but the repository validator and full application intake have not been run. Do not describe these records as imported into the live catalog until a separate, approved application import is actually completed.
