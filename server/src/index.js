@@ -108,6 +108,78 @@ app.patch('/api/admin/import/records/:id/review',auth,ownerOnly,safe(async(req,r
 app.post('/api/admin/import/records/:id/create-draft',auth,ownerOnly,safe(async(req,res)=>{ready();const id=z.string().uuid().parse(req.params.id);const v=z.object({note:z.string().trim().min(5).max(2000)}).parse(req.body);const c=await pool.connect();try{await c.query('BEGIN');const q=await c.query("SELECT * FROM qayyum.catalog_import_records WHERE id=$1 AND verification_status='verified' AND imported_work_id IS NULL FOR UPDATE",[id]);if(!q.rowCount){await c.query('ROLLBACK');return res.status(409).json({error:'record_must_be_verified_and_not_imported'})}const r=q.rows[0],raw=r.raw_record||{};if(raw.attribution_review_required===true){await c.query('ROLLBACK');return res.status(409).json({error:'attribution_conflict_unresolved'})}const w=await c.query("INSERT INTO qayyum.works(canonical_title,language_code,attribution_status,publication_status,identity_review_status) VALUES($1,$2,'unverified','draft','pending') RETURNING id",[r.normalized_title,raw.language||'ar']);if(r.normalized_author){let a=await c.query("SELECT id FROM qayyum.authors WHERE lower(canonical_name)=lower($1) ORDER BY id LIMIT 1",[r.normalized_author]);if(!a.rowCount)a=await c.query("INSERT INTO qayyum.authors(canonical_name,identity_status) VALUES($1,'unverified') RETURNING id",[r.normalized_author]);await c.query("INSERT INTO qayyum.work_authors(work_id,author_id,contribution) VALUES($1,$2,'author')",[w.rows[0].id,a.rows[0].id])}await c.query("INSERT INTO qayyum.work_provenance(work_id,catalog_source_id,source_record_id,source_record_url,source_snapshot,source_checksum,verified_by,verified_at,verification_note) VALUES($1,$2,$3,$4,$5,$6,$7,now(),$8) ON CONFLICT DO NOTHING",[w.rows[0].id,r.source_id,r.source_record_id,r.source_record_url,JSON.stringify(raw),crypto.createHash('sha256').update(JSON.stringify(raw)).digest('hex'),req.user.sub,v.note]);await c.query("UPDATE qayyum.catalog_import_records SET imported_work_id=$2,reviewed_by=$3,reviewed_at=now() WHERE id=$1",[id,w.rows[0].id,req.user.sub]);await c.query("INSERT INTO qayyum.import_batch_audit(batch_id,actor_user_id,event_code,details) VALUES($1,$2,'record_converted_to_draft',$3)",[r.batch_id,req.user.sub,JSON.stringify({recordId:id,workId:w.rows[0].id,note:v.note,publicationStatus:'draft'})]);await c.query('COMMIT');res.status(201).json({workId:w.rows[0].id,publicationStatus:'draft',message:'Draft created only; attribution, identity, rights and scientific publication remain unapproved.'})}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}}));
 app.post('/api/admin/import/preview',auth,admin,safe(async(req,res)=>{ready();const schema=z.object({sourceCode:z.string().min(3).max(40),batchName:z.string().min(1).max(240),records:z.array(z.object({sourceRecordId:z.string().min(1).max(500),title:z.string().min(1).max(500),author:z.string().max(300).optional(),language:z.string().max(16).optional(),raw:z.record(z.any()).default({})})).max(5000)});const v=schema.parse(req.body);const seen=new Set();const preview=v.records.map((x,i)=>{const key=x.sourceRecordId;const duplicate=seen.has(key);seen.add(key);return {row:i+1,sourceRecordId:key,valid:!duplicate,title:x.title,author:x.author||null,action:duplicate?'reject_duplicate':'stage_only'}});res.json({total:preview.length,stageable:preview.filter(x=>x.valid).length,rejected:preview.filter(x=>!x.valid).length,published:0,records:preview})}));
 app.post('/api/admin/import/stage',auth,admin,safe(async(req,res)=>{ready();const schema=z.object({sourceCode:z.string().min(3).max(40),batchName:z.string().min(1).max(240),records:z.array(z.object({sourceRecordId:z.string().min(1).max(500),sourceRecordUrl:z.string().url().optional(),title:z.string().min(1).max(500),author:z.string().max(300).optional(),language:z.string().max(16).optional(),raw:z.record(z.any()).default({})})).min(1).max(5000)});const v=schema.parse(req.body);const c=await pool.connect();try{await c.query('BEGIN');const src=await c.query('SELECT id FROM qayyum.catalog_sources WHERE source_code=$1 AND enabled=true',[v.sourceCode]);if(!src.rowCount)throw Object.assign(new Error('unknown_or_disabled_source'),{status:400});const batch=await c.query("INSERT INTO qayyum.catalog_import_batches(source_id,batch_name,status,records_seen,created_by) VALUES($1,$2,'validating',$3,$4) RETURNING id",[src.rows[0].id,v.batchName,v.records.length,req.user.sub]);let staged=0,duplicates=0;for(const r of v.records){const exists=await c.query('SELECT 1 FROM qayyum.import_idempotency WHERE source_id=$1 AND source_record_id=$2',[src.rows[0].id,r.sourceRecordId]);if(exists.rowCount){duplicates++;continue}await c.query("INSERT INTO qayyum.catalog_import_records(batch_id,source_id,source_record_id,source_record_url,raw_record,normalized_title,normalized_author,verification_status) VALUES($1,$2,$3,$4,$5,$6,$7,'unverified')",[batch.rows[0].id,src.rows[0].id,r.sourceRecordId,r.sourceRecordUrl||null,JSON.stringify(r.raw),r.title,r.author||null]);await c.query('INSERT INTO qayyum.import_idempotency(source_id,source_record_id,payload_sha256,last_batch_id) VALUES($1,$2,$3,$4)',[src.rows[0].id,r.sourceRecordId,crypto.createHash('sha256').update(JSON.stringify(r.raw)).digest('hex'),batch.rows[0].id]);staged++}await c.query("UPDATE qayyum.catalog_import_batches SET status='needs_review',records_valid=$2,records_duplicate=$3,completed_at=now() WHERE id=$1",[batch.rows[0].id,staged,duplicates]);await c.query("INSERT INTO qayyum.import_batch_audit(batch_id,actor_user_id,event_code,details) VALUES($1,$2,'batch_staged',$3)",[batch.rows[0].id,req.user.sub,JSON.stringify({staged,duplicates})]);await c.query('COMMIT');res.status(201).json({batchId:batch.rows[0].id,staged,duplicates,published:0,status:'needs_review'})}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}}));
+
+app.post('/api/admin/import/batches/:id/publish-metadata-only',auth,ownerOnly,safe(async(req,res)=>{
+ ready();
+ const batchId=z.string().uuid().parse(req.params.id);
+ const v=z.object({note:z.string().trim().min(5).max(2000)}).parse(req.body);
+ const c=await pool.connect();
+ try{
+  await c.query('BEGIN');
+  const batch=await c.query("SELECT b.id,b.batch_name,b.status,s.source_code,s.source_name FROM qayyum.catalog_import_batches b JOIN qayyum.catalog_sources s ON s.id=b.source_id WHERE b.id=$1 FOR UPDATE OF b",[batchId]);
+  if(!batch.rowCount||batch.rows[0].source_code!=='SRC001'||batch.rows[0].source_name!=='OpenITI / KITAB'){
+   await c.query('ROLLBACK');return res.status(404).json({error:'openiti_batch_not_found'});
+  }
+  const records=await c.query("SELECT * FROM qayyum.catalog_import_records WHERE batch_id=$1 ORDER BY normalized_title FOR UPDATE",[batchId]);
+  if(!records.rowCount){await c.query('ROLLBACK');return res.status(409).json({error:'empty_import_batch'})}
+  let published=0,alreadyPublished=0,disputed=0,schoolLinks=0;
+  const conflicts=new Set([
+   '0406SharifRadi.NahjBalagha.Shia20200618-ara1',
+   '0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1'
+  ]);
+  const schoolMap={
+   'حنفي':{code:'madhhab-hanafi',name:'حنفي',kind:'madhhab'},
+   'شافعي':{code:'madhhab-shafii',name:'شافعي',kind:'madhhab'},
+   'مالكي':{code:'madhhab-maliki',name:'مالكي',kind:'madhhab'},
+   'حنبلي':{code:'madhhab-hanbali',name:'حنبلي',kind:'madhhab'},
+   'إمامي اثنا عشري':{code:'tradition-imami-twelver',name:'إمامي اثنا عشري',kind:'intellectual_tradition'}
+  };
+  for(const record of records.rows){
+   if(record.imported_work_id){
+    const existing=await c.query("SELECT publication_status,description FROM qayyum.works WHERE id=$1",[record.imported_work_id]);
+    if(existing.rowCount&&existing.rows[0].publication_status==='approved'&&String(existing.rows[0].description||'').includes('فهرسة ببليوغرافية فقط')){alreadyPublished++;continue}
+    await c.query('ROLLBACK');return res.status(409).json({error:'record_already_converted_to_non_metadata_work',recordId:record.id});
+   }
+   const raw=record.raw_record||{};
+   const sourceUri=new URL(String(raw.source_uri||''));
+   if(sourceUri.hostname!=='raw.githubusercontent.com'||!sourceUri.pathname.startsWith('/OpenITI/')){
+    await c.query('ROLLBACK');return res.status(400).json({error:'openiti_source_uri_required',recordId:record.id});
+   }
+   if(raw.rights_status!=='metadata_only'||raw.rehosting_allowed!==false){
+    await c.query('ROLLBACK');return res.status(400).json({error:'metadata_only_rights_gate_failed',recordId:record.id});
+   }
+   const title=String(record.normalized_title||raw.work_title||'').trim();
+   if(title.length<2){await c.query('ROLLBACK');return res.status(400).json({error:'title_missing',recordId:record.id})}
+   const conflict=conflicts.has(record.source_record_id)||raw.author_metadata_conflict===true||raw.attribution_review_required===true||/compiler and attributed speaker/i.test(String(raw.notes||''));
+   const authorLabel=String(raw.author||record.normalized_author||'').trim();
+   const language=({ara:'ar',arb:'ar',fas:'fa',eng:'en',urd:'ur',tur:'tr'})[String(raw.language||'ara').toLowerCase()]||'ar';
+   const description='فهرسة ببليوغرافية فقط من مصدر OpenITI / KITAB. لا تتضمن هذه الصفحة ملفاً رقمياً أو طبعة قابلة للقراءة. '+(conflict?'توجد ملاحظة تعارض في نسبة المؤلف؛ لم تُثبت النسبة.':'اسم المؤلف منقول عن المصدر ولم يخضع بعد للتحقق العلمي.');
+   const work=await c.query("INSERT INTO qayyum.works(canonical_title,original_title,description,language_code,work_type,attribution_status,publication_status,identity_review_status) VALUES($1,$2,$3,$4,'book',$5,'approved',$6) RETURNING id",[title,String(raw.work_title||title),description,language,conflict?'disputed':'unverified',conflict?'disputed':'pending']);
+   const workId=work.rows[0].id;
+   if(!conflict&&authorLabel){
+    let author=await c.query("SELECT id FROM qayyum.authors WHERE lower(canonical_name)=lower($1) AND identity_status<>'verified' ORDER BY created_at LIMIT 1",[authorLabel]);
+    if(!author.rowCount)author=await c.query("INSERT INTO qayyum.authors(canonical_name,identity_status) VALUES($1,'unverified') RETURNING id",[authorLabel]);
+    await c.query("INSERT INTO qayyum.work_authors(work_id,author_id,contribution,attribution_note) VALUES($1,$2,'author','اسم منقول من سجل OpenITI فقط؛ هوية المؤلف ونسبة العمل غير معتمدتين بعد.') ON CONFLICT DO NOTHING",[workId,author.rows[0].id]);
+   }
+   const snapshot={...raw,attribution_review_required:conflict,catalog_publication:{mode:'metadata_only',owner_approved:true,source_license:'CC BY-NC-SA 4.0',license_url:'https://creativecommons.org/licenses/by-nc-sa/4.0/',source_author_label:conflict?null:(authorLabel||null),note:v.note}};
+   const checksum=crypto.createHash('sha256').update(JSON.stringify(snapshot)).digest('hex');
+   await c.query("INSERT INTO qayyum.work_provenance(work_id,catalog_source_id,source_record_id,source_record_url,source_snapshot,source_checksum,verification_note) VALUES($1,$2,$3,$4,$5,$6,$7)",[workId,record.source_id,record.source_record_id,sourceUri.href,JSON.stringify(snapshot),checksum,'نشر المالك البيانات الببليوغرافية فقط؛ لا يعني ذلك اعتماد نسبة المؤلف أو حقوق أي ملف أو طبعة. '+v.note]);
+   const school=schoolMap[String(raw.tradition||'').trim()];
+   if(school){
+    const schoolRow=await c.query("INSERT INTO qayyum.schools(code,name,school_kind,description) VALUES($1,$2,$3,'تصنيف منقول عن بيانات المصدر؛ يحتاج إلى مراجعة مستقلة.') ON CONFLICT(code) DO UPDATE SET name=EXCLUDED.name,school_kind=EXCLUDED.school_kind RETURNING id",[school.code,school.name,school.kind]);
+    await c.query("INSERT INTO qayyum.work_schools(work_id,school_id,relation_note,evidence_status) VALUES($1,$2,'تصنيف منقول عن OpenITI / KITAB؛ لم يعتمد علمياً بعد.','needs_review') ON CONFLICT(work_id,school_id) DO NOTHING",[workId,schoolRow.rows[0].id]);
+    schoolLinks++;
+   }
+   await c.query("UPDATE qayyum.catalog_import_records SET verification_status=$2,reviewed_by=$3,reviewed_at=now(),raw_record=$4::jsonb,imported_work_id=$5 WHERE id=$1",[record.id,conflict?'needs_review':'verified',req.user.sub,JSON.stringify(snapshot),workId]);
+   await c.query("INSERT INTO qayyum.import_batch_audit(batch_id,actor_user_id,event_code,details) VALUES($1,$2,'metadata_only_published',$3)",[batchId,req.user.sub,JSON.stringify({recordId:record.id,workId,attributionStatus:conflict?'disputed':'unverified',filesPublished:0,note:v.note})]);
+   published++;if(conflict)disputed++;
+  }
+  await c.query("UPDATE qayyum.catalog_import_batches SET status='approved',records_valid=$2,completed_at=now(),notes=$3 WHERE id=$1",[batchId,records.rowCount,'Owner-approved bibliographic metadata only. No PDF/EPUB or digital text was copied or published. Author identity and school classifications remain unverified; disputed attributions are explicitly flagged.']);
+  await c.query("INSERT INTO qayyum.audit_logs(actor_user_id,action_code,target_kind,target_id,details) VALUES($1,'catalog_metadata_only_published','catalog_import_batch',$2,$3)",[req.user.sub,batchId,JSON.stringify({published,alreadyPublished,disputed,filesPublished:0,note:v.note})]);
+  await c.query('COMMIT');
+  res.json({batchId,publishedMetadata:published,alreadyPublished,disputedAttributions:disputed,sourceSchoolLinks:schoolLinks,digitalFilesPublished:0,status:'approved_metadata_only'});
+ }catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}
+}));
 app.post('/api/admin/import/records/:id/approve',auth,ownerOnly,safe(async(_req,res)=>res.status(410).json({error:'legacy_approval_disabled',message:'Use explicit review followed by create-draft.'})));
 app.get('/api/files/:id/read',auth,safe(async(req,res)=>{ready();const id=z.string().uuid().parse(req.params.id);const q=await pool.query("SELECT f.object_key,f.mime_type,f.original_filename,p.scan_status FROM qayyum.digital_files f JOIN qayyum.private_file_objects p ON p.digital_file_id=f.id WHERE f.id=$1 AND p.scan_status='clean' AND EXISTS(SELECT 1 FROM qayyum.rights_reviews r WHERE r.file_id=f.id AND r.id=(SELECT rr.id FROM qayyum.rights_reviews rr WHERE rr.file_id=f.id ORDER BY rr.reviewed_at DESC NULLS LAST,rr.id DESC LIMIT 1) AND r.decision IN ('approve_reading','approve_distribution') AND r.reviewer_id IS NOT NULL AND r.reviewed_at IS NOT NULL AND (r.expires_at IS NULL OR r.expires_at>=CURRENT_DATE) AND ((r.access_status='open_access' AND r.rights_status IN ('public_domain','licensed')) OR p.uploaded_by=$2 OR $3 IN ('owner','admin')))",[id,req.user.sub,req.user.account_type]);if(!q.rowCount)return res.status(403).json({error:'file_not_cleared_for_reading'});res.type(q.rows[0].mime_type);res.set('Content-Disposition',`inline; filename*=UTF-8''${encodeURIComponent(q.rows[0].original_filename||'book')}`);res.set('X-Content-Type-Options','nosniff');const body=await objectStorage.get(q.rows[0].object_key);await pipeline(body,res)}));
 app.get('/api/catalog/sources',safe(async(req,res)=>{ready();const q=String(req.query.q||'').trim().slice(0,240);if(q.length<2)return res.json({items:[]});const rows=await pool.query(`SELECT s.id,s.title,s.source_type,s.bibliographic_citation AS citation,s.reliability_note,COUNT(DISTINCT w.id)::int AS work_count FROM qayyum.sources s JOIN qayyum.work_sources ws ON ws.source_id=s.id JOIN qayyum.works w ON w.id=ws.work_id AND w.publication_status='approved' WHERE s.title ILIKE '%'||$1||'%' OR s.bibliographic_citation ILIKE '%'||$1||'%' GROUP BY s.id ORDER BY s.title LIMIT 100`,[q]);res.json({items:rows.rows})}));
