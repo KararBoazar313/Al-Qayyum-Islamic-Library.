@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06281e"><title>فهرس الكتب التجريبي | مكتبة القيّوم</title>
+<style>
+:root{color-scheme:dark;--bg:#06281e;--panel:#0d3b2e;--line:#31594d;--text:#f4f7f5;--muted:#b7c8c0;--silver:#dce5e1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#174c3b,var(--bg) 58%);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+main{max-width:1100px;margin:auto;padding:28px 18px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}
+h1{font-size:clamp(25px,4vw,38px);margin:0;color:var(--silver)}.sub{color:var(--muted);margin:8px 0 0}.notice{margin:20px 0;padding:14px 16px;border:1px solid #718a7e;border-radius:14px;background:#102f26}
+.tools{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}input,select{background:#092f24;border:1px solid var(--line);border-radius:10px;color:white;padding:12px;font:inherit;min-width:190px;flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.card{background:linear-gradient(145deg,#104333,#092c22);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 30px #0002}
+h2{font-size:20px;margin:0 0 5px}.author{color:var(--silver);font-weight:bold}.meta{color:var(--muted);font-size:13px;margin:12px 0}.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{border:1px solid #537365;border-radius:99px;padding:2px 9px;color:#d4e5dc;font-size:12px}
+a{color:#d8e9df;text-decoration:none;border-bottom:1px dotted #9bb9a8}.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.small{font-size:12px;color:var(--muted)}footer{margin-top:30px;color:var(--muted);font-size:13px}
+</style></head>
+<body><main>
+<header class="top"><div><h1>مكتبة القيّوم</h1><p class="sub">فهرس الكتب والطبعات — دفعة البيانات التجريبية</p></div><a href="./index.html">العودة إلى المكتبة</a></header>
+<section class="notice"><b>تنبيه الفهرس:</b> هذه بطاقات بيانات وصفية مستوردة من سجل OpenITI/KITAB، وليست ملفات كتب منشورة أو مرفوعة إلى خوادم القيّوم. روابط النصوص تفتح المصدر الأصلي. لا تتوفر صلاحية إعادة استضافة ملفات الطبعات تلقائياً، وبعض بيانات النسبة والطبعة تحتاج تحققاً علمياً.</section>
+<div class="tools"><input id="q" type="search" placeholder="ابحث بالعنوان أو المؤلف أو الموضوع"><select id="school"><option value="">كل المدارس والتصنيفات</option><option>إمامي</option><option>حنفي</option><option>مالكي</option><option>شافعي</option><option>حنبلي</option><option>تراث مشترك</option></select></div>
+<p id="count" class="small">جارٍ تحميل الفهرس…</p><section id="items" class="grid" aria-live="polite"></section>
+<footer>مصدر البيانات: <a href="https://kitab-project.org/explore/" target="_blank" rel="noopener">KITAB Explore</a> · <a href="https://openiti.org/documentation/" target="_blank" rel="noopener">وثائق OpenITI</a>. تُحفظ بيانات الطبعة ومصدرها كما وردت في السجل المتاح، ولا تعني جودة المعالجة أو وجود رابط نصي أن حقوق إعادة النشر قد حُسمت.</footer>
+</main>
+<script>
+const dataUrl='./data/catalog/pilot-openiti-metadata-2026-12-03.json';
+let records=[];
+const $=s=>document.querySelector(s);
+function schoolLabel(r){const t=r.tradition||'';if(t.includes('إمامي'))return 'إمامي';if(t.includes('حنفي'))return 'حنفي';if(t.includes('مالكي'))return 'مالكي';if(t.includes('شافعي'))return 'شافعي';if(t.includes('حنبلي'))return 'حنبلي';return 'تراث مشترك'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const q=$('#q').value.trim().toLowerCase(),school=$('#school').value;const filtered=records.filter(r=>[r.work_title,r.author,r.subject,r.tradition].join(' ').toLowerCase().includes(q)&&(!school||schoolLabel(r)===school));$('#count').textContent='عدد السجلات المعروضة: '+filtered.length+' من '+records.length+' — بيانات وصفية فقط';$('#items').innerHTML=filtered.map(r=>{const h=r.source_metadata?.openiti_header||{};const publisher=h['013.EdPUBLISHER']||h['043.EdPUBLISHER']||'غير محدد في رأس الملف';const year=h['045.EdYEAR']||'غير محدد';const editor=h['040.EdEDITOR']||'غير محدد';const vols=h['014.BookVOLS']||h['022.BookVOLS']||'غير محدد';return '<article class="card"><h2>'+esc(r.work_title)+'</h2><div class="author">'+esc(r.author)+'</div><p class="meta">'+esc(r.subject||'')+' · '+esc(r.language||'')+' · '+esc(vols)+' مجلد (بحسب الرأس المصدر)</p><div class="tags"><span class="tag">'+esc(schoolLabel(r))+'</span><span class="tag">بيانات وصفية فقط</span><span class="tag">لا إعادة استضافة</span></div><p class="small">الطبعة/الناشر: '+esc(publisher)+' · السنة: '+esc(year)+' · المحقق/الشارح: '+esc(editor)+'</p><p class="small">معرّف النسخة: '+esc(r.version_uri)+'</p><p>'+esc(r.notes||'')+'</p><div class="actions"><a href="'+esc(r.source_uri)+'" target="_blank" rel="noopener">فتح النص في مصدره</a><a href="https://kitab-project.org/explore/" target="_blank" rel="noopener">سجل KITAB</a></div></article>'}).join('')||'<p class="notice">لا توجد نتائج مطابقة.</p>'}
+fetch(dataUrl).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json()}).then(d=>{records=d.records||[];render()}).catch(()=>{$('#count').textContent='تعذر تحميل بيانات الفهرس حالياً.'});
+$('#q').addEventListener('input',render);$('#school').addEventListener('change',render);
+</script></body></html>
