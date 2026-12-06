@@ -11,7 +11,7 @@ node scripts/catalog/prepare-openiti-intake.mjs data/catalog/pilot-openiti-metad
 node scripts/catalog/validate-metadata-csv.mjs data/catalog/openiti-intake-candidates.csv
 ```
 
-The generated CSV is a candidate intake batch only. It defaults rights to `unknown`, redistribution permission to `no`, and review status to `rights_review`. Records explicitly flagged with `attribution_review_required` remain in `attribution_review`.
+The generated CSV is a candidate intake batch only. It defaults every record to `candidate` so the batch goes straight into the owner's review queue without a separate preliminary-review gate. Attribution conflicts remain explicitly marked in `attribution_status` as `attribution_review` and are explained in `owner_review_notes`; rights remain `unknown` and redistribution permission remains `no` until evidence is checked.
 
 ## Safety boundary
 
@@ -20,6 +20,8 @@ The generated CSV is a candidate intake batch only. It defaults rights to `unkno
 - Does not download book text or media.
 - Does not assert that a source edition is public domain or licensed for redistribution.
 - Does not create database rows, drafts, or public catalog entries.
-- A generated CSV must pass validation and then receive owner/human bibliographic and rights review.
+- The owner can inspect the complete candidate batch directly and set `review_status` to `owner_approved_metadata_only` for records approved for metadata display.
+- An attribution flag is a warning for the owner's decision, not a separate intake gate; preserve the uncertainty unless the owner resolves it with evidence.
+- File hosting remains blocked until the exact edition/file has documented permission or a verified applicable open license, independently of metadata approval.
 
 The script has been added to the repository but has not been executed in this change. Do not describe a batch as imported until it has actually been run, validated, reviewed, and separately committed through the approved intake process.
