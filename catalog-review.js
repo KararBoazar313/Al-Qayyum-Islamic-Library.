@@ -21,6 +21,9 @@
     .catalog-import-record textarea,.catalog-import-record select{width:100%;max-width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px}
     .catalog-import-record .btn{margin:4px 4px 4px 0}
     .catalog-import-record .draft-note{padding:9px 12px;border-radius:9px;background:#edf5f1;color:#244b3a}
+    .catalog-bulk-publish{padding:16px;margin:16px 0;border:1px solid rgba(226,232,240,.3);border-radius:14px;background:rgba(255,255,255,.09)}
+    .catalog-bulk-publish button{font-weight:800}
+    .catalog-bulk-progress{margin-top:10px;min-height:1.5em;color:#e2e8f0}
     @media(max-width:600px){.catalog-import-shell{padding:14px}.catalog-import-toolbar{align-items:flex-start}}
   `;
   document.head.append(css);
@@ -118,6 +121,13 @@
         <div><small>OWNER ONLY · METADATA REVIEW</small><h2>مراجعة دفعات فهرسة الكتب</h2><p>راجع المصدر والعنوان والمؤلف والمدرسة المقترحة، ثم سجّل قرارك مع مرجع التحقق.</p></div>
         <button class="btn secondary" type="button" data-action="import-batches-refresh">تحديث الدفعات</button>
       </div>
+      <div class="catalog-bulk-publish">
+        <div class="catalog-import-toolbar">
+          <div><h3>النشر الجماعي</h3><p>ينشر دفعات OpenITI / KITAB المسجلة في النظام دفعةً واحدة، ببيانات ببليوغرافية فقط. تبقى الملفات الرقمية وحقوق الطبعات خارج النشر.</p></div>
+          <button class="btn" type="button" data-action="import-batches-publish-all">نشر جميع الكتب الجاهزة</button>
+        </div>
+        <div id="catalogBulkProgress" class="catalog-bulk-progress" role="status" aria-live="polite">يعرض النظام الدفعات المتاحة بعد تحميلها.</div>
+      </div>
       <div id="catalogImportBatches" class="catalog-import-batches"></div>
       <div class="catalog-import-toolbar" style="margin-top:22px"><h2>سجلات الدفعة المحددة</h2><small>النشر هنا مقتصر على البيانات الوصفية فقط؛ لا تُنشر ملفات ولا تُعتمد نسبة المؤلف</small></div>
       <div id="catalogImportRecords"><div class="empty-state">اختر دفعة لعرض سجلاتها.</div></div>`;
@@ -137,12 +147,63 @@
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const action = button.dataset.action;
-    if (!['import-batches-refresh','import-batch-open','import-batch-publish-metadata','import-record-review','import-record-draft'].includes(action)) return;
+    if (!['import-batches-refresh','import-batch-open','import-batch-publish-metadata','import-batches-publish-all','import-record-review','import-record-draft'].includes(action)) return;
     event.preventDefault();
     const host = document.querySelector('#catalogImportReview');
     if (!host || currentSession?.accountType !== 'owner') return;
     if (action === 'import-batches-refresh') return loadBatches(host);
     if (action === 'import-batch-open') return openBatch(host, button.dataset.id);
+    if (action === 'import-batches-publish-all') {
+      const progress = host.querySelector('#catalogBulkProgress');
+      if (button.disabled) return;
+      let batches;
+      try {
+        button.disabled = true;
+        progress.textContent = 'جارٍ حصر دفعات OpenITI / KITAB والتحقق من جاهزيتها…';
+        const data = await apiRequest('/api/admin/import/batches?limit=100');
+        batches = (data.items || []).filter(batch => batch.source_code === 'SRC001' && batch.source_name === 'OpenITI / KITAB');
+        if (!batches.length) {
+          progress.textContent = 'ماكو دفعات OpenITI مسجلة حالياً للنشر.';
+          return;
+        }
+        const totalRecords = batches.reduce((sum, batch) => sum + Number(batch.records_total || 0), 0);
+        const already = batches.reduce((sum, batch) => sum + Number(batch.draft_count || 0), 0);
+        const confirmText = 'سيتم فحص ' + batches.length + ' دفعة من OpenITI / KITAB (نحو ' + totalRecords + ' سجل). ستُنشر البيانات الببليوغرافية فقط، وتبقى ملفات PDF/EPUB والنصوص خارج النشر، وتظل النسب والتصنيفات غير المحققة معلّمة للمراجعة. الدفعات المنشورة سابقاً ستُتجاوز بأمان. هل تؤكد النشر الجماعي؟';
+        if (!confirm(confirmText)) {
+          progress.textContent = 'تم إلغاء النشر الجماعي دون إجراء أي تغيير.';
+          return;
+        }
+        let published = 0, alreadyPublished = 0, disputed = 0, failed = 0, completed = 0;
+        const errors = [];
+        for (const batch of batches) {
+          try {
+            const result = await apiRequest('/api/admin/import/batches/' + encodeURIComponent(batch.id) + '/publish-metadata-only', {
+              method: 'POST',
+              body: JSON.stringify({note:'موافقة المالك عبر زر النشر الجماعي على نشر بيانات OpenITI / KITAB الببليوغرافية فقط؛ لا تتضمن اعتماد نسبة المؤلف أو إعادة استضافة النصوص أو الطبعات.'})
+            });
+            published += Number(result.publishedMetadata || 0);
+            alreadyPublished += Number(result.alreadyPublished || 0);
+            disputed += Number(result.disputedAttributions || 0);
+          } catch (error) {
+            failed++;
+            errors.push(batch.batch_name + ': ' + error.message);
+          }
+          completed++;
+          progress.textContent = 'اكتمل فحص ' + completed + ' من ' + batches.length + ' دفعة · نُشر الآن ' + published + ' سجل · سبق نشر ' + alreadyPublished + ' · تعذر ' + failed + '.';
+        }
+        await loadBatches(host);
+        progress.textContent = 'انتهى النشر الجماعي: نُشر ' + published + ' سجل ببليوغرافي، سبق نشر ' + alreadyPublished + '، ونسبة متنازع عليها ' + disputed + '، ودفعات تعذّر نشرها ' + failed + '. الملفات الرقمية المنشورة: 0.';
+        if (batches.length === 100) progress.textContent += ' تنبيه: عُرضت أول 100 دفعة فقط بسبب حد واجهة الدفعات الحالي.';
+        if (errors.length) progress.textContent += ' تفاصيل الأخطاء: ' + errors.slice(0, 3).join(' | ');
+        toast('اكتمل النشر الجماعي. السجلات المنشورة الآن: ' + published + '، والأخطاء: ' + failed + '.');
+      } catch (error) {
+        progress.textContent = 'تعذر إكمال النشر الجماعي: ' + error.message;
+        toast('تعذر تنفيذ النشر الجماعي: ' + error.message);
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
     if (action === 'import-batch-publish-metadata') {
       if (!confirm('سيُنشر عنوان الكتاب وبياناته الببليوغرافية فقط في الفهرس العام. لن تُرفع ملفات PDF/EPUB، وستبقى نسبة المؤلف والتصنيف العلمي غير محققة أو متنازعاً عليها. هل تؤكد؟')) return;
       button.disabled = true;
