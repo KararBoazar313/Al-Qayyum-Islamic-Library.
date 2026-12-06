@@ -59,7 +59,7 @@ function main() {
     const row = {
       record_id: item.version_uri ?? "openiti-" + (index + 1),
       source_channel: "OpenITI/KITAB metadata snapshot",
-      source_message_url: item.source_uri ?? snapshot.dataset_url ?? "",
+      source_message_url: "",
       discovery_date: snapshot.updated_at ?? "",
       title_original: title,
       title_normalized: normalize(title),
@@ -70,7 +70,7 @@ function main() {
       tradition_evidence: item.source_metadata?.repository ?? "",
       subject: item.subject ?? "",
       language: item.language ?? "",
-      edition: pick(header, "013.EdPUBLISHER", "043.EdPUBLISHER"),
+      edition: pick(header, "041.EdNUMBER"),
       publisher: pick(header, "013.EdPUBLISHER", "043.EdPUBLISHER"),
       publication_year: pick(header, "045.EdYEAR"),
       volume_count: pick(header, "014.BookVOLS", "022.BookVOLS"),
