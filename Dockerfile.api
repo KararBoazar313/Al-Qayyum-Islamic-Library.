@@ -4,6 +4,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY server/package.json ./package.json
 COPY app.js ./app.js
+COPY catalog-review.js ./catalog-review.js
 COPY styles.css ./styles.css
 COPY index.html ./index.html
 RUN npm install --omit=dev --no-audit --no-fund
@@ -13,8 +14,8 @@ COPY server/scripts ./server/scripts
 COPY server/package.json ./server/package.json
 COPY server/database ./server/database
 COPY database ./database
-COPY tests/server-smoke.test.js tests/ui-functional-contract.test.js tests/backup-service.test.js tests/backup-scheduler.test.js tests/backup-storage-id.test.js ./tests/
-RUN mkdir -p server && ln -s ../src server/src && node --check src/backup-service.js && node --check src/backup-scheduler.js && node --check src/private-object-storage.js && node --test tests/server-smoke.test.js tests/ui-functional-contract.test.js tests/backup-service.test.js tests/backup-scheduler.test.js tests/backup-storage-id.test.js
+COPY tests/server-smoke.test.js tests/ui-functional-contract.test.js tests/backup-service.test.js tests/backup-scheduler.test.js tests/backup-storage-id.test.js tests/catalog-import-review.test.js ./tests/
+RUN mkdir -p server && ln -s ../src server/src && node --check src/backup-service.js && node --check src/backup-scheduler.js && node --check src/private-object-storage.js && node --test tests/server-smoke.test.js tests/ui-functional-contract.test.js tests/backup-service.test.js tests/backup-scheduler.test.js tests/backup-storage-id.test.js tests/catalog-import-review.test.js
 RUN mkdir -p /private-storage && chown -R node:node /app /private-storage
 USER node
 EXPOSE 8787
