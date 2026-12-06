@@ -119,7 +119,7 @@
         <button class="btn secondary" type="button" data-action="import-batches-refresh">تحديث الدفعات</button>
       </div>
       <div id="catalogImportBatches" class="catalog-import-batches"></div>
-      <div class="catalog-import-toolbar" style="margin-top:22px"><h2>سجلات الدفعة المحددة</h2><small>النشر المتاح هنا للبيانات الوصفية فقط؛ لا تُنشر ملفات ولا تُعتمد نسبة المؤلف</small></div>
+      <div class="catalog-import-toolbar" style="margin-top:22px"><h2>سجلات الدفعة المحددة</h2><small>النشر هنا مقتصر على البيانات الوصفية فقط؛ لا تُنشر ملفات ولا تُعتمد نسبة المؤلف</small></div>
       <div id="catalogImportRecords"><div class="empty-state">اختر دفعة لعرض سجلاتها.</div></div>`;
     host.insertBefore(section, host.firstChild);
     loadBatches(section);
