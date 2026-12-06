@@ -30,10 +30,31 @@ test('draft creation remains separate and cannot publish or resolve attribution 
   assert.doesNotMatch(server, /record_converted_to_draft[\s\S]{0,800}publication_status='approved'/);
 });
 
-test('owner catalog interface exposes review actions and never presents publish controls', () => {
-  for (const action of ['import-batches-refresh','import-batch-open','import-record-review','import-record-draft']) {
+test('owner catalog interface exposes review actions and metadata-only publishing without file publication', () => {
+  for (const action of ['import-batches-refresh','import-batch-open','import-batch-publish-metadata','import-record-review','import-record-draft']) {
     assert.ok(ui.includes(action), 'missing UI action: ' + action);
   }
-  assert.match(ui, /لا نشر تلقائي/);
+  assert.match(ui, /البيانات الوصفية فقط/);
+  assert.match(ui, /لا تُنشر ملفات/);
   assert.doesNotMatch(ui, /data-action=["']import-record-publish["']/);
+});
+
+test('OpenITI batch metadata publication is owner-gated and limited to metadata-only source records', () => {
+  const start = server.indexOf("app.post('/api/admin/import/batches/:id/publish-metadata-only'");
+  const end = server.indexOf("app.post('/api/admin/import/records/:id/approve'", start);
+  assert.ok(start >= 0 && end > start, 'missing bounded metadata-only publication route');
+  const route = server.slice(start, end);
+  assert.match(route, /auth,ownerOnly/);
+  assert.match(route, /source_code!=='SRC001'/);
+  assert.match(route, /raw\.rights_status!=='metadata_only'\|\|raw\.rehosting_allowed!==false/);
+  assert.match(route, /publication_status,identity_review_status/);
+  assert.match(route, /conflict\?'disputed':'unverified'/);
+  assert.match(route, /digitalFilesPublished:0/);
+  assert.doesNotMatch(route, /INSERT INTO qayyum\.(digital_files|private_file_objects|editions)/);
+});
+
+test('public catalog exposes source attribution and keeps unverified authors distinct from verified identities', () => {
+  assert.match(server, /AS source_attribution/);
+  assert.match(server, /AS school_labels/);
+  assert.match(server, /identity_status='verified'/);
 });
