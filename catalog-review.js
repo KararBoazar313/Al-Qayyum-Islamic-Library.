@@ -28,14 +28,43 @@
   `;
   document.head.append(css);
 
+  async function fetchAllBatches(pageSize = 100) {
+    const items = [];
+    const seen = new Set();
+    let offset = 0;
+    let truncated = false;
+    for (let page = 0; page < 1000; page++) {
+      const data = await apiRequest('/api/admin/import/batches?limit=' + pageSize + '&offset=' + offset);
+      const pageItems = Array.isArray(data.items) ? data.items : [];
+      let added = 0;
+      for (const item of pageItems) {
+        const key = String(item.id || '');
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        items.push(item);
+        added++;
+      }
+      if (data.hasMore === false || pageItems.length < pageSize) break;
+      if (data.nextOffset != null) {
+        offset = Number(data.nextOffset);
+      } else {
+        // Compatibility with older APIs: stop rather than loop forever if offset is ignored.
+        if (!added) { truncated = true; break; }
+        offset += pageItems.length;
+      }
+      if (page === 999) truncated = true;
+    }
+    return { items, truncated };
+  }
+
   async function loadBatches(host) {
     const target = host.querySelector('#catalogImportBatches');
     if (!target) return;
-    target.innerHTML = '<div class="empty-state">جارٍ تحميل دفعات بيانات الكتب…</div>';
+    target.innerHTML = '<div class="empty-state">جارٍ تحميل جميع دفعات بيانات الكتب…</div>';
     try {
-      const data = await apiRequest('/api/admin/import/batches?limit=50');
-      const items = data.items || [];
-      target.innerHTML = items.length ? items.map(batch => `
+      const result = await fetchAllBatches(100);
+      const items = result.items;
+      target.innerHTML = (items.length ? items.map(batch => `
         <article class="catalog-import-batch">
           <strong>${esc(batch.batch_name)}</strong>
           <small>${esc(batch.source_name || batch.source_code || 'مصدر غير محدد')} · ${esc(new Date(batch.created_at).toLocaleString('ar'))}</small>
@@ -48,7 +77,8 @@
           </div>
           <button class="btn secondary" type="button" data-action="import-batch-open" data-id="${esc(batch.id)}">مراجعة سجلات الدفعة</button>
           ${batch.source_code === 'SRC001' ? '<button class="btn" type="button" data-action="import-batch-publish-metadata" data-id="' + esc(batch.id) + '">نشر بيانات الفهرسة فقط</button>' : ''}
-        </article>`).join('') : '<div class="empty-state">لا توجد دفعات استيراد حالياً.</div>';
+        </article>`).join('') : '<div class="empty-state">لا توجد دفعات استيراد حالياً.</div>') +
+        (result.truncated ? '<div class="notice-strip warning">تعذر جلب بقية الدفعات: حدّث API الترقيم أولاً حتى لا تُخفى دفعات أقدم.</div>' : '');
     } catch (error) {
       target.innerHTML = '<div class="notice-strip warning">تعذر تحميل الدفعات: ' + esc(error.message) + '</div>';
     }
@@ -123,8 +153,8 @@
       </div>
       <div class="catalog-bulk-publish">
         <div class="catalog-import-toolbar">
-          <div><h3>النشر الجماعي</h3><p>ينشر دفعات OpenITI / KITAB المسجلة في النظام دفعةً واحدة، ببيانات ببليوغرافية فقط. تبقى الملفات الرقمية وحقوق الطبعات خارج النشر.</p></div>
-          <button class="btn" type="button" data-action="import-batches-publish-all">نشر جميع الكتب الجاهزة</button>
+          <div><h3>النشر الجماعي</h3><p>يحصر جميع دفعات OpenITI / KITAB المسجلة ويتيح نشر بياناتها الببليوغرافية فقط. لا يشمل هذا الزر مصادر أخرى حتى تُراجع حقوقها وقواعد نشرها بصورة مستقلة. تبقى الملفات الرقمية وحقوق الطبعات خارج النشر.</p></div>
+          <button class="btn" type="button" data-action="import-batches-publish-all">نشر جميع بيانات OpenITI الوصفية</button>
         </div>
         <div id="catalogBulkProgress" class="catalog-bulk-progress" role="status" aria-live="polite">يعرض النظام الدفعات المتاحة بعد تحميلها.</div>
       </div>
@@ -160,8 +190,12 @@
       try {
         button.disabled = true;
         progress.textContent = 'جارٍ حصر دفعات OpenITI / KITAB والتحقق من جاهزيتها…';
-        const data = await apiRequest('/api/admin/import/batches?limit=100');
-        batches = (data.items || []).filter(batch => batch.source_code === 'SRC001' && batch.source_name === 'OpenITI / KITAB');
+        const batchResult = await fetchAllBatches(100);
+        batches = batchResult.items.filter(batch => batch.source_code === 'SRC001' && batch.source_name === 'OpenITI / KITAB');
+        if (batchResult.truncated) {
+          progress.textContent = 'توقف الحصر لأن API الحالي لا يدعم الترقيم الكامل بعد. لم يبدأ النشر؛ حدّث API من طلب الدمج رقم 67 أولاً.';
+          return;
+        }
         if (!batches.length) {
           progress.textContent = 'ماكو دفعات OpenITI مسجلة حالياً للنشر.';
           return;
@@ -193,7 +227,7 @@
         }
         await loadBatches(host);
         progress.textContent = 'انتهى النشر الجماعي: نُشر ' + published + ' سجل ببليوغرافي، سبق نشر ' + alreadyPublished + '، ونسبة متنازع عليها ' + disputed + '، ودفعات تعذّر نشرها ' + failed + '. الملفات الرقمية المنشورة: 0.';
-        if (batches.length === 100) progress.textContent += ' تنبيه: عُرضت أول 100 دفعة فقط بسبب حد واجهة الدفعات الحالي.';
+        
         if (errors.length) progress.textContent += ' تفاصيل الأخطاء: ' + errors.slice(0, 3).join(' | ');
         toast('اكتمل النشر الجماعي. السجلات المنشورة الآن: ' + published + '، والأخطاء: ' + failed + '.');
       } catch (error) {
