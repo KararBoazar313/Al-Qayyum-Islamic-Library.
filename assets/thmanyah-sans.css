@@ -1,9 +1,4 @@
-/* Thmanyah Sans — five licensed weights.
-   Font files must be present in assets/fonts/thmanyah-sans/woff2/.
-   Do not merge this change until the five WOFF2 assets are committed. */
-@font-face{font-family:"Thmanyah Sans";src:url("./fonts/thmanyah-sans/woff2/thmanyah-sans-Light.woff2") format("woff2");font-style:normal;font-weight:300;font-display:swap}
-@font-face{font-family:"Thmanyah Sans";src:url("./fonts/thmanyah-sans/woff2/thmanyah-sans-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:"Thmanyah Sans";src:url("./fonts/thmanyah-sans/woff2/thmanyah-sans-Medium.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
-@font-face{font-family:"Thmanyah Sans";src:url("./fonts/thmanyah-sans/woff2/thmanyah-sans-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:"Thmanyah Sans";src:url("./fonts/thmanyah-sans/woff2/thmanyah-sans-Black.woff2") format("woff2");font-style:normal;font-weight:900;font-display:swap}
-html,body,body button,body input,body select,body textarea,body label,body a,body h1,body h2,body h3,body h4,body h5,body h6,body p,body span,body small,body strong,body b,body li,body summary,body th,body td{font-family:"Thmanyah Sans",Tahoma,Arial,sans-serif!important}
+/* Shared Arabic typography for the public library pages.
+   Uses Google Fonts CSS delivery; no raw font files are stored in this repository. */
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap');
+html,body,body button,body input,body select,body textarea,body label,body a,body h1,body h2,body h3,body h4,body h5,body h6,body p,body span,body small,body strong,body b,body li,body summary,body th,body td{font-family:"Cairo","Amiri",Tahoma,Arial,sans-serif!important}
