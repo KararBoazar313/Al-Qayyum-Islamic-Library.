@@ -36,6 +36,7 @@ fetch(dataUrl).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.jso
 $('#q').addEventListener('input',render);$('#school').addEventListener('change',render);
 const candidateUrl='./data/catalog/title-index-candidates-2026-12-07.json';
 const openitiUrl='./data/catalog/openiti-2025-1-9-title-index.tsv';
+const telegramUrl='./data/catalog/books2023-telegram-title-candidates-2026-12-07.tsv';
 let candidateRecords=[];let candidatePage=1;const candidatePageSize=40;
 function renderCandidates(){
  const q=document.querySelector('#candidate-q').value.trim().toLowerCase();
@@ -46,11 +47,13 @@ function renderCandidates(){
  document.querySelector('#candidate-items').innerHTML=visible.map(r=>'<article class="card"><h2>'+esc(r.title)+'</h2><p class="author">'+esc(r.author||'المؤلف غير محدد')+'</p><p class="meta">'+esc(r.subject||'موضوع غير محدد')+' · '+esc(r.language||'لغة غير محددة')+' · المجموعة المصدرية: '+esc((r.source_collections||[]).join('، ')||'غير محددة')+(r.version_count?' · النسخ: '+esc(String(r.version_count)):'')+'</p><div class="tags"><span class="tag">'+(r.status==='metadata_source_linked'?'بيانات من OpenITI':'عنوان مرشّح')+'</span><span class="tag">'+(r.availability==='source_link_only'?'رابط المصدر':'قيد التحقق')+'</span></div><p class="small">'+esc(r.note||'')+'</p>'+(r.source_url?'<p><a href="'+esc(r.source_url)+'" target="_blank" rel="noopener">افتح سجل النص في OpenITI</a></p>':'')+'</article>').join('')||'<p class="notice">لا توجد نتائج مطابقة.</p>';
  document.querySelector('#candidate-more').hidden=visible.length>=list.length;
 }
-Promise.all([fetch(candidateUrl).then(r=>{if(!r.ok)throw Error('candidate index unavailable');return r.json()}),fetch(openitiUrl).then(r=>{if(!r.ok)throw Error('OpenITI index unavailable');return r.text()})]).then(([d,raw])=>{
- const rows=raw.trim().split(/\r?\n/);const heads=rows.shift().split('\t');const pos=Object.fromEntries(heads.map((v,i)=>[v,i]));
- const openiti=rows.map(line=>{const x=line.split('\t');return {id:'OPENITI:'+x[pos.book_id],title:x[pos.title],author:x[pos.author],language:x[pos.language],subject:'تراث إسلامي/إسلامياتي',tradition:'غير محقق',source_collections:(x[pos.source_collections]||'').split('|').filter(Boolean),version_count:Number(x[pos.version_count]||0),source_version_id:x[pos.source_version_id],source_url:x[pos.source_url],status:'metadata_source_linked',availability:'source_link_only',note:'المجموعة المصدرية لا تثبت المذهب أو نسبة العمل.'}});
+Promise.all([fetch(candidateUrl).then(r=>{if(!r.ok)throw Error('candidate index unavailable');return r.json()}),fetch(openitiUrl).then(r=>{if(!r.ok)throw Error('OpenITI index unavailable');return r.text()}),fetch(telegramUrl).then(r=>{if(!r.ok)throw Error('Telegram index unavailable');return r.text()})]).then(([d,raw,tgRaw])=>{
+ const rows=raw.trim().split(/\\r?\\n/);const heads=rows.shift().split('\\t');const pos=Object.fromEntries(heads.map((v,i)=>[v,i]));
+ const openiti=rows.map(line=>{const x=line.split('\\t');return {id:'OPENITI:'+x[pos.book_id],title:x[pos.title],author:x[pos.author],language:x[pos.language],subject:'تراث إسلامي/إسلامياتي',tradition:'غير محقق',source_collections:(x[pos.source_collections]||'').split('|').filter(Boolean),version_count:Number(x[pos.version_count]||0),source_version_id:x[pos.source_version_id],source_url:x[pos.source_url],status:'metadata_source_linked',availability:'source_link_only',note:'المجموعة المصدرية لا تثبت المذهب أو نسبة العمل.'}});
  const candidates=(d.entries||[]).map(r=>({...r,source_collections:r.source_collections||['سجل اكتشاف تيليغرام/مرشحين'],status:'candidate_pending',availability:'title_only'}));
- candidateRecords=[...openiti,...candidates];window.openitiTitleCount=openiti.length;window.pendingTitleCount=candidates.length;
+ const tgRows=tgRaw.trim().split(/\\r?\\n/),tgHeads=tgRows.shift().split('\\t'),tgPos=Object.fromEntries(tgHeads.map((v,i)=>[v,i]));
+ const telegram=tgRows.map(line=>{const x=line.split('\\t');return {id:'TELEGRAM:books2023:'+x[tgPos.source_message_id],title:x[tgPos.title],author:x[tgPos.author],language:x[tgPos.language],subject:'عنوان من قناة كتب — يحتاج تصنيف',tradition:'غير محقق',source_collections:['Telegram @books2023'],version_count:0,source_url:null,status:'candidate_pending',availability:'title_only',note:'العنوان مستخرج من اسم مرفق بالقناة؛ المؤلف والطبعة والحقوق غير متحققة، ولا يُعرض رابط تنزيل.'}});
+ candidateRecords=[...openiti,...candidates,...telegram];window.openitiTitleCount=openiti.length;window.pendingTitleCount=candidates.length+telegram.length;
  const select=document.querySelector('#candidate-subject');
  [...new Set(candidateRecords.flatMap(r=>r.source_collections||[]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ar')).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o)});
  renderCandidates();
