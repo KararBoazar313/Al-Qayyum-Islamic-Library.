@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "updated_at": "2026-12-07",
-  "title_count": 192,
-  "source_record_count": 200,
-  "scope_note": "فهرس عناوين مرشحة فقط. العناوين الواردة من سجل الاكتشاف مبنية على أسماء المرفقات/الرسائل؛ لا تثبت وجود كتاب مطابق أو صحة النسبة أو الطبعة. لا ملفات ولا روابط تنزيل ولا إذن إعادة استضافة. تم استبعاد عناوين تتعلق بالمسكرات أو المحتوى العسكري/السلاح من العرض العام.",
+  "title_count": 221,
+  "source_record_count": 229,
+  "scope_note": "يضم الفهرس عناوين مرتبطة بمصادر خارجية موثقة، مع إبقاء كل عنوان منسوباً إلى فهرسه الأصلي. الروابط تفتح فهارس الجهات وليست روابط تنزيل مباشرة. التصنيف المذهبي يُعرض كما وصفه المصدر فقط ولا يثبت صحة النسبة أو حقوق إعادة النشر.",
   "entries": [
     {
       "id": "QAYYUM-CAND-0094",
@@ -2563,6 +2563,499 @@
       "availability": "title_only",
       "source": "سجل اكتشاف عناوين؛ بيانات الملف والمؤلف والطبعة والحقوق غير مكتملة",
       "note": "عنوان مرشح فقط؛ لا يعني ثبوت المؤلف أو الطبعة أو الحقوق، ولا يتوفر ملف قراءة من هذا السجل."
+    },
+    {
+      "id": "QAYYUM-EXT-0001",
+      "title": "تفسير القمي (جلد 01)",
+      "author": "أبو الحسن علي بن إبراهيم القمي",
+      "subject": "تفسير وحديث",
+      "tradition": "إمامي اثنا عشري",
+      "language": "ar",
+      "source_collections": [
+        "AlSadiqeen — Shia Heritage Urdu"
+      ],
+      "source_url": "https://alsadiqeen.com/library",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "AlSadiqeen — Shia Heritage Urdu",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0002",
+      "title": "تفسير القمي (جلد 02)",
+      "author": "أبو الحسن علي بن إبراهيم القمي",
+      "subject": "تفسير وحديث",
+      "tradition": "إمامي اثنا عشري",
+      "language": "ar",
+      "source_collections": [
+        "AlSadiqeen — Shia Heritage Urdu"
+      ],
+      "source_url": "https://alsadiqeen.com/library",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "AlSadiqeen — Shia Heritage Urdu",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0003",
+      "title": "تفسير القمي (جلد 03)",
+      "author": "أبو الحسن علي بن إبراهيم القمي",
+      "subject": "تفسير وحديث",
+      "tradition": "إمامي اثنا عشري",
+      "language": "ar",
+      "source_collections": [
+        "AlSadiqeen — Shia Heritage Urdu"
+      ],
+      "source_url": "https://alsadiqeen.com/library",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "AlSadiqeen — Shia Heritage Urdu",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0004",
+      "title": "تفسير القمي (جلد 04)",
+      "author": "أبو الحسن علي بن إبراهيم القمي",
+      "subject": "تفسير وحديث",
+      "tradition": "إمامي اثنا عشري",
+      "language": "ar",
+      "source_collections": [
+        "AlSadiqeen — Shia Heritage Urdu"
+      ],
+      "source_url": "https://alsadiqeen.com/library",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "AlSadiqeen — Shia Heritage Urdu",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0005",
+      "title": "الروضة من الكافي — روضۂ کافی اردو ترجمہ (جلد أول)",
+      "author": "محمد بن يعقوب الكليني",
+      "subject": "حديث ورواية",
+      "tradition": "إمامي اثنا عشري",
+      "language": "ar",
+      "source_collections": [
+        "AlSadiqeen — Shia Heritage Urdu"
+      ],
+      "source_url": "https://alsadiqeen.com/library",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "AlSadiqeen — Shia Heritage Urdu",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0006",
+      "title": "مغز متفکر اسلام (سپر مین ان اسلام، امام جعفر صادق ع)",
+      "author": "مركز الدراسات الإسلامية — مترجم: سيد علي رضا نقوي",
+      "subject": "سيرة الإمام الصادق ودراسات",
+      "tradition": "إمامي اثنا عشري",
+      "language": "ur",
+      "source_collections": [
+        "AlSadiqeen — Shia books"
+      ],
+      "source_url": "https://alsadiqeen.com/library",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "AlSadiqeen — Shia books",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0007",
+      "title": "سيرة أمير المؤمنين (جلد أول)",
+      "author": "مولانا مفتي جعفر حسين",
+      "subject": "سيرة وتاريخ",
+      "tradition": "إمامي اثنا عشري",
+      "language": "ur",
+      "source_collections": [
+        "AlSadiqeen — Shia books"
+      ],
+      "source_url": "https://alsadiqeen.com/library",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "AlSadiqeen — Shia books",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0008",
+      "title": "سيرة أمير المؤمنين (جلد دوم)",
+      "author": "مولانا مفتي جعفر حسين",
+      "subject": "سيرة وتاريخ",
+      "tradition": "إمامي اثنا عشري",
+      "language": "ur",
+      "source_collections": [
+        "AlSadiqeen — Shia books"
+      ],
+      "source_url": "https://alsadiqeen.com/library",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "AlSadiqeen — Shia books",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0009",
+      "title": "احتساب ناصبيت — جلد 1",
+      "author": "مولانا الله وسايا",
+      "subject": "حديث ودراسات مقارنة",
+      "tradition": "سني/مقارن بحسب تصنيف المصدر",
+      "language": "ur",
+      "source_collections": [
+        "AlSadiqeen — Sunni / Comparative Urdu"
+      ],
+      "source_url": "https://alsadiqeen.com/library",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "AlSadiqeen — Sunni / Comparative Urdu",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0010",
+      "title": "التعليقات على شرح الدواني للعقائد العضدية",
+      "author": "سيد جمال الدين الحسيني الأفغاني؛ الشيخ محمد عبده؛ خسرو شاهی",
+      "subject": "عقائد وكلام",
+      "tradition": "سني — حسب تصنيف المصدر",
+      "language": "ar",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Sunni Theology Sources"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Sunni Theology Sources",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0011",
+      "title": "أم مقامات فاطمة الزهراء",
+      "author": "الشيخ حسن العالي؛ الشيخ ممدوح العالي",
+      "subject": "عقائد وسيرة",
+      "tradition": "إمامي — حسب تصنيف المصدر",
+      "language": "ar",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Shia Theology Sources"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Shia Theology Sources",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0012",
+      "title": "خاطرات جمال الدين الحسيني الأفغاني",
+      "author": "جمال الدين الحسيني الأفغاني؛ هادي خسرو شاهي",
+      "subject": "تاريخ وسير",
+      "tradition": "غير محدد",
+      "language": "ar",
+      "source_collections": [
+        "Digital Library dl.lib.iq — History and Geography"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — History and Geography",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0013",
+      "title": "الزواج المثالي",
+      "author": "الشيخ ناصر مكارم الشيرازي؛ عبد الرحيم الحمراني",
+      "subject": "أخلاق وأسرة",
+      "tradition": "إمامي — حسب تصنيف المصدر",
+      "language": "ar",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Ethics and Mysticism"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Ethics and Mysticism",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0014",
+      "title": "نظرة في رسم عثمان طه للمصحف الشريف",
+      "author": "الشيخ ناصر مكارم الشيرازي؛ علي حبيبي؛ أكرم النعماني",
+      "subject": "علوم القرآن",
+      "tradition": "إمامي — حسب تصنيف المصدر",
+      "language": "ar",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Quran Sciences"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Quran Sciences",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0015",
+      "title": "الزيارة (من فيض الغدير)",
+      "author": "الشيخ عبد الحسين الأميني؛ الشيخ محمد الحسون",
+      "subject": "عقائد وزيارات",
+      "tradition": "إمامي — حسب تصنيف المصدر",
+      "language": "ar",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Shia Theology Sources"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Shia Theology Sources",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0016",
+      "title": "سلسلة الغدير الموضوعية",
+      "author": "الشيخ عبد الحسين الأميني؛ محمد حسن الشفيعي الشاهرودي",
+      "subject": "عقائد وتاريخ",
+      "tradition": "إمامي — حسب تصنيف المصدر",
+      "language": "ar",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Shia Theology Sources"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Shia Theology Sources",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0017",
+      "title": "موسوعة الإمام السيد عبد الحسين شرف الدين",
+      "author": "السيد عبد الحسين شرف الدين؛ مركز العلوم والثقافة الإسلامية",
+      "subject": "تراجم ودراسات",
+      "tradition": "إمامي — حسب تصنيف المصدر",
+      "language": "ar",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Shia Theology Sources"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Shia Theology Sources",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0018",
+      "title": "شمس خلف السحاب، مائة سؤال وجواب حول الإمام المهدي عليه السلام",
+      "author": "الشيخ علي الكوراني العاملي؛ مسلم خاطري",
+      "subject": "عقائد وإمامة",
+      "tradition": "إمامي — حسب تصنيف المصدر",
+      "language": "ar",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Shia Theology Sources"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Shia Theology Sources",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0019",
+      "title": "مختصر الصواعق المرسلة على الجهمية المعطلة",
+      "author": "ابن قيم الجوزية؛ محمد بن الموصلي",
+      "subject": "عقائد وكلام",
+      "tradition": "سني — حسب تصنيف المصدر",
+      "language": "ar",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Sunni Theology Sources"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Sunni Theology Sources",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0020",
+      "title": "بازنگارى اساس الاقتباس",
+      "author": "نصير الدين محمد بن محمد الطوسي؛ مصطفى بروجردي",
+      "subject": "منطق وفلسفة",
+      "tradition": "تراث مشترك/غير محدد",
+      "language": "fa",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Logic and Philosophy"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Logic and Philosophy",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0021",
+      "title": "سقيفة (بررسي نحوه شكل‌گيري حكومت پس از رحلت پيامبر)",
+      "author": "السيد مرتضى العسكري؛ مهدي دشتي",
+      "subject": "تاريخ وعقائد",
+      "tradition": "إمامي — حسب تصنيف المصدر",
+      "language": "fa",
+      "source_collections": [
+        "Digital Library dl.lib.iq — Shia Theology Sources"
+      ],
+      "source_url": "https://dl.lib.iq/en/books",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Digital Library dl.lib.iq — Shia Theology Sources",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0022",
+      "title": "رياض الصالحين",
+      "author": "يحيى بن شرف النووي",
+      "subject": "حديث وأخلاق",
+      "tradition": "سني — عنوان بارز في Makteb",
+      "language": "ar",
+      "source_collections": [
+        "Makteb e Hayat — Popular texts"
+      ],
+      "source_url": "https://www.makteb.org/",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Makteb e Hayat — Popular texts",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0023",
+      "title": "إحياء علوم الدين",
+      "author": "أبو حامد الغزالي",
+      "subject": "أخلاق وتصوف",
+      "tradition": "تراث سني/غير محدد",
+      "language": "ar",
+      "source_collections": [
+        "Makteb e Hayat — Popular texts"
+      ],
+      "source_url": "https://www.makteb.org/",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Makteb e Hayat — Popular texts",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0024",
+      "title": "تفسير الجلالين",
+      "author": "جلال الدين المحلي؛ جلال الدين السيوطي",
+      "subject": "تفسير",
+      "tradition": "سني — عنوان بارز في Makteb",
+      "language": "ar",
+      "source_collections": [
+        "Makteb e Hayat — Popular texts"
+      ],
+      "source_url": "https://www.makteb.org/",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Makteb e Hayat — Popular texts",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0025",
+      "title": "تفسير ابن كثير",
+      "author": "إسماعيل بن عمر ابن كثير",
+      "subject": "تفسير",
+      "tradition": "سني — عنوان بارز في Makteb",
+      "language": "ar",
+      "source_collections": [
+        "Makteb e Hayat — Popular texts"
+      ],
+      "source_url": "https://www.makteb.org/",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Makteb e Hayat — Popular texts",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0026",
+      "title": "سنن ابن ماجه",
+      "author": "محمد بن يزيد ابن ماجه",
+      "subject": "حديث",
+      "tradition": "سني — عنوان بارز في Makteb",
+      "language": "ar",
+      "source_collections": [
+        "Makteb e Hayat — Popular texts"
+      ],
+      "source_url": "https://www.makteb.org/",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Makteb e Hayat — Popular texts",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0027",
+      "title": "سنن النسائي",
+      "author": "أحمد بن شعيب النسائي",
+      "subject": "حديث",
+      "tradition": "سني — عنوان بارز في Makteb",
+      "language": "ar",
+      "source_collections": [
+        "Makteb e Hayat — Popular texts"
+      ],
+      "source_url": "https://www.makteb.org/",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Makteb e Hayat — Popular texts",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0028",
+      "title": "الموطأ برواية يحيى بن يحيى الليثي",
+      "author": "مالك بن أنس",
+      "subject": "حديث وفقه",
+      "tradition": "سني — عنوان بارز في Makteb",
+      "language": "ar",
+      "source_collections": [
+        "Makteb e Hayat — Popular texts"
+      ],
+      "source_url": "https://www.makteb.org/",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Makteb e Hayat — Popular texts",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
+    },
+    {
+      "id": "QAYYUM-EXT-0029",
+      "title": "فتح الباري شرح صحيح البخاري",
+      "author": "ابن حجر العسقلاني",
+      "subject": "حديث وشروح",
+      "tradition": "سني — عنوان بارز في Makteb",
+      "language": "ar",
+      "source_collections": [
+        "Makteb e Hayat — Popular texts"
+      ],
+      "source_url": "https://www.makteb.org/",
+      "source_record_count": 1,
+      "status": "candidate_pending",
+      "availability": "source_catalog_link_only",
+      "source": "Makteb e Hayat — Popular texts",
+      "note": "عنوان وبيانات أولية من فهرس خارجي. رابط المصدر يفتح فهرس الجهة لا ملفاً مستضافاً في القيّوم؛ يلزم التحقق من الطبعة وحقوق إعادة النشر قبل إتاحة أي ملف."
     }
   ]
 }
