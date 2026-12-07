@@ -1,0 +1,58 @@
+name: Frontend smoke checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check catalog-review.js
+          node --check assets/ui-enhancements.js
+
+      - name: Check local references in public pages
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync } from 'node:fs';
+
+          const pages = ['index.html', 'catalog-preview.html', 'open-arabic-books.html'];
+          const missing = [];
+
+          for (const page of pages) {
+            const html = readFileSync(page, 'utf8');
+            const refs = html.matchAll(/(?:src|href)=["']([^"'#]+)["']/g);
+
+            for (const match of refs) {
+              const ref = match[1];
+              if (/^(https?:|data:|mailto:|tel:|javascript:|\/\/)/i.test(ref)) continue;
+              const local = ref.split(/[?#]/, 1)[0];
+              if (!local) continue;
+              const resolved = local.startsWith('/') ? `.${local}` : local;
+              if (!existsSync(resolved)) missing.push(`${page}: ${ref}`);
+            }
+          }
+
+          if (missing.length) {
+            console.error('Missing local page assets or links:\\n' + missing.join('\\n'));
+            process.exit(1);
+          }
+
+          console.log('JavaScript syntax and local page references passed.');
+          NODE
