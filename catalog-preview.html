@@ -11,7 +11,7 @@ h1{font-size:clamp(25px,4vw,38px);margin:0;color:var(--silver)}.sub{color:var(--
 .tools{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}input,select{background:#092f24;border:1px solid var(--line);border-radius:10px;color:white;padding:12px;font:inherit;min-width:190px;flex:1}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.card{background:linear-gradient(145deg,#104333,#092c22);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 30px #0002}
 h2{font-size:20px;margin:0 0 5px}.author{color:var(--silver);font-weight:bold}.meta{color:var(--muted);font-size:13px;margin:12px 0}.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{border:1px solid #537365;border-radius:99px;padding:2px 9px;color:#d4e5dc;font-size:12px}
-a{color:#d8e9df;text-decoration:none;border-bottom:1px dotted #9bb9a8}.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.small{font-size:12px;color:var(--muted)}footer{margin-top:30px;color:var(--muted);font-size:13px}
+a{color:#d8e9df;text-decoration:none;border-bottom:1px dotted #9bb9a8}.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.small{font-size:12px;color:var(--muted)}.more-btn{display:block;margin:20px auto;padding:11px 26px;border:1px solid var(--line);border-radius:12px;background:#104333;color:var(--text);font:inherit;cursor:pointer}.more-btn[hidden]{display:none}footer{margin-top:30px;color:var(--muted);font-size:13px}
 </style><link rel="stylesheet" href="./assets/thmanyah-sans.css?v=20261207.1"></head>
 <body><main>
 <header class="top"><div><h1>مكتبة القيّوم</h1><p class="sub">كتب للقراءة من المصادر المفتوحة — دفعة أولى</p></div><a href="./index.html">العودة إلى المكتبة</a></header>
@@ -20,9 +20,9 @@ a{color:#d8e9df;text-decoration:none;border-bottom:1px dotted #9bb9a8}.actions{d
 <div class="tools"><input id="q" type="search" placeholder="ابحث بالعنوان أو المؤلف أو الموضوع"><select id="school"><option value="">كل المدارس والتصنيفات</option><option>إمامي</option><option>حنفي</option><option>مالكي</option><option>شافعي</option><option>حنبلي</option><option>تراث مشترك</option></select></div>
 <p id="count" class="small">جارٍ تحميل الفهرس…</p><section id="items" class="grid" aria-live="polite"></section>
 
-<section class="notice" style="margin-top:24px"><h2 style="margin:0 0 6px">فهرس العناوين المرشّحة</h2><p class="small">هذه قائمة عناوين أولية مجمّعة من سجلات الاكتشاف والمرشحين السابقين. لا تُعدّ الكتب متاحة للقراءة بعد؛ حالة المؤلف والطبعة والنسخة والحقوق تحتاج تحققاً مستقلاً.</p></section>
-<div class="tools"><input id="candidate-q" type="search" placeholder="ابحث في العناوين المرشّحة"><select id="candidate-subject"><option value="">كل المجموعات المصدرية</option></select></div>
-<p id="candidate-count" class="small">جارٍ تحميل العناوين المرشّحة…</p><section id="candidate-items" class="grid" aria-live="polite"></section>
+<section class="notice" style="margin-top:24px"><h2 style="margin:0 0 6px">فهرس العناوين الموسّع</h2><p class="small">يجمع بيانات OpenITI 2025.1.9 مع العناوين المرشّحة السابقة. ابحث بالعنوان أو المؤلف، أو صفِّ النتائج بحسب مجموعة المصدر. رابط المصدر يفتح سجل النص الأصلي؛ أما العناوين المرشّحة فتبقى قيد التحقق.</p></section>
+<div class="tools"><input id="candidate-q" type="search" placeholder="ابحث بالعنوان أو المؤلف أو المجموعة المصدرية"><select id="candidate-subject"><option value="">كل المجموعات المصدرية</option></select></div>
+<p id="candidate-count" class="small">جارٍ تحميل فهرس العناوين…</p><section id="candidate-items" class="grid" aria-live="polite"></section><button id="candidate-more" class="more-btn" type="button" hidden>عرض المزيد</button>
 <footer>المصادر: <a href="https://kitab-project.org/explore/" target="_blank" rel="noopener">KITAB Explore</a> · <a href="https://openiti.org/documentation/" target="_blank" rel="noopener">وثائق OpenITI</a>. تُحفظ بيانات الطبعة ومصدرها كما وردت في السجل المتاح، ولا تعني جودة المعالجة أو وجود رابط نصي أن حقوق إعادة النشر قد حُسمت.</footer>
 </main>
 <script>
@@ -36,13 +36,15 @@ fetch(dataUrl).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.jso
 $('#q').addEventListener('input',render);$('#school').addEventListener('change',render);
 const candidateUrl='./data/catalog/title-index-candidates-2026-12-07.json';
 const openitiUrl='./data/catalog/openiti-2025-1-9-title-index.tsv';
-let candidateRecords=[];
+let candidateRecords=[];let candidatePage=1;const candidatePageSize=40;
 function renderCandidates(){
  const q=document.querySelector('#candidate-q').value.trim().toLowerCase();
  const collection=document.querySelector('#candidate-subject').value;
  const list=candidateRecords.filter(r=>(!collection||(r.source_collections||[]).includes(collection))&&[r.title,r.author,r.subject,r.tradition,(r.source_collections||[]).join(' ')].join(' ').toLowerCase().includes(q));
- document.querySelector('#candidate-count').textContent='إجمالي العناوين: '+candidateRecords.length+' · نتائج البحث: '+list.length+' · من OpenITI: '+(window.openitiTitleCount||0)+' · مرشّحة قيد التحقق: '+(window.pendingTitleCount||0);
- document.querySelector('#candidate-items').innerHTML=list.map(r=>'<article class="card"><h2>'+esc(r.title)+'</h2><p class="author">'+esc(r.author||'المؤلف غير محدد')+'</p><p class="meta">'+esc(r.subject||'موضوع غير محدد')+' · '+esc(r.language||'لغة غير محددة')+' · المجموعة المصدرية: '+esc((r.source_collections||[]).join('، ')||'غير محددة')+(r.version_count?' · النسخ: '+esc(String(r.version_count)):'')+'</p><div class="tags"><span class="tag">'+(r.status==='metadata_source_linked'?'بيانات من OpenITI':'عنوان مرشّح')+'</span><span class="tag">'+(r.availability==='source_link_only'?'رابط المصدر':'قيد التحقق')+'</span></div><p class="small">'+esc(r.note||'')+'</p>'+(r.source_url?'<p><a href="'+esc(r.source_url)+'" target="_blank" rel="noopener">افتح سجل النص في OpenITI</a></p>':'')+'</article>').join('')||'<p class="notice">لا توجد نتائج مطابقة.</p>';
+ const visible=list.slice(0,candidatePage*candidatePageSize);
+ document.querySelector('#candidate-count').textContent='إجمالي العناوين: '+candidateRecords.length+' · نتائج البحث: '+list.length+' · من OpenITI: '+(window.openitiTitleCount||0)+' · مرشّحة قيد التحقق: '+(window.pendingTitleCount||0)+' · المعروض الآن: '+visible.length;
+ document.querySelector('#candidate-items').innerHTML=visible.map(r=>'<article class="card"><h2>'+esc(r.title)+'</h2><p class="author">'+esc(r.author||'المؤلف غير محدد')+'</p><p class="meta">'+esc(r.subject||'موضوع غير محدد')+' · '+esc(r.language||'لغة غير محددة')+' · المجموعة المصدرية: '+esc((r.source_collections||[]).join('، ')||'غير محددة')+(r.version_count?' · النسخ: '+esc(String(r.version_count)):'')+'</p><div class="tags"><span class="tag">'+(r.status==='metadata_source_linked'?'بيانات من OpenITI':'عنوان مرشّح')+'</span><span class="tag">'+(r.availability==='source_link_only'?'رابط المصدر':'قيد التحقق')+'</span></div><p class="small">'+esc(r.note||'')+'</p>'+(r.source_url?'<p><a href="'+esc(r.source_url)+'" target="_blank" rel="noopener">افتح سجل النص في OpenITI</a></p>':'')+'</article>').join('')||'<p class="notice">لا توجد نتائج مطابقة.</p>';
+ document.querySelector('#candidate-more').hidden=visible.length>=list.length;
 }
 Promise.all([fetch(candidateUrl).then(r=>{if(!r.ok)throw Error('candidate index unavailable');return r.json()}),fetch(openitiUrl).then(r=>{if(!r.ok)throw Error('OpenITI index unavailable');return r.text()})]).then(([d,raw])=>{
  const rows=raw.trim().split(/\r?\n/);const heads=rows.shift().split('\t');const pos=Object.fromEntries(heads.map((v,i)=>[v,i]));
@@ -53,7 +55,8 @@ Promise.all([fetch(candidateUrl).then(r=>{if(!r.ok)throw Error('candidate index 
  [...new Set(candidateRecords.flatMap(r=>r.source_collections||[]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ar')).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o)});
  renderCandidates();
 }).catch(()=>{document.querySelector('#candidate-count').textContent='تعذر تحميل فهرس العناوين.'});
-document.querySelector('#candidate-q').addEventListener('input',renderCandidates);
-document.querySelector('#candidate-subject').addEventListener('change',renderCandidates);
+document.querySelector('#candidate-q').addEventListener('input',()=>{candidatePage=1;renderCandidates()});
+document.querySelector('#candidate-subject').addEventListener('change',()=>{candidatePage=1;renderCandidates()});
+document.querySelector('#candidate-more').addEventListener('click',()=>{candidatePage++;renderCandidates()});
 
 </script></body></html>
