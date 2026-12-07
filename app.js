@@ -320,10 +320,12 @@ if(e.target.id==='profileForm'){e.preventDefault();if(!API_BASE||!apiToken()){to
   let approvedItems=[],apiError='';
   if(API_BASE){try{const data=await apiRequest('/api/catalog/works?'+params.toString());approvedItems=data.items||[]}catch(err){apiError=err.message}}
   let openItems=[],openError='';
-  if(q.length>=2&&!schoolFilter&&!categoryFilter&&!typeFilter){
+  let openCatalogTotal=0;
+  if(!schoolFilter&&!categoryFilter&&!typeFilter){
    try{
     const all=await loadOpenItiCatalog(),needle=normalizeCatalogText(q),authorNeedle=normalizeCatalogText(authorFilter),known=new Set(approvedItems.map(w=>normalizeCatalogText(w.canonical_title)));
-    openItems=all.filter(x=>(!languageFilter||x.language===languageFilter)&&(!authorNeedle||normalizeCatalogText(x.author).includes(authorNeedle))&&(normalizeCatalogText(x.title).includes(needle)||normalizeCatalogText(x.author).includes(needle))&&!known.has(normalizeCatalogText(x.title))).slice(0,80);
+    openCatalogTotal=all.length;
+    openItems=all.filter(x=>(!languageFilter||x.language===languageFilter)&&(!authorNeedle||normalizeCatalogText(x.author).includes(authorNeedle))&&(!needle||normalizeCatalogText(x.title).includes(needle)||normalizeCatalogText(x.author).includes(needle))&&!known.has(normalizeCatalogText(x.title))).slice(0,80);
    }catch(err){openError=err.message}
   }
   const approvedCards=approvedItems.map(w=>{
@@ -339,7 +341,7 @@ if(e.target.id==='profileForm'){e.preventDefault();if(!API_BASE||!apiToken()){to
   if(apiError)sections.push('<div class="notice-strip warning">تعذر الاتصال بقاعدة الكتب المعتمدة: '+escapeHtml(apiError)+'</div>');
   if(!sections.length)sections.push('<div class="empty-state">لا توجد نتائج مطابقة. جرّب عنواناً أو اسم مؤلف آخر.</div>');
   box.innerHTML=sections.join('');
-  if(openItems.length)box.insertAdjacentHTML('afterbegin','<div class="notice-strip">تظهر هنا أيضاً نصوص كاملة من مجموعة OpenITI ضمن نتائج البحث نفسها. المصدر والترخيص CC BY-NC-SA 4.0؛ تُفتح النصوص من مستودعها الأصلي، ولا يُستنتج المذهب من الفهرسة.</div>');
+  if(openItems.length)box.insertAdjacentHTML('afterbegin',`<div class="notice-strip">تم تحميل فهرس OpenITI ويضم ${openCatalogTotal.toLocaleString('ar')} سجلّ نصّي. ${q?'هذه نتائج مطابقة لعبارة البحث.':'تظهر أول 80 نتيجة هنا؛ اكتب عنوان الكتاب أو اسم المؤلف للعثور على بقية السجلات.'} المصدر والترخيص CC BY-NC-SA 4.0؛ تُفتح النصوص من مستودعها الأصلي، ولا يُستنتج المذهب من الفهرسة.</div>`);
  }
  if(e.target.id==='hadithForm'){e.preventDefault();const box=$('#hadithResults');if(!API_BASE||!apiToken()){box.textContent='سجّل الدخول واضبط اتصال خادم القيّوم للبحث في قاعدة الروايات.';return}box.textContent='جارٍ البحث...';try{const p=new URLSearchParams({q:$('#hadithQuery').value.trim(),narrator:$('#hadithNarrator').value.trim(),source:$('#hadithSource').value.trim()});const d=await apiRequest(`/api/hadith/reports?${p}`);box.innerHTML=d.items.length?d.items.map(x=>`<article class="notice-strip"><b>${escapeHtml(x.text_status)} · ${Number(x.variant_count)} لفظ/طريق</b><p>${escapeHtml(x.canonical_text)}</p><small>${escapeHtml((x.source_references||[]).map(r=>[r.title,r.volume,r.page,r.number].filter(Boolean).join(' · ')).join(' | '))}</small><button class="btn secondary" type="button" data-action="hadith-detail" data-id="${escapeHtml(x.id)}">التفاصيل والأسانيد</button></article>`).join(''):'<div class="empty-state">لا توجد نتائج مطابقة في البيانات الحالية.</div>'}catch(err){box.textContent=`تعذر البحث: ${err.message}`}}
  if(e.target.id==='rijalSearchForm'){e.preventDefault();const box=$('#rijalResults');if(!API_BASE||!apiToken()){box.textContent='سجّل الدخول واضبط اتصال خادم القيّوم للبحث في التراجم.';return}box.textContent='جارٍ البحث...';try{const d=await apiRequest(`/api/rijal/narrators?q=${encodeURIComponent($('#rijalQuery').value.trim())}`);box.innerHTML=d.items.length?d.items.map(n=>`<article class="notice-strip"><b>${escapeHtml(n.canonical_name)}</b><p>${escapeHtml(n.identity_status)} · ${escapeHtml((n.alternate_names||[]).join('، '))}</p><button class="btn secondary" type="button" data-action="rijal-detail" data-id="${escapeHtml(n.id)}">فتح الترجمة</button></article>`).join(''):'<div class="empty-state">لا توجد ترجمة مطابقة.</div>'}catch(err){box.textContent=`تعذر البحث: ${err.message}`}}
