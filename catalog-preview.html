@@ -48,14 +48,16 @@ function renderCandidates(){
  document.querySelector('#candidate-more').hidden=visible.length>=list.length;
 }
 Promise.all([fetch(candidateUrl).then(r=>{if(!r.ok)throw Error('candidate index unavailable');return r.json()}),fetch(openitiUrl).then(r=>{if(!r.ok)throw Error('OpenITI index unavailable');return r.text()}),fetch(telegramUrl).then(r=>{if(!r.ok)throw Error('Telegram index unavailable');return r.text()})]).then(([d,raw,tgRaw])=>{
- const rows=raw.trim().split(/\\r?\\n/);const heads=rows.shift().split('\\t');const pos=Object.fromEntries(heads.map((v,i)=>[v,i]));
- const openiti=rows.map(line=>{const x=line.split('\\t');return {id:'OPENITI:'+x[pos.book_id],title:x[pos.title],author:x[pos.author],language:x[pos.language],subject:'تراث إسلامي/إسلامياتي',tradition:'غير محقق',source_collections:(x[pos.source_collections]||'').split('|').filter(Boolean),version_count:Number(x[pos.version_count]||0),source_version_id:x[pos.source_version_id],source_url:x[pos.source_url],status:'metadata_source_linked',availability:'source_link_only',note:'المجموعة المصدرية لا تثبت المذهب أو نسبة العمل.'}});
+ const rows=raw.trim().split(/\r?\n/);const heads=rows.shift().split('\t');const pos=Object.fromEntries(heads.map((v,i)=>[v,i]));
+ const openiti=rows.map(line=>{const x=line.split('\t');return {id:'OPENITI:'+x[pos.book_id],title:x[pos.title],author:x[pos.author],language:x[pos.language],subject:'تراث إسلامي/إسلامياتي',tradition:'غير محقق',source_collections:(x[pos.source_collections]||'').split('|').filter(Boolean),version_count:Number(x[pos.version_count]||0),source_version_id:x[pos.source_version_id],source_url:x[pos.source_url],status:'metadata_source_linked',availability:'source_link_only',note:'المجموعة المصدرية لا تثبت المذهب أو نسبة العمل.'}});
  const candidates=(d.entries||[]).map(r=>({...r,source_collections:r.source_collections||['سجل اكتشاف تيليغرام/مرشحين'],status:'candidate_pending',availability:'title_only'}));
- const tgRows=tgRaw.trim().split(/\\r?\\n/),tgHeads=tgRows.shift().split('\\t'),tgPos=Object.fromEntries(tgHeads.map((v,i)=>[v,i]));
- const telegram=tgRows.map(line=>{const x=line.split('\\t');return {id:'TELEGRAM:books2023:'+x[tgPos.source_message_id],title:x[tgPos.title],author:x[tgPos.author],language:x[tgPos.language],subject:'عنوان من قناة كتب — يحتاج تصنيف',tradition:'غير محقق',source_collections:['Telegram @books2023'],version_count:0,source_url:null,status:'candidate_pending',availability:'title_only',note:'العنوان مستخرج من اسم مرفق بالقناة؛ المؤلف والطبعة والحقوق غير متحققة، ولا يُعرض رابط تنزيل.'}});
+ const tgRows=tgRaw.trim().split(/\r?\n/),tgHeads=tgRows.shift().split('\t'),tgPos=Object.fromEntries(tgHeads.map((v,i)=>[v,i]));
+ const telegram=tgRows.map(line=>{const x=line.split('\t');return {id:'TELEGRAM:books2023:'+x[tgPos.source_message_id],title:x[tgPos.title],author:x[tgPos.author],language:x[tgPos.language],subject:'عنوان من قناة كتب — يحتاج تصنيف',tradition:'غير محقق',source_collections:['Telegram @books2023'],version_count:0,source_url:null,status:'candidate_pending',availability:'title_only',note:'العنوان مستخرج من اسم مرفق بالقناة؛ المؤلف والطبعة والحقوق غير متحققة، ولا يُعرض رابط تنزيل.'}});
  function normalizeTitle(s){return String(s||'').normalize('NFKC').replace(/[ـًٌٍَُِّْٰ]/g,'').replace(/[أإآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/\s+/g,' ').trim().toLowerCase()}
  const merged=new Map();
+ const restrictedTitlePattern=/(مسدس|بندقية|سلاح|اسلحة|أسلحة|متفجر|قنبلة|رصاص|خنجر|سيف|خمر|خمور|كحول|مخدر|قمار|مراهنات)/i;
  for(const r of [...openiti,...telegram,...candidates]){
+  if(restrictedTitlePattern.test(String(r.title||'')))continue;
   const key=normalizeTitle(r.title);
   if(!key)continue;
   const previous=merged.get(key);
