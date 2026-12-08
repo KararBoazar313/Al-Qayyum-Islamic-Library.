@@ -19,7 +19,7 @@
   <p id="bookAuthor">إعداد مكتبة القيّوم · نموذج تجريبي</p>
   <div class="book-meta"><span>نوع النسخة</span><b id="bookType">نص تجريبي</b><span>عدد الصفحات</span><b id="totalPages">5 صفحات</b></div>
   <button id="openFileBtn" class="primary-btn">＋ فتح كتاب PDF / EPUB</button>
-  <input id="bookFile" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden>
+  <input id="bookFile" type="file" accept=".pdf,.epub,.png,.jpg,.jpeg,.webp,application/pdf,application/epub+zip,image/png,image/jpeg,image/webp" multiple hidden>
   <p class="side-hint">الملفات التي تختارها من جهازك تُقرأ محلياً ولا تُرفع إلى الخادم.</p>
   <div class="toc-head"><b>فهرس الكتاب</b><span>☷</span></div><nav id="toc" class="toc"></nav>
  </aside>
@@ -31,7 +31,7 @@
    <div class="tool-group"><button id="saveAllBtn" class="tool-btn save-all-btn" title="حفظ جميع ملاحظاتك وعلاماتك">✓ حفظ الكل</button><button id="bookmarkBtn" class="tool-btn" title="حفظ موضع القراءة">حفظ الموضع</button><button id="fullscreenBtn" class="tool-btn" title="ملء الشاشة">⛶</button></div>
   </div>
   <div class="annotation-toolbar">
-   <span>أدوات الدراسة</span><button id="selectTool" class="annotation-btn active">↖ تحديد</button><button id="penTool" class="annotation-btn">✎ قلم</button><button id="yellowTool" class="annotation-btn">🟨 أصفر</button><button id="redTool" class="annotation-btn">🟥 أحمر</button><button id="greenTool" class="annotation-btn">🟩 أخضر</button><button id="eraserTool" class="annotation-btn">⌫ ممحاة</button><button id="clearMarksBtn" class="annotation-btn">مسح العلامات</button>
+   <span>أدوات الدراسة</span><button id="pageImportantBtn" class="annotation-btn">＋ مهم لهذه الصفحة</button><button id="selectTool" class="annotation-btn active">↖ تحديد</button><button id="penTool" class="annotation-btn">✎ قلم</button><button id="yellowTool" class="annotation-btn">🟨 أصفر</button><button id="redTool" class="annotation-btn">🟥 أحمر</button><button id="greenTool" class="annotation-btn">🟩 أخضر</button><button id="eraserTool" class="annotation-btn">⌫ ممحاة</button><button id="clearMarksBtn" class="annotation-btn">مسح العلامات</button>
   </div>
   <section class="saved-notes" id="savedNotes"><div class="saved-notes-head"><b>نصوصي المهمة</b><small>تُحفظ على هذا الجهاز</small></div><div id="notesList" class="notes-list"><span>لا توجد نصوص محفوظة بعد</span></div></section>
   <div class="reading-stage" id="readingStage">
@@ -49,5 +49,5 @@
  </section>
 </main>
 <div id="selectionMenu" class="selection-menu" hidden><b>هذا النص مهم؟</b><div><button id="markImportant">مهم ★</button><button id="markUnimportant">غير مهم</button></div><div class="selection-colors"><button data-mark="yellow">أصفر</button><button data-mark="red">أحمر</button><button data-mark="green">أخضر</button></div></div><div id="noteDialog" class="note-dialog" hidden><label for="noteTitle">عنوان النص المهم</label><input id="noteTitle" maxlength="90" placeholder="مثلاً: تعريف الرواية"><div><button id="saveNoteBtn">حفظ العنوان</button><button id="cancelNoteBtn">إلغاء</button></div></div><div id="toast" role="status" aria-live="polite"></div>
-<script src="reader.js?v=20261208.10"></script>
+<script src="reader.js?v=20261208.11"></script>
 </body></html>
