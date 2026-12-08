@@ -103,7 +103,7 @@ $('#notesList').onclick=e=>{const b=e.target.closest('[data-note]');if(!b)return
 $('#clearMarksBtn').onclick=()=>{if(!confirm('تمسح كل التظليلات والرسومات من هذا الكتاب على هذا الجهاز؟'))return;$('#paperContent').querySelectorAll('mark.reader-mark').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));putSaved(marksKey,[]);ctx.clearRect(0,0,ink.width,ink.height);try{localStorage.removeItem(scopedKey(inkKey+'-'+page))}catch{}setDirty();toast('تم مسح العلامات')};
 const ink=$('#inkCanvas'),ctx=ink.getContext('2d');
 const inkKey='qayyum-reader-ink-v2';
-function scopedKey(k){return k+'-'+(($('#bookTitle').textContent||'book').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').slice(0,70)||'book'))}
+function scopedKey(k){const title=$('#bookTitle').textContent||'book';const slug=title.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').slice(0,70)||'book';return k+'-'+slug}
 function getSaved(k){try{return JSON.parse(localStorage.getItem(scopedKey(k))||'[]')}catch{return []}}
 function putSaved(k,v){try{localStorage.setItem(scopedKey(k),JSON.stringify(v));return true}catch{toast('مساحة الحفظ غير كافية على هذا الجهاز');return false}}
 let hasUnsavedChanges=false;
