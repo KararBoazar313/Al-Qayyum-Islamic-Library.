@@ -20,3 +20,5 @@
 
 /* Page-level important markers also work on scanned/image-only books */
 #pageImportantBtn{background:#e8f1eb;border-color:#aac5b4;color:#164b38;font-weight:700}
+
+.scan-page{display:grid;place-items:center;min-height:480px;width:100%}.scan-page img{display:block;max-width:100%;max-height:78vh;width:auto;height:auto;object-fit:contain;margin:auto;box-shadow:0 4px 20px #00000012}body.night .scan-page img{box-shadow:0 4px 20px #0004}
