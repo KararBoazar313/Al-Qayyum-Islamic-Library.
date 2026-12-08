@@ -61,3 +61,8 @@ ribbon.addEventListener('pointerdown',e=>{draggingRibbon=true;ribbon.setPointerC
 ribbon.addEventListener('pointermove',e=>{if(!draggingRibbon)return;const r=$('#paper').getBoundingClientRect();const top=Math.max(0,Math.min(r.height-65,e.clientY-r.top));ribbon.style.top=top+'px'});
 ribbon.addEventListener('pointerup',()=>{if(!draggingRibbon)return;draggingRibbon=false;const top=parseFloat(ribbon.style.top)||24;try{localStorage.setItem(ribbonKey,JSON.stringify({page,top,title:$('#bookTitle').textContent}))}catch{}ribbon.classList.add('saved');try{localStorage.setItem('qayyum-reader-bookmark',JSON.stringify({page,title:$('#bookTitle').textContent,top,at:new Date().toISOString()}))}catch{}toast('تم وضع شريط العلامة وحفظ موضعك')});
 renderNotes();setTool('select');
+
+function restoreSavedMarks(){const saved=getSaved(marksKey).filter(x=>x.page===page);for(const item of saved){const walker=document.createTreeWalker($('#paperContent'),NodeFilter.SHOW_TEXT);let node,match=null;while(node=walker.nextNode()){if(node.parentElement?.closest('mark.reader-mark'))continue;const i=node.textContent.indexOf(item.text);if(i>=0){match={node,i};break}}if(match){try{const range=document.createRange();range.setStart(match.node,match.i);range.setEnd(match.node,match.i+item.text.length);const mark=document.createElement('mark');mark.className='reader-mark '+item.color;range.surroundContents(mark)}catch{}}}}
+const baseRender=render;
+render=function(){baseRender();if(kind==='demo'||kind==='epub')restoreSavedMarks();if(typeof sizeInk==='function')sizeInk()};
+render();
