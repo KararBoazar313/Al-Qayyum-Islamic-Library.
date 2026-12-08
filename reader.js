@@ -33,37 +33,88 @@ function getSaved(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}ca
 function putSaved(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch{toast('مساحة الحفظ غير متاحة')}}
 function downloadBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 function currentText(){if(kind==='demo')return pages.map((p,i)=>'\n'+(i+1)+'. '+p.title+'\n'+p.body.join('\n')).join('\n');return $('#paperContent').innerText||''}
-async function exportText(){let text=currentText();try{if(kind==='pdf'&&pdfDoc){const chunks=[];for(let n=1;n<=pdfDoc.numPages;n++){const p=await pdfDoc.getPage(n),tc=await p.getTextContent();chunks.push(tc.items.map(x=>x.str).join(' '))}text=chunks.join('\n\n')}else if(kind==='epub'&&epubBook){const chunks=[];for(const section of epubBook.spine.spineItems){try{const doc=await section.load(epubBook.load.bind(epubBook));chunks.push(doc.body?.innerText||doc.documentElement?.textContent||'')}catch{}}if(chunks.join('').trim())text=chunks.join('\n\n')}}catch{}downloadBlob(new Blob(['\ufeff'+$('#bookTitle').textContent+'\n\n'+text],{type:'text/plain;charset=utf-8'}),($('#bookTitle').textContent||'book')+'.txt');toast('تم تجهيز النسخة النصية')}
+async function exportText(){
+ let bookPages=[];
+ try{
+  if(kind==='demo'){bookPages=pages.map(p=>({title:p.title,body:p.body||[]}));}
+  else if(kind==='pdf'&&pdfDoc){
+   for(let n=1;n<=pdfDoc.numPages;n++){const p=await pdfDoc.getPage(n),tc=await p.getTextContent();bookPages.push({title:'',body:[tc.items.map(x=>x.str).join(' ')]});}
+  }else if(kind==='epub'&&epubBook){
+   for(const section of epubBook.spine.spineItems){try{const doc=await section.load(epubBook.load.bind(epubBook));const body=doc.body||doc.documentElement;bookPages.push({title:'',body:[body?.innerText||body?.textContent||'']});}catch{}}
+  }
+ }catch{}
+ if(!bookPages.length)bookPages=[{title:'الكتاب',body:[$('#paperContent').innerText||'']}];
+ let cover='';
+ try{const res=await fetch($('#bookCover').src);if(res.ok){const blob=await res.blob();cover='data:'+blob.type+';base64,'+btoa(String.fromCharCode(...new Uint8Array(await blob.arrayBuffer())));}}catch{}
+ const title=$('#bookTitle').textContent||'كتاب';
+ const pagesHtml=bookPages.map((p,i)=>'<section class="printed-page">'+(p.title?'<h2>'+escapeHtml(p.title)+'</h2>':'')+(p.body||[]).map(x=>'<p>'+escapeHtml(x)+'</p>').join('')+'<footer>'+(i+1)+'</footer></section>').join('');
+ const doc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+'</title><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;background:#e9ece9;color:#292f2b;font-family:"Noto Naskh Arabic",serif}.book{max-width:900px;margin:24px auto;background:#fffefa;box-shadow:0 12px 45px #0002}.cover{min-height:100vh;display:grid;place-items:center;text-align:center;padding:45px;background:linear-gradient(135deg,#092c24,#174a3b);color:#fff;page-break-after:always}.cover img{max-width:210px;max-height:300px;object-fit:contain;margin-bottom:25px;filter:drop-shadow(0 12px 12px #0005)}.cover h1{font:700 34px Amiri,serif}.printed-page{position:relative;min-height:270mm;padding:28mm 25mm 25mm;background:#fffefa;border:1px solid #e5dfd2;page-break-after:always;line-height:2.15;font-size:19px;text-align:justify}.printed-page:before{content:"";position:absolute;inset:12mm;border:1px solid #e8e2d7;pointer-events:none}.printed-page h2{text-align:center;font:700 28px Amiri,serif;color:#174a3b;margin:0 0 22mm}.printed-page p{margin:0 0 18px;text-indent:2em;white-space:pre-wrap}.printed-page footer{position:absolute;bottom:12mm;left:0;right:0;text-align:center;color:#9b927f;font-size:12px}@media print{body{background:white}.book{margin:0;box-shadow:none;max-width:none}.cover,.printed-page{min-height:100vh;break-after:page}.printed-page{min-height:270mm}}@media screen{.printed-page{margin:18px 0}}</style></head><body><main class="book"><section class="cover">'+(cover?'<img src="'+cover+'" alt="غلاف الكتاب">':'')+'<h1>'+escapeHtml(title)+'</h1><p>نسخة نصية منسّقة للطباعة والبحث</p></section>'+pagesHtml+'</main></body></html>';
+ downloadBlob(new Blob(['\ufeff',doc],{type:'text/html;charset=utf-8'}),title+'-نسخة-مطبوعة.html');
+ toast('تم إنشاء نسخة كتاب منسّقة قابلة للبحث والطباعة');
+}
 async function exportImage(){const originalPage=page;try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');if(kind==='epub'){const canvas=await html2canvas($('#paper'),{scale:2,backgroundColor:'#fffefa',ignoreElements:e=>e.id==='ribbonMarker'});downloadBlob(await new Promise(r=>canvas.toBlob(r,'image/png')),'page-'+page+'.png');toast('حُفظت صورة الصفحة الحالية من EPUB');return}await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');const zip=new JSZip();for(let n=1;n<=pages.length;n++){page=n;if(kind==='pdf')await drawPdf(n);else{render();await new Promise(r=>setTimeout(r,180))}const canvas=await html2canvas($('#paper'),{scale:1.6,backgroundColor:document.body.classList.contains('night')?'#202a25':'#fffefa',ignoreElements:e=>e.id==='ribbonMarker'});const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));zip.file('page-'+String(n).padStart(4,'0')+'.png',blob);$('#readingStatus').textContent='تجهيز الصورة '+n+' / '+pages.length}const out=await zip.generateAsync({type:'blob'});downloadBlob(out,($('#bookTitle').textContent||'book')+'-pages.zip');page=originalPage;render();toast('تم تجهيز صفحات الكتاب كصور داخل ملف ZIP')}catch{page=originalPage;render();toast('تعذر تجهيز الصور')}$('#readingStatus').textContent='جاهز للقراءة'}
 $('#textDownloadBtn').onclick=exportText;$('#imageDownloadBtn').onclick=exportImage;
 function setTool(tool){activeInkTool=tool;document.querySelectorAll('.annotation-btn').forEach(b=>b.classList.toggle('active',b.id===({select:'selectTool',pen:'penTool',yellow:'yellowTool',red:'redTool',green:'greenTool',eraser:'eraserTool'}[tool])));$('#paper').classList.toggle('pen-mode',tool==='pen'||tool==='eraser');$('#inkCanvas').style.pointerEvents=(tool==='pen'||tool==='eraser')?'auto':'none'}
 [['selectTool','select'],['penTool','pen'],['yellowTool','yellow'],['redTool','red'],['greenTool','green'],['eraserTool','eraser']].forEach(([id,t])=>$('#'+id).onclick=()=>setTool(t));
-function applyMark(color,range=window.getSelection()?.getRangeAt(0)){if(!range||range.collapsed)return;try{const mark=document.createElement('mark');mark.className='reader-mark '+color;range.surroundContents(mark);const all=getSaved(marksKey);all.push({page,color,text:mark.textContent});putSaved(marksKey,all);window.getSelection().removeAllRanges();$('#selectionMenu').hidden=true;toast('تم تمييز النص')}catch{toast('حدد عبارة قصيرة داخل فقرة واحدة حتى نلوّنها')}}
+function applyMark(color,range=window.getSelection()?.getRangeAt(0)){
+ if(!range||range.collapsed)return false;
+ try{
+  const text=range.toString();if(!text.trim())return false;
+  const mark=document.createElement('mark');mark.className='reader-mark '+color;
+  mark.appendChild(range.extractContents());range.insertNode(mark);
+  const all=getSaved(marksKey);all.push({page,color,text});putSaved(marksKey,all);window.getSelection().removeAllRanges();$('#selectionMenu').hidden=true;setDirty();toast('تم تمييز النص وحفظه');return true;
+ }catch{toast('تعذر تمييز هذا المقطع؛ جرّب تحديد النص من جديد');return false}
+}
 document.addEventListener('mouseup',e=>{if(activeInkTool!=='select')return;const sel=window.getSelection();if(!sel||sel.isCollapsed||!$('#paper').contains(sel.anchorNode))return;selectedRange=sel.getRangeAt(0).cloneRange();const r=selectedRange.getBoundingClientRect();const menu=$('#selectionMenu');menu.hidden=false;menu.style.left=Math.max(8,Math.min(innerWidth-210,r.left))+'px';menu.style.top=Math.max(8,r.top-95)+'px'});
-$('#markImportant').onclick=()=>{pendingImportant=selectedRange?.cloneRange();$('#selectionMenu').hidden=true;$('#noteDialog').hidden=false;$('#noteTitle').value='';$('#noteTitle').focus()};
+$('#markImportant').onclick=()=>{pendingImportant=selectedRange?.cloneRange();$('#selectionMenu').hidden=true;if(!pendingImportant||!pendingImportant.toString().trim()){toast('حدد النص أولاً ثم اختر مهم');return}$('#noteDialog').hidden=false;$('#noteTitle').value='';setTimeout(()=>$('#noteTitle').focus(),30)};
 $('#markUnimportant').onclick=()=>{$('#selectionMenu').hidden=true;window.getSelection().removeAllRanges();toast('تم إغلاق خيارات النص')};
 document.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>applyMark(b.dataset.mark,selectedRange));
-$('#saveNoteBtn').onclick=()=>{const title=$('#noteTitle').value.trim();if(!title){toast('اكتب عنواناً للمقطع أولاً');return}if(!pendingImportant)return;const quote=pendingImportant.toString();const arr=getSaved(notesKey);arr.push({id:Date.now(),title,quote,page,created:new Date().toISOString()});putSaved(notesKey,arr);applyMark('yellow',pendingImportant);pendingImportant=null;$('#noteDialog').hidden=true;renderNotes();toast('تم حفظ النص المهم بعنوانه')};
+$('#saveNoteBtn').onclick=()=>{const title=$('#noteTitle').value.trim();if(!title){toast('اكتب عنواناً للمقطع أولاً');return}if(!pendingImportant)return;const quote=pendingImportant.toString();const arr=getSaved(notesKey);arr.push({id:Date.now(),title,quote,page,created:new Date().toISOString()});putSaved(notesKey,arr);applyMark('yellow',pendingImportant);pendingImportant=null;$('#noteDialog').hidden=true;renderNotes();setDirty();toast('تم حفظ النص المهم بعنوانه')};
 $('#cancelNoteBtn').onclick=()=>{$('#noteDialog').hidden=true;pendingImportant=null};
 function renderNotes(){const arr=getSaved(notesKey);$('#notesList').innerHTML=arr.length?arr.map(n=>'<button class="note-chip" data-note="'+n.id+'">'+escapeHtml(n.title)+'<small>صفحة '+n.page+'</small></button>').join(''):'<span>لا توجد نصوص محفوظة بعد</span>'}
 $('#notesList').onclick=e=>{const b=e.target.closest('[data-note]');if(!b)return;const n=getSaved(notesKey).find(x=>String(x.id)===b.dataset.note);if(!n)return;go(n.page);setTimeout(()=>{const walker=document.createTreeWalker($('#paperContent'),NodeFilter.SHOW_TEXT);let node,found=null;while(node=walker.nextNode()){const i=node.textContent.indexOf(n.quote);if(i>=0){found={node,i};break}}if(found){const range=document.createRange();range.setStart(found.node,found.i);range.setEnd(found.node,found.i+n.quote.length);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);$('#paper').scrollIntoView({behavior:'smooth',block:'center'});toast('وصلت إلى النص المحفوظ')}else toast('هذا النص محفوظ للرجوع إليه، لكن موضعه لا يظهر في هذه النسخة')},100)};
-$('#clearMarksBtn').onclick=()=>{if(!confirm('تمسح كل التظليلات والرسومات من هذا الكتاب على هذا الجهاز؟'))return;$('#paperContent').querySelectorAll('mark.reader-mark').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));putSaved(marksKey,[]);const ctx=$('#inkCanvas').getContext('2d');ctx.clearRect(0,0,$('#inkCanvas').width,$('#inkCanvas').height);toast('تم مسح العلامات')};
+$('#clearMarksBtn').onclick=()=>{if(!confirm('تمسح كل التظليلات والرسومات من هذا الكتاب على هذا الجهاز؟'))return;$('#paperContent').querySelectorAll('mark.reader-mark').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));putSaved(marksKey,[]);ctx.clearRect(0,0,ink.width,ink.height);try{localStorage.removeItem(scopedKey(inkKey+'-'+page))}catch{}setDirty();toast('تم مسح العلامات')};
 const ink=$('#inkCanvas'),ctx=ink.getContext('2d');
-function sizeInk(){const r=$('#paper').getBoundingClientRect(),d=devicePixelRatio||1;ink.width=Math.round(r.width*d);ink.height=Math.round(r.height*d);ink.style.width=r.width+'px';ink.style.height=r.height+'px';ctx.setTransform(d,0,0,d,0,0)}
+const inkKey='qayyum-reader-ink-v2';
+function scopedKey(k){return k+'-'+(($('#bookTitle').textContent||'book').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'-').slice(0,70)||'book'))}
+function getSaved(k){try{return JSON.parse(localStorage.getItem(scopedKey(k))||'[]')}catch{return []}}
+function putSaved(k,v){try{localStorage.setItem(scopedKey(k),JSON.stringify(v));return true}catch{toast('مساحة الحفظ غير كافية على هذا الجهاز');return false}}
+let hasUnsavedChanges=false;
+function setDirty(){hasUnsavedChanges=true;const b=$('#saveAllBtn');if(b)b.textContent='● حفظ التغييرات'}
+function saveEverything(){
+ try{
+  localStorage.setItem(scopedKey('qayyum-reader-position'),JSON.stringify({page,title:$('#bookTitle').textContent}));
+  const top=parseFloat(ribbon.style.top)||24;
+  localStorage.setItem(scopedKey('qayyum-reader-bookmark'),JSON.stringify({page,title:$('#bookTitle').textContent,top,at:new Date().toISOString()}));
+  localStorage.setItem(scopedKey(ribbonKey),JSON.stringify({page,top,title:$('#bookTitle').textContent}));
+  if(ink.width&&ink.height)localStorage.setItem(scopedKey(inkKey+'-'+page),ink.toDataURL('image/png'));
+  hasUnsavedChanges=false;$('#saveAllBtn').textContent='✓ تم الحفظ';toast('انحفظت كل ملاحظاتك وعلاماتك وموضع القراءة');return true;
+ }catch{toast('تعذر حفظ بعض البيانات؛ قد تكون مساحة الجهاز ممتلئة');return false}
+}
+function loadInkPage(){ctx.clearRect(0,0,ink.width,ink.height);try{const data=localStorage.getItem(scopedKey(inkKey+'-'+page));if(data){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,ink.width/(devicePixelRatio||1),ink.height/(devicePixelRatio||1));img.src=data}}catch{}}
+function sizeInk(){
+ const r=$('#paper').getBoundingClientRect(),d=devicePixelRatio||1;
+ let snapshot=null;try{if(ink.width&&ink.height)snapshot=ink.toDataURL('image/png')}catch{}
+ ink.width=Math.round(r.width*d);ink.height=Math.round(r.height*d);ink.style.width=r.width+'px';ink.style.height=r.height+'px';ctx.setTransform(d,0,0,d,0,0);
+ if(snapshot){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,r.width,r.height);img.src=snapshot}else loadInkPage();
+}
 sizeInk();addEventListener('resize',sizeInk);
 function inkPoint(e){const r=ink.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-ink.addEventListener('pointerdown',e=>{if(activeInkTool!=='pen'&&activeInkTool!=='eraser')return;ink.setPointerCapture(e.pointerId);inkDrawing=true;lastInkPoint=inkPoint(e)});
+ink.addEventListener('pointerdown',e=>{if(activeInkTool!=='pen'&&activeInkTool!=='eraser')return;ink.setPointerCapture(e.pointerId);inkDrawing=true;lastInkPoint=inkPoint(e);setDirty()});
 ink.addEventListener('pointermove',e=>{if(!inkDrawing)return;const p=inkPoint(e);ctx.save();ctx.globalCompositeOperation=activeInkTool==='eraser'?'destination-out':'source-over';ctx.strokeStyle='#174b37';ctx.lineWidth=activeInkTool==='eraser'?22:2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(lastInkPoint.x,lastInkPoint.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();lastInkPoint=p});
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>ink.addEventListener(ev,()=>{inkDrawing=false;lastInkPoint=null}));
-const ribbon=$('#ribbonMarker');let draggingRibbon=false;
-try{const saved=JSON.parse(localStorage.getItem(ribbonKey)||'null');if(saved){ribbon.style.top=saved.top+'px';ribbon.classList.add('saved')}}catch{}
-ribbon.addEventListener('pointerdown',e=>{draggingRibbon=true;ribbon.setPointerCapture(e.pointerId);e.preventDefault()});
-ribbon.addEventListener('pointermove',e=>{if(!draggingRibbon)return;const r=$('#paper').getBoundingClientRect();const top=Math.max(0,Math.min(r.height-65,e.clientY-r.top));ribbon.style.top=top+'px'});
-ribbon.addEventListener('pointerup',()=>{if(!draggingRibbon)return;draggingRibbon=false;const top=parseFloat(ribbon.style.top)||24;try{localStorage.setItem(ribbonKey,JSON.stringify({page,top,title:$('#bookTitle').textContent}))}catch{}ribbon.classList.add('saved');try{localStorage.setItem('qayyum-reader-bookmark',JSON.stringify({page,title:$('#bookTitle').textContent,top,at:new Date().toISOString()}))}catch{}toast('تم وضع شريط العلامة وحفظ موضعك')});
-renderNotes();setTool('select');
-
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>ink.addEventListener(ev,()=>{if(inkDrawing){inkDrawing=false;lastInkPoint=null;try{localStorage.setItem(scopedKey(inkKey+'-'+page),ink.toDataURL('image/png'))}catch{}setDirty()}}));
+const ribbon=$('#ribbonMarker');let draggingRibbon=false,ribbonStartY=0,ribbonStartTop=0,ribbonMoved=false;
+function loadRibbon(){try{const saved=JSON.parse(localStorage.getItem(scopedKey(ribbonKey))||'null');if(saved&&Number.isFinite(Number(saved.top))){ribbon.style.top=Math.max(0,Math.min($('#paper').clientHeight-125,Number(saved.top)))+'px';ribbon.classList.add('saved')}else{ribbon.style.top='24px';ribbon.classList.remove('saved')}}catch{ribbon.style.top='24px'}}
+loadRibbon();
+ribbon.addEventListener('pointerdown',e=>{draggingRibbon=true;ribbonMoved=false;ribbonStartY=e.clientY;ribbonStartTop=parseFloat(ribbon.style.top)||24;ribbon.setPointerCapture(e.pointerId);e.preventDefault()});
+ribbon.addEventListener('pointermove',e=>{if(!draggingRibbon)return;const dy=e.clientY-ribbonStartY;if(Math.abs(dy)>3)ribbonMoved=true;if(!ribbonMoved)return;const top=Math.max(0,Math.min($('#paper').clientHeight-125,ribbonStartTop+dy));ribbon.style.top=top+'px'});
+function saveRibbonPosition(){const top=parseFloat(ribbon.style.top)||24;try{localStorage.setItem(scopedKey(ribbonKey),JSON.stringify({page,top,title:$('#bookTitle').textContent}));localStorage.setItem(scopedKey('qayyum-reader-bookmark'),JSON.stringify({page,top,title:$('#bookTitle').textContent,at:new Date().toISOString()}));ribbon.classList.add('saved');setDirty();toast('انحفظ موضع شريط الكتاب')}catch{toast('تعذر حفظ العلامة')}}
+ribbon.addEventListener('pointerup',()=>{if(!draggingRibbon)return;draggingRibbon=false;if(ribbonMoved)saveRibbonPosition();else saveRibbonPosition()});
+ribbon.addEventListener('click',e=>{e.preventDefault();if(!draggingRibbon)saveRibbonPosition()});
+$('#saveAllBtn').onclick=saveEverything;
+window.addEventListener('beforeunload',e=>{if(hasUnsavedChanges){e.preventDefault();e.returnValue='';}});
 function restoreSavedMarks(){const saved=getSaved(marksKey).filter(x=>x.page===page);for(const item of saved){const walker=document.createTreeWalker($('#paperContent'),NodeFilter.SHOW_TEXT);let node,match=null;while(node=walker.nextNode()){if(node.parentElement?.closest('mark.reader-mark'))continue;const i=node.textContent.indexOf(item.text);if(i>=0){match={node,i};break}}if(match){try{const range=document.createRange();range.setStart(match.node,match.i);range.setEnd(match.node,match.i+item.text.length);const mark=document.createElement('mark');mark.className='reader-mark '+item.color;range.surroundContents(mark)}catch{}}}}
 const baseRender=render;
-render=function(){baseRender();if(kind==='demo'||kind==='epub')restoreSavedMarks();if(typeof sizeInk==='function')sizeInk()};
+render=function(){baseRender();if(kind==='demo'||kind==='epub')restoreSavedMarks();if(typeof sizeInk==='function')sizeInk();if(typeof loadInkPage==='function')loadInkPage();if(typeof loadRibbon==='function')loadRibbon()};
 render();
-$('#bookmarkBtn').onclick=()=>{const top=parseFloat(ribbon.style.top)||24;try{localStorage.setItem('qayyum-reader-bookmark',JSON.stringify({page,title:$('#bookTitle').textContent,top,at:new Date().toISOString()}));localStorage.setItem(ribbonKey,JSON.stringify({page,top,title:$('#bookTitle').textContent}))}catch{}ribbon.style.top=top+'px';ribbon.classList.add('saved');toast('تم حفظ الصفحة وموضع العلامة')};
+$('#bookmarkBtn').onclick=()=>{saveRibbonPosition();};
