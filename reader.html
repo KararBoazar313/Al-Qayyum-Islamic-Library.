@@ -36,12 +36,18 @@
   <section class="saved-notes" id="savedNotes"><div class="saved-notes-head"><b>نصوصي المهمة</b><small>تُحفظ على هذا الجهاز</small></div><div id="notesList" class="notes-list"><span>لا توجد نصوص محفوظة بعد</span></div></section>
   <div class="reading-stage" id="readingStage">
    <button class="edge-nav prev-edge" id="edgePrev" aria-label="السابق">‹</button>
-   <div class="paper" id="paper" aria-live="polite"><div class="paper-inner" id="paperContent"></div><canvas id="inkCanvas" aria-label="طبقة القلم"></canvas><button id="ribbonMarker" class="ribbon-marker" aria-label="شريط علامة الكتاب" title="اسحب شريط القماش إلى موضعك أو اضغط لحفظه"><span></span></button></div>
+   <div class="paper" id="paper" aria-live="polite"><div class="paper-inner" id="paperContent">
+      <div class="paper-kicker">مكتبة القيّوم · نسخة تجريبية تعليمية</div>
+      <h2>مقدمة الكتاب</h2>
+      <p>بسم الله الرحمن الرحيم. هذا نموذج قراءة موسّع أُعدّ خصيصاً لاختبار قارئ مكتبة القيّوم، وفيه نصوص تعليمية أصلية توضّح طريقة عرض الكتب وتقليب الصفحات وحفظ المواضع والتعليقات.</p>
+      <p>الغرض من هذا النموذج أن يرى المستخدم صفحات حقيقية ذات عناوين وفقرات، لا صفحة فارغة أو مجرد غلاف. هذا المحتوى تجريبي حديث، وليس كتاباً تراثياً منسوباً إلى عالم أو مؤلف بعينه.</p>
+      <div class="paper-number">1</div>
+    </div><canvas id="inkCanvas" aria-label="طبقة القلم"></canvas><button id="ribbonMarker" class="ribbon-marker" aria-label="شريط علامة الكتاب" title="اسحب شريط القماش إلى موضعك أو اضغط لحفظه"><span></span></button></div>
    <button class="edge-nav next-edge" id="edgeNext" aria-label="التالي">›</button>
   </div>
   <div class="reader-footer"><span id="readingStatus">جاهز للقراءة</span><div class="progress-track"><i id="progressBar"></i></div><span id="progressText">20%</span></div>
  </section>
 </main>
 <div id="selectionMenu" class="selection-menu" hidden><b>هذا النص مهم؟</b><div><button id="markImportant">مهم ★</button><button id="markUnimportant">غير مهم</button></div><div class="selection-colors"><button data-mark="yellow">أصفر</button><button data-mark="red">أحمر</button><button data-mark="green">أخضر</button></div></div><div id="noteDialog" class="note-dialog" hidden><label for="noteTitle">عنوان النص المهم</label><input id="noteTitle" maxlength="90" placeholder="مثلاً: تعريف الرواية"><div><button id="saveNoteBtn">حفظ العنوان</button><button id="cancelNoteBtn">إلغاء</button></div></div><div id="toast" role="status" aria-live="polite"></div>
-<script src="reader.js?v=20261208.9"></script>
+<script src="reader.js?v=20261208.10"></script>
 </body></html>
