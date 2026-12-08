@@ -17,3 +17,6 @@
 .save-all-btn{background:#164b38!important;color:#fff!important;border-color:#164b38!important;font-weight:700!important}
 .note-dialog{z-index:60;min-width:min(290px,calc(100vw - 28px))}
 @media(max-width:850px){.ribbon-marker{right:24px}}
+
+/* Page-level important markers also work on scanned/image-only books */
+#pageImportantBtn{background:#e8f1eb;border-color:#aac5b4;color:#164b38;font-weight:700}
