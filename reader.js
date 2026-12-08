@@ -1,15 +1,42 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const demo=[
- {title:'تمهيد',body:['هذا كتيّب تجريبي أعدّته مكتبة القيّوم لاختبار تجربة القراءة داخل الموقع. النص هنا تعليمي أصلي، وليس نقلاً عن كتاب تراثي أو نسبةً إلى مؤلف قديم.','فكرة هذا الكتيّب أن يجرّب القارئ عرض الصفحات، وتغيير حجم الخط، والوضع الليلي، وحفظ موضع القراءة.']},
- {title:'أولاً: قراءة النص في سياقه',body:['لا تُفهم العبارة العلمية بمعزل عن سياقها؛ فمعرفة الباب الذي وردت فيه، والموضوع الذي يناقشه المؤلف، وما قبل النص وما بعده، أمور تساعد على فهم المقصود.','ينبغي التفريق بين نص المصدر، وشرح المحقق، وتعليق الناشر، حتى لا تختلط طبقات الكلام عند النقل أو الاستدلال.']},
- {title:'ثانياً: التثبت من النسبة',body:['عند دراسة نص منسوب إلى مؤلف، تُراجع بيانات الكتاب ونسخه ومصادر نقله، ولا يكفي تشابه العنوان أو تداول النسبة في المواقع.','إذا اختلفت النسخ في لفظ أو ترتيب، يُسجّل الاختلاف ويُشار إلى النسخة المعتمدة بدلاً من إخفاء الفروق.']},
- {title:'ثالثاً: التوثيق العلمي',body:['يُذكر اسم الكتاب والمؤلف والطبعة والجزء والصفحة أو رقم النص متى توفرت هذه البيانات.','إذا كان النص من مكتبة رقمية، يُحفظ رابط المصدر وتاريخ الاطلاع وبيان الترخيص؛ فوجود الملف على الإنترنت لا يعني أن إعادة نشره مباحة تلقائياً.']},
- {title:'خاتمة الكتيّب التجريبي',body:['هذه صفحات نموذجية لاختبار وظائف قارئ القيّوم، وليست بديلاً عن كتاب محقق أو مرجع حوزوي معتمد. ستُضاف الكتب الحقيقية بعد التحقق من النص والطبعة وحقوق الاستخدام.','انتهى النموذج التجريبي.']}
+ {title:'مقدمة الكتاب',body:[
+ 'بسم الله الرحمن الرحيم. هذا نموذج قراءة موسّع أُعدّ خصيصاً لاختبار قارئ مكتبة القيّوم، وفيه نصوص تعليمية أصلية توضّح طريقة عرض الكتب وتقليب الصفحات وحفظ المواضع والتعليقات.',
+ 'الغرض من هذا النموذج أن يرى المستخدم صفحات حقيقية ذات عناوين وفقرات، لا صفحة فارغة أو مجرد غلاف. هذا المحتوى تجريبي حديث، وليس كتاباً تراثياً منسوباً إلى عالم أو مؤلف بعينه.'
+ ]},
+ {title:'الفصل الأول: كيف نقرأ الكتاب؟',body:[
+ 'تبدأ القراءة العلمية بمعرفة موضوع الكتاب وغايته، ثم النظر في ترتيب أبوابه وفصوله. فالعنوان يعطي فكرة أولية، والمقدمة تكشف غالباً عن الدافع إلى التأليف والمنهج الذي اتبعه الكاتب.',
+ 'ومن المفيد أن يقرأ الطالب الفقرة كاملة، ثم يعيد صياغة معناها بلغته، مع المحافظة على الفروق بين عبارة المؤلف وشرح القارئ أو تعليقه.'
+ ]},
+ {title:'الفصل الثاني: فهم المصطلحات',body:[
+ 'قد يستعمل المؤلف لفظاً بمعنى خاص يختلف عن استعماله في الكلام اليومي. لذلك ينبغي الرجوع إلى تعريف المصطلح في الكتاب نفسه، وملاحظة المواضع التي تكرر فيها.',
+ 'ولا يصح حمل اللفظ على معنى واحد في جميع العلوم؛ فقد يختلف استعماله في الفقه أو أصول الفقه أو الحديث أو الفلسفة، ويُعرف المراد من السياق والقرائن.'
+ ]},
+ {title:'الفصل الثالث: ترتيب الفكرة والدليل',body:[
+ 'من طرق الدراسة النافعة فصل الدعوى عن الدليل وعن النتيجة. تُكتب الفكرة الأساسية أولاً، ثم تُذكر الشواهد التي استند إليها المؤلف، وبعد ذلك تُلاحظ كيفية انتقاله من المقدمات إلى النتيجة.',
+ 'إذا كان في الكلام أكثر من دليل، فمن الأفضل ترقيم الأدلة وتلخيص وجه الاستدلال في سطر مستقل، كي يسهل الرجوع إليها عند المراجعة.'
+ ]},
+ {title:'الفصل الرابع: التوثيق ومراجعة المصدر',body:[
+ 'عند نقل نص من كتاب، ينبغي إثبات اسم المؤلف والعنوان والطبعة والجزء والصفحة، أو رقم الحديث أو الباب بحسب طبيعة المصدر. وإذا كانت النسخة رقمية فيُسجل رابطها وبياناتها.',
+ 'قد تختلف أرقام الصفحات بين الطبعات، ولهذا لا بد من تحديد الطبعة المعتمدة. كما أن وجود كتاب في موقع إلكتروني لا يعني بالضرورة أن إعادة نشر ملفه مسموحة.'
+ ]},
+ {title:'الفصل الخامس: تدوين الملاحظات',body:[
+ 'تساعد الملاحظات المختصرة على تثبيت المعلومات. يمكن وضع عنوان لكل فكرة مهمة، وكتابة اقتباس قصير منها، ثم إضافة تعليق يوضح سبب أهميتها أو السؤال الذي تحتاج إلى مراجعته.',
+ 'وينبغي التمييز بين المعلومة المنقولة والرأي الشخصي، حتى لا تختلط الملاحظات عند إعداد بحث أو كتابة تقرير علمي.'
+ ]},
+ {title:'الفصل السادس: المراجعة والاستفادة',body:[
+ 'بعد إكمال الفصل، تُراجع عناوينه الرئيسية وتُستخرج المسائل التي تحتاج إلى مزيد من البحث. ويمكن تحويل كل عنوان إلى سؤال، ثم محاولة الإجابة عنه من دون النظر إلى النص.',
+ 'القراءة المتأنية لا تعني الإكثار من التظليل؛ بل تعني معرفة موضع الفكرة، وفهم علاقتها بما قبلها وما بعدها، والقدرة على الرجوع إليها عند الحاجة.'
+ ]},
+ {title:'خاتمة النموذج التجريبي',body:[
+ 'انتهى هذا النموذج التعليمي، وقد أُضيفت صفحاته لاختبار تجربة القراءة في مكتبة القيّوم. يمكنك تجربة الفهرس، والتنقل بين الصفحات، وتكبير الخط، والوضع الليلي، والقلم، والتظليل، والعلامة المرجعية.',
+ 'تذكير: هذا النص أُنشئ للاختبار فقط، ولا يُنسب إلى مصدر تراثي. ستُعرض الكتب الفعلية مع بيانات مؤلفيها ومصادرها وطبعاتها بعد التحقق منها.'
+ ]}
 ];
 let pages=demo,page=1,fontSize=22,pdfDoc=null,epubBook=null,kind='demo';
 function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
-function render(){const item=pages[page-1]||{title:'الكتاب',body:[]};$('#paperContent').style.fontSize=fontSize+'px';$('#paperContent').style.fontFamily='"'+$('#fontSelect').value+'",serif';if(kind==='pdf'){$('#paperContent').innerHTML='<canvas id="pdfCanvas"></canvas>';drawPdf(page).catch(()=>toast('تعذر رسم صفحة PDF'));}else if(kind==='epub'){if(!$('#epubView'))$('#paperContent').innerHTML='<div id="epubView" style="height:68vh"></div>';if(epubBook&&!window.qayyumEpubReady){epubBook.renderTo('epubView',{width:'100%',height:'100%',flow:'paginated'});epubBook.display();window.qayyumEpubReady=true;}}else{$('#paperContent').innerHTML='<div class="paper-kicker">مكتبة القيّوم · نسخة تجريبية</div><h2>'+escapeHtml(item.title)+'</h2>'+item.body.map(p=>'<p>'+escapeHtml(p)+'</p>').join('')+'<div class="paper-number">'+page+'</div>'; }$('#pageInput').value=page;$('#pageCount').textContent=pages.length;$('#totalPages').textContent=pages.length+' صفحات';$('#progressBar').style.width=(page/pages.length*100)+'%';$('#progressText').textContent=Math.round(page/pages.length*100)+'%';$('#prevBtn').disabled=$('#edgePrev').disabled=page<=1;$('#nextBtn').disabled=$('#edgeNext').disabled=page>=pages.length;$('#toc').innerHTML=pages.map((p,i)=>'<button class="'+(i===page-1?'active':'')+'" data-page="'+(i+1)+'">'+(i+1)+'. '+escapeHtml(p.title)+'</button>').join('');}
+function render(){const item=pages[page-1]||{title:'الكتاب',body:[]};$('#paperContent').style.fontSize=fontSize+'px';$('#paperContent').style.fontFamily='"'+$('#fontSelect').value+'",serif';if(kind==='pdf'){$('#paperContent').innerHTML='<canvas id="pdfCanvas"></canvas>';drawPdf(page).catch(()=>toast('تعذر رسم صفحة PDF'));}else if(kind==='epub'){if(!$('#epubView'))$('#paperContent').innerHTML='<div id="epubView" style="height:68vh"></div>';if(epubBook&&!window.qayyumEpubReady){epubBook.renderTo('epubView',{width:'100%',height:'100%',flow:'paginated'});epubBook.display();window.qayyumEpubReady=true;}}else{const paragraphs=Array.isArray(item.body)?item.body:[];$('#paperContent').innerHTML='<div class="paper-kicker">مكتبة القيّوم · نسخة تجريبية تعليمية</div><h2>'+escapeHtml(item.title||'صفحة من الكتاب')+'</h2>'+(paragraphs.length?paragraphs.map(p=>'<p>'+escapeHtml(p)+'</p>').join(''):'<p>هذا فصل تجريبي من كتاب مكتبة القيّوم. انتقل بين الصفحات من أزرار التنقل أو من الفهرس الجانبي.</p>')+'<div class="paper-number">'+page+'</div>'; }$('#pageInput').value=page;$('#pageCount').textContent=pages.length;$('#totalPages').textContent=pages.length+' صفحات';$('#progressBar').style.width=(page/pages.length*100)+'%';$('#progressText').textContent=Math.round(page/pages.length*100)+'%';$('#prevBtn').disabled=$('#edgePrev').disabled=page<=1;$('#nextBtn').disabled=$('#edgeNext').disabled=page>=pages.length;$('#toc').innerHTML=pages.map((p,i)=>'<button class="'+(i===page-1?'active':'')+'" data-page="'+(i+1)+'">'+(i+1)+'. '+escapeHtml(p.title)+'</button>').join('');}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function go(n){page=Math.max(1,Math.min(pages.length,Number(n)||1));render();try{localStorage.setItem(scopedKey('qayyum-reader-position'),JSON.stringify({page,title:$('#bookTitle').textContent}))}catch{}}
 $('#prevBtn').onclick=$('#edgePrev').onclick=()=>go(page-1);$('#nextBtn').onclick=$('#edgeNext').onclick=()=>go(page+1);
