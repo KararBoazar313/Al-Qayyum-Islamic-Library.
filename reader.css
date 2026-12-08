@@ -6,9 +6,9 @@
 @media(max-width:850px){.annotation-toolbar{justify-content:center}.annotation-toolbar>span{width:100%;text-align:center}.saved-notes-head{gap:10px}.notes-list{flex-wrap:nowrap;overflow:auto}.note-chip{white-space:nowrap}}
 
 /* Refined physical bookmark ribbon */
-.paper{overflow:hidden}
+.paper{overflow:visible}
 .ribbon-marker{position:absolute;z-index:6;right:34px;top:24px;width:15px;height:112px;padding:0;border:0;border-radius:0 0 2px 2px;background:linear-gradient(90deg,#873b36,#c36a60 45%,#9e4942);box-shadow:1px 3px 5px #0003;cursor:ns-resize;touch-action:none;transition:background .15s}
-.ribbon-marker:before{content:"";position:absolute;right:6px;top:-65px;width:2px;height:66px;background:linear-gradient(#a9a9a0,#b94f48);border-radius:2px}
+.ribbon-marker:before{content:"";position:absolute;right:6px;top:calc(-1 * var(--ribbon-top, 24px));width:2px;height:var(--ribbon-top, 24px);background:linear-gradient(#a9a9a0,#b94f48);border-radius:2px}
 .ribbon-marker:after{content:"";position:absolute;bottom:-13px;left:0;width:0;height:0;border-left:7.5px solid transparent;border-right:7.5px solid transparent;border-top:13px solid #9e4942}
 .ribbon-marker span{position:absolute;inset:5px 3px 9px;border-inline:1px solid #ffffff55}
 .ribbon-marker.saved{background:linear-gradient(90deg,#89652d,#c5a05c 45%,#9c773d)}
