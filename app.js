@@ -15,6 +15,20 @@ async function loadOpenItiCatalog(){
  return openItiCatalogPromise;
 }
 function normalizeCatalogText(value){return String(value||'').normalize('NFKC').replace(/[ـًٌٍَُِّْٰ]/g,'').replace(/[أإآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/\s+/g,' ').trim().toLowerCase()}
+async function searchInternetArchive(query,language){
+ const params=new URLSearchParams(),term=String(query||'').trim();
+ let clauses=['mediatype:texts'];
+ if(term){const phrase='"'+term.replace(/["\\]/g,' ').replace(/[+!(){}\[\]^~*?:\/]/g,' ').replace(/\s+/g,' ').trim()+'"';clauses.push('(title:'+phrase+' OR creator:'+phrase+')')}
+ const langMap={ar:'ara',fa:'per',ur:'urd',en:'eng',tr:'tur'};
+ if(language&&langMap[language])clauses.push('language:'+langMap[language]);
+ params.set('q',clauses.join(' AND '));
+ ['identifier','title','creator','date','language','licenseurl','rights','mediatype'].forEach(x=>params.append('fl[]',x));
+ params.set('rows','24');params.set('page','1');params.set('output','json');params.append('sort[]','downloads desc');
+ const response=await fetch('https://archive.org/advancedsearch.php?'+params.toString(),{headers:{'Accept':'application/json'}});
+ if(!response.ok)throw new Error('تعذر الوصول إلى فهرس Internet Archive');
+ const data=await response.json();
+ return {total:Number(data.response?.numFound||0),items:data.response?.docs||[]};
+}
 
 function apiToken(){try{return localStorage.getItem('qayyum-session-token')||sessionStorage.getItem('qayyum-session-token')||''}catch{return ''}}
 function storeSessionToken(token,remember=true){try{localStorage.removeItem('qayyum-session-token');sessionStorage.removeItem('qayyum-session-token');(remember?localStorage:sessionStorage).setItem('qayyum-session-token',token)}catch(err){try{sessionStorage.setItem('qayyum-session-token',token)}catch{throw new Error('تعذر حفظ جلسة الدخول في هذا المتصفح؛ تحقق من إعدادات التخزين.')}}}
@@ -316,17 +330,21 @@ if(e.target.id==='profileForm'){e.preventDefault();if(!API_BASE||!apiToken()){to
   e.preventDefault();
   const params=new URLSearchParams({q:$('#bookQuery')?.value.trim()||'',author:$('#catalogAuthor')?.value.trim()||'',school:$('#catalogSchool')?.value||'',category:$('#catalogCategory')?.value.trim()||'',language:$('#catalogLanguage')?.value||'',type:$('#catalogType')?.value||''});
   const box=$('#catalogResults'),q=params.get('q')||'',authorFilter=params.get('author')||'',schoolFilter=params.get('school')||'',categoryFilter=params.get('category')||'',languageFilter=params.get('language')||'',typeFilter=params.get('type')||'';
-  box.textContent='جارٍ البحث في فهرس مكتبة القيّوم والنصوص الرقمية…';
+  box.textContent='جارٍ البحث في فهرس القيّوم وOpenITI والمكتبات الرقمية المفتوحة…';
   let approvedItems=[],apiError='';
   if(API_BASE){try{const data=await apiRequest('/api/catalog/works?'+params.toString());approvedItems=data.items||[]}catch(err){apiError=err.message}}
-  let openItems=[],openError='';
-  let openCatalogTotal=0;
+  let openItems=[],openError='',openCatalogTotal=0;
   if(!schoolFilter&&!categoryFilter&&!typeFilter){
    try{
     const all=await loadOpenItiCatalog(),needle=normalizeCatalogText(q),authorNeedle=normalizeCatalogText(authorFilter),known=new Set(approvedItems.map(w=>normalizeCatalogText(w.canonical_title)));
     openCatalogTotal=all.length;
     openItems=all.filter(x=>(!languageFilter||x.language===languageFilter)&&(!authorNeedle||normalizeCatalogText(x.author).includes(authorNeedle))&&(!needle||normalizeCatalogText(x.title).includes(needle)||normalizeCatalogText(x.author).includes(needle))&&!known.has(normalizeCatalogText(x.title))).slice(0,80);
    }catch(err){openError=err.message}
+  }
+  let archiveItems=[],archiveTotal=0,archiveError='';
+  if(!schoolFilter&&!categoryFilter&&!typeFilter){
+   try{const archive=await searchInternetArchive(q,languageFilter);archiveItems=archive.items;archiveTotal=archive.total}
+   catch(err){archiveError=err.message}
   }
   const approvedCards=approvedItems.map(w=>{
    const verifiedAuthors=(w.authors||[]).join('، '),sourceAuthor=w.source_attribution?.author;
@@ -336,12 +354,19 @@ if(e.target.id==='profileForm'){e.preventDefault();if(!API_BASE||!apiToken()){to
    return `<article class="book-card"><div class="book-cover">📚</div><div><h3>${escapeHtml(w.canonical_title)}</h3><p>${escapeHtml(authorLabel)}</p><span class="chip">${escapeHtml(w.language_code||'')}</span> <span class="chip">${Number(w.edition_count||0)} طبعة معتمدة</span> <span class="chip">${escapeHtml(attributionLabel)}</span>${schoolLabel?`<p><small>تصنيف المصدر: ${escapeHtml(schoolLabel)}</small></p>`:''}<div class="book-actions"><button class="btn secondary" data-action="book-detail" data-work-id="${escapeHtml(w.id)}">تفاصيل الكتاب</button></div></div></article>`;
   });
   const openCards=openItems.map(x=>`<article class="book-card"><div class="book-cover">📖</div><div><h3>${escapeHtml(x.title)}</h3><p>${escapeHtml(x.author||'المؤلف غير مثبت في بيانات الفهرسة')}</p><span class="chip">نص رقمي كامل</span> <span class="chip">OpenITI</span> <span class="chip">${escapeHtml(x.language||'')}</span><p><small>المجموعة: ${escapeHtml((x.collections||[]).join('، ')||'غير محددة')} · النسخ المفهرسة: ${Number(x.versionCount||0)}</small></p><div class="book-actions"><a class="btn secondary" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">قراءة النص الكامل من المصدر</a></div><small>نص من OpenITI؛ النسبة والمذهب يحتاجان تحققاً مستقلاً.</small></div></article>`);
-  const sections=[...approvedCards,...openCards];
-  if(openError)sections.push('<div class="notice-strip warning">تعذر تحميل النصوص المفتوحة حالياً؛ يمكنك إعادة المحاولة بعد قليل.</div>');
+  const archiveCards=archiveItems.map(x=>{
+   const rights=x.licenseurl||x.rights||'لم تُحدد الحقوق في بيانات الفهرسة';
+   return `<article class="book-card"><div class="book-cover">🌐</div><div><h3>${escapeHtml(x.title||'عنوان غير متاح')}</h3><p>${escapeHtml(x.creator||'المؤلف غير مذكور في سجل المصدر')}</p><span class="chip">نسخة رقمية لدى Internet Archive</span> <span class="chip">${escapeHtml(x.language||'لغة غير محددة')}</span>${x.date?` <span class="chip">${escapeHtml(x.date)}</span>`:''}<p><small>بيان الحقوق: ${escapeHtml(rights)}</small></p><div class="book-actions"><a class="btn secondary" href="https://archive.org/details/${encodeURIComponent(x.identifier)}" target="_blank" rel="noopener noreferrer">فتح النسخة الرقمية</a></div><small>تُقرأ النسخة لدى المصدر الأصلي؛ لا تُنسخ إلى خوادم القيّوم إلا بعد التحقق من ترخيصها.</small></div></article>`;
+  });
+  const sections=[...approvedCards,...openCards,...archiveCards];
+  if(openError)sections.push('<div class="notice-strip warning">تعذر تحميل نصوص OpenITI حالياً؛ أعد المحاولة لاحقاً.</div>');
+  if(archiveError)sections.push('<div class="notice-strip warning">تعذر الوصول إلى فهرس Internet Archive حالياً؛ يمكنك إعادة المحاولة.</div>');
   if(apiError)sections.push('<div class="notice-strip warning">تعذر الاتصال بقاعدة الكتب المعتمدة: '+escapeHtml(apiError)+'</div>');
   if(!sections.length)sections.push('<div class="empty-state">لا توجد نتائج مطابقة. جرّب عنواناً أو اسم مؤلف آخر.</div>');
   box.innerHTML=sections.join('');
-  if(openItems.length)box.insertAdjacentHTML('afterbegin',`<div class="notice-strip">تم تحميل فهرس OpenITI ويضم ${openCatalogTotal.toLocaleString('ar')} سجلّ نصّي. ${q?'هذه نتائج مطابقة لعبارة البحث.':'تظهر أول 80 نتيجة هنا؛ اكتب عنوان الكتاب أو اسم المؤلف للعثور على بقية السجلات.'} المصدر والترخيص CC BY-NC-SA 4.0؛ تُفتح النصوص من مستودعها الأصلي، ولا يُستنتج المذهب من الفهرسة.</div>`);
+  if(openItems.length)box.insertAdjacentHTML('afterbegin',`<div class="notice-strip">فهرس OpenITI المحلي: ${openCatalogTotal.toLocaleString('ar')} سجل نصّي. ${q?'هذه نتائج مطابقة لعبارة البحث.':'تظهر أول 80 نتيجة؛ اكتب عنواناً للبحث في بقية السجلات.'} تُفتح النصوص من المصدر الأصلي وفق ترخيص الحزمة CC BY-NC-SA 4.0، ولا يُستنتج المذهب من الفهرسة.</div>`);
+  if(archiveItems.length)box.insertAdjacentHTML('beforeend',`<div class="notice-strip">Internet Archive: عُثر على ${archiveTotal.toLocaleString('ar')} مادة نصية مطابقة، وعُرضت أول ${archiveItems.length.toLocaleString('ar')}. هذه نسخ موجودة لدى المصدر الخارجي وليست ملفات مستضافة في القيّوم. حالة الحقوق تُراجع لكل مادة.</div>`);
+  if((schoolFilter||categoryFilter||typeFilter)&&!archiveItems.length)box.insertAdjacentHTML('beforeend','<div class="notice-strip">البحث الخارجي في Internet Archive لا يطبّق تصنيف المذهب أو التخصص تلقائياً؛ أزل هذه الفلاتر إذا أردت توسيع نتائج المصادر الخارجية.</div>');
  }
  if(e.target.id==='hadithForm'){e.preventDefault();const box=$('#hadithResults');if(!API_BASE||!apiToken()){box.textContent='سجّل الدخول واضبط اتصال خادم القيّوم للبحث في قاعدة الروايات.';return}box.textContent='جارٍ البحث...';try{const p=new URLSearchParams({q:$('#hadithQuery').value.trim(),narrator:$('#hadithNarrator').value.trim(),source:$('#hadithSource').value.trim()});const d=await apiRequest(`/api/hadith/reports?${p}`);box.innerHTML=d.items.length?d.items.map(x=>`<article class="notice-strip"><b>${escapeHtml(x.text_status)} · ${Number(x.variant_count)} لفظ/طريق</b><p>${escapeHtml(x.canonical_text)}</p><small>${escapeHtml((x.source_references||[]).map(r=>[r.title,r.volume,r.page,r.number].filter(Boolean).join(' · ')).join(' | '))}</small><button class="btn secondary" type="button" data-action="hadith-detail" data-id="${escapeHtml(x.id)}">التفاصيل والأسانيد</button></article>`).join(''):'<div class="empty-state">لا توجد نتائج مطابقة في البيانات الحالية.</div>'}catch(err){box.textContent=`تعذر البحث: ${err.message}`}}
  if(e.target.id==='rijalSearchForm'){e.preventDefault();const box=$('#rijalResults');if(!API_BASE||!apiToken()){box.textContent='سجّل الدخول واضبط اتصال خادم القيّوم للبحث في التراجم.';return}box.textContent='جارٍ البحث...';try{const d=await apiRequest(`/api/rijal/narrators?q=${encodeURIComponent($('#rijalQuery').value.trim())}`);box.innerHTML=d.items.length?d.items.map(n=>`<article class="notice-strip"><b>${escapeHtml(n.canonical_name)}</b><p>${escapeHtml(n.identity_status)} · ${escapeHtml((n.alternate_names||[]).join('، '))}</p><button class="btn secondary" type="button" data-action="rijal-detail" data-id="${escapeHtml(n.id)}">فتح الترجمة</button></article>`).join(''):'<div class="empty-state">لا توجد ترجمة مطابقة.</div>'}catch(err){box.textContent=`تعذر البحث: ${err.message}`}}
