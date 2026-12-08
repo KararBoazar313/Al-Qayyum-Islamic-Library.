@@ -28,7 +28,7 @@
    <div class="tool-group"><button id="prevBtn" class="tool-btn" title="الصفحة السابقة">→</button><span class="page-indicator"><input id="pageInput" type="number" min="1" value="1"><span>/</span><b id="pageCount">5</b></span><button id="nextBtn" class="tool-btn" title="الصفحة التالية">←</button></div>
    <div class="tool-group"><button id="fontDown" class="tool-btn" title="تصغير الخط">A−</button><button id="fontUp" class="tool-btn" title="تكبير الخط">A+</button><select id="fontSelect" aria-label="نوع الخط"><option value="Noto Naskh Arabic">نسخ واضح</option><option value="Amiri">أميري</option><option value="Readex Pro">حديث</option></select></div>
    <div class="tool-group export-tools"><button id="textDownloadBtn" class="tool-btn">⇩ نصّي</button><button id="imageDownloadBtn" class="tool-btn">▧ صوري</button></div>
-   <div class="tool-group"><button id="bookmarkBtn" class="tool-btn" title="حفظ موضع القراءة">🔖</button><button id="fullscreenBtn" class="tool-btn" title="ملء الشاشة">⛶</button></div>
+   <div class="tool-group"><button id="saveAllBtn" class="tool-btn save-all-btn" title="حفظ جميع ملاحظاتك وعلاماتك">✓ حفظ الكل</button><button id="bookmarkBtn" class="tool-btn" title="حفظ موضع القراءة">حفظ الموضع</button><button id="fullscreenBtn" class="tool-btn" title="ملء الشاشة">⛶</button></div>
   </div>
   <div class="annotation-toolbar">
    <span>أدوات الدراسة</span><button id="selectTool" class="annotation-btn active">↖ تحديد</button><button id="penTool" class="annotation-btn">✎ قلم</button><button id="yellowTool" class="annotation-btn">🟨 أصفر</button><button id="redTool" class="annotation-btn">🟥 أحمر</button><button id="greenTool" class="annotation-btn">🟩 أخضر</button><button id="eraserTool" class="annotation-btn">⌫ ممحاة</button><button id="clearMarksBtn" class="annotation-btn">مسح العلامات</button>
@@ -36,7 +36,7 @@
   <section class="saved-notes" id="savedNotes"><div class="saved-notes-head"><b>نصوصي المهمة</b><small>تُحفظ على هذا الجهاز</small></div><div id="notesList" class="notes-list"><span>لا توجد نصوص محفوظة بعد</span></div></section>
   <div class="reading-stage" id="readingStage">
    <button class="edge-nav prev-edge" id="edgePrev" aria-label="السابق">‹</button>
-   <div class="paper" id="paper" aria-live="polite"><div class="paper-inner" id="paperContent"></div><canvas id="inkCanvas" aria-label="طبقة القلم"></canvas><button id="ribbonMarker" class="ribbon-marker" title="اسحب العلامة إلى موضعك واحفظه">▾</button></div>
+   <div class="paper" id="paper" aria-live="polite"><div class="paper-inner" id="paperContent"></div><canvas id="inkCanvas" aria-label="طبقة القلم"></canvas><button id="ribbonMarker" class="ribbon-marker" aria-label="شريط علامة الكتاب" title="اسحب شريط القماش إلى موضعك أو اضغط لحفظه"><span></span></button></div>
    <button class="edge-nav next-edge" id="edgeNext" aria-label="التالي">›</button>
   </div>
   <div class="reader-footer"><span id="readingStatus">جاهز للقراءة</span><div class="progress-track"><i id="progressBar"></i></div><span id="progressText">20%</span></div>
