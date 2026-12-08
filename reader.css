@@ -15,10 +15,11 @@
 .ribbon-marker.saved:after{border-top-color:#9c773d}
 .ribbon-marker.saved:before{background:#b89453}
 .save-all-btn{background:#164b38!important;color:#fff!important;border-color:#164b38!important;font-weight:700!important}
-.note-dialog{z-index:60;min-width:min(290px,calc(100vw - 28px))}
+.note-dialog{z-index:60;min-width:min(290px,calc(100vw - 28px));position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);box-shadow:0 18px 60px #061d1590}
 @media(max-width:850px){.ribbon-marker{right:24px}}
 
 /* Page-level important markers also work on scanned/image-only books */
-#pageImportantBtn{background:#e8f1eb;border-color:#aac5b4;color:#164b38;font-weight:700}
+#pageImportantBtn{background:#e8f1eb;border-color:#aac5b4;color:#164b38;font-weight:700;min-height:38px}
+.note-dialog:not([hidden]){display:block;animation:note-pop .16s ease-out}@keyframes note-pop{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
 
 .scan-page{display:grid;place-items:center;min-height:480px;width:100%}.scan-page img{display:block;max-width:100%;max-height:78vh;width:auto;height:auto;object-fit:contain;margin:auto;box-shadow:0 4px 20px #00000012}body.night .scan-page img{box-shadow:0 4px 20px #0004}
