@@ -8,7 +8,7 @@ INSERT INTO catalog_sources
   (source_code, source_name, base_url, content_scope, access_method, rights_policy, scale_note, enabled)
 VALUES
   (
-    'SRC008',
+    'SRC033',
     'Telegram / Telepath discovery',
     'https://telegram.org/',
     'Bibliographic candidates and original post references from explicitly accessible Telegram channels.',
