@@ -15,7 +15,7 @@ test('homepage statistics have stable accessible targets for live catalog counts
     'homeStatArticles'
   ]) {
     assert.match(html, new RegExp('id="' + id + '"'));
-    assert.match(app, new RegExp('#' + id));
+    assert.match(app, new RegExp(id + ':'));
   }
   assert.match(html, /aria-live="polite"/);
 });
