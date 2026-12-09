@@ -1,0 +1,35 @@
+name: ClamAV upload safety checks
+
+on:
+  push:
+    branches:
+      - feature/clamav-quarantine-scanner
+    paths:
+      - "server/src/malware-scanner.js"
+      - "server/src/index.js"
+      - "server/database/**"
+      - "database/032_clamav_scan_audit.sql"
+      - "tests/malware-*.test.js"
+      - "Dockerfile.api"
+      - "compose.clamav.yml"
+      - ".github/workflows/clamav-safety.yml"
+  pull_request:
+    branches:
+      - hotfix/mfa-step-up-live
+    paths:
+      - "server/src/malware-scanner.js"
+      - "server/src/index.js"
+      - "server/database/**"
+      - "database/032_clamav_scan_audit.sql"
+      - "tests/malware-*.test.js"
+      - "Dockerfile.api"
+      - "compose.clamav.yml"
+
+jobs:
+  api-build-and-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image and run embedded security tests
+        run: docker build --file Dockerfile.api --tag qayyum-api:clamav-ci .
