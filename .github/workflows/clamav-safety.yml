@@ -12,7 +12,6 @@ on:
       - "tests/malware-*.test.js"
       - "tests/server-smoke.test.js"
       - "tests/upload-guard.integration.test.js"
-      - "tests/upload-guard.integration.test.js"
       - "Dockerfile.api"
       - "compose.clamav.yml"
       - ".github/workflows/clamav-safety.yml"
@@ -25,6 +24,8 @@ on:
       - "server/database/**"
       - "database/032_clamav_scan_audit.sql"
       - "tests/malware-*.test.js"
+      - "tests/server-smoke.test.js"
+      - "tests/upload-guard.integration.test.js"
       - "Dockerfile.api"
       - "compose.clamav.yml"
 
