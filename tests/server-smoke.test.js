@@ -330,8 +330,8 @@ test('public book responses omit Telegram channel names and post URLs but preser
  const privateStart=s.indexOf("app.get('/api/admin/works/:id/provenance'");
  assert.ok(publicStart>=0&&detailStart>publicStart&&privateStart>detailStart);
  const publicRoutes=s.slice(publicStart,privateStart);
- assert.equal((publicRoutes.match(/SRC016/g)||[]).length,2);
- assert.equal((publicRoutes.match(/SRC033/g)||[]).length,2);
+ assert.equal((publicRoutes.match(/SRC016/g)||[]).length,4);
+ assert.equal((publicRoutes.match(/SRC033/g)||[]).length,4);
  assert.match(publicRoutes,/CASE WHEN[\s\S]*THEN NULL ELSE cs\.source_name END/);
  assert.match(publicRoutes,/CASE WHEN[\s\S]*THEN NULL ELSE p\.source_record_url END/);
  const adminRoute=s.slice(privateStart);
