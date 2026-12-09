@@ -23,7 +23,7 @@ Prepare a Telegram Desktop JSON conversation export for the existing Qayyum impo
 node scripts/catalog/prepare-telegram-intake.mjs result.json telegram-stage-payload.json
 ```
 
-The command also writes `telegram-stage-payload.files.json` unless a third output path is supplied. The stage payload uses the `SRC008` source registered by migration `033_telegram_catalog_source.sql` and is shaped for the existing owner/admin route `POST /api/admin/import/stage`.
+The command also writes `telegram-stage-payload.files.json` unless a third output path is supplied. The stage payload uses the `SRC033` source registered by migration `033_telegram_catalog_source.sql` and is shaped for the existing owner/admin route `POST /api/admin/import/stage`.
 
 The utility only extracts PDF/EPUB attachment candidates and message posts with book-related text plus links. It preserves stable chat/message IDs for idempotent staging, makes public post URLs only when a username is present, and never treats the Telegram uploader as the book author. It records rights as unknown, rehosting as false, and malware scanning as not scanned.
 
