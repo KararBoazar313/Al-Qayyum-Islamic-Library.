@@ -33,6 +33,7 @@ services:
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
       CLAMAV_TIMEOUT_MS: "15000"
+      MAX_UPLOAD_BYTES: "20971520"
     ports:
       - "8787:8787"
     volumes:
