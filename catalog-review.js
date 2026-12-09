@@ -46,7 +46,13 @@
       }
       if (data.hasMore === false || pageItems.length < pageSize) break;
       if (data.nextOffset != null) {
-        offset = Number(data.nextOffset);
+        const nextOffset = Number(data.nextOffset);
+        // A server must advance the cursor; otherwise repeated pages can waste requests.
+        if (!Number.isSafeInteger(nextOffset) || nextOffset <= offset) {
+          truncated = true;
+          break;
+        }
+        offset = nextOffset;
       } else {
         // Compatibility with older APIs: stop rather than loop forever if offset is ignored.
         if (!added) { truncated = true; break; }
