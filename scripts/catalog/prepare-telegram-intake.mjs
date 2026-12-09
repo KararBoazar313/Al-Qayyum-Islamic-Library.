@@ -16,7 +16,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { createReadStream } from "node:fs";
 
-const SOURCE_CODE = "SRC008";
+const SOURCE_CODE = "SRC033";
 const BOOK_TERMS = /(?:كتاب|كتب|مكتبة|موسوعة|مجموعة|ديوان|رسالة|مجلد|رواية|مراجع|book|ebook|e-book|volume|tome)/iu;
 const SUPPORTED_EXTENSIONS = new Set([".pdf", ".epub"]);
 
