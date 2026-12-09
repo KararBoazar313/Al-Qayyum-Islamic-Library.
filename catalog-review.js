@@ -21,6 +21,7 @@
     .catalog-import-record textarea,.catalog-import-record select{width:100%;max-width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px}
     .catalog-import-record .btn{margin:4px 4px 4px 0}
     .catalog-import-record .draft-note{padding:9px 12px;border-radius:9px;background:#edf5f1;color:#244b3a}
+    .catalog-import-more{display:flex;justify-content:center;margin:16px 0}
     .catalog-bulk-publish{padding:16px;margin:16px 0;border:1px solid rgba(226,232,240,.3);border-radius:14px;background:rgba(255,255,255,.09)}
     .catalog-bulk-publish button{font-weight:800}
     .catalog-bulk-progress{margin-top:10px;min-height:1.5em;color:#e2e8f0}
@@ -130,19 +131,47 @@
       </article>`;
   }
 
-  async function openBatch(host, batchId) {
+  async function loadBatchPage(host, batchId, offset = 0, append = false) {
     const target = host.querySelector('#catalogImportRecords');
     if (!target) return;
-    host.dataset.activeBatchId = batchId;
-    target.innerHTML = '<div class="empty-state">جارٍ تحميل سجلات الدفعة…</div>';
+    if (!append) target.innerHTML = '<div class="empty-state">جارٍ تحميل سجلات الدفعة…</div>';
     try {
-      const data = await apiRequest('/api/admin/import/batches/' + encodeURIComponent(batchId) + '/records');
+      const query = new URLSearchParams({limit:'100',offset:String(offset)});
+      const data = await apiRequest('/api/admin/import/batches/' + encodeURIComponent(batchId) + '/records?' + query.toString());
       const items = data.items || [];
-      target.innerHTML = items.length ? items.map(recordCard).join('') : '<div class="empty-state">هذه الدفعة لا تحتوي سجلات.</div>';
+      if (append) {
+        const list = target.querySelector('.catalog-import-record-list');
+        if (list && items.length) list.insertAdjacentHTML('beforeend', items.map(recordCard).join(''));
+      } else {
+        target.innerHTML = items.length
+          ? '<div class="catalog-import-record-list">' + items.map(recordCard).join('') + '</div>'
+          : '<div class="empty-state">هذه الدفعة لا تحتوي سجلات.</div>';
+      }
+      host.dataset.activeBatchId = batchId;
+      host.dataset.activeBatchOffset = String(data.nextOffset ?? (offset + items.length));
+      target.querySelector('.catalog-import-more')?.remove();
+      if (data.hasMore) {
+        target.insertAdjacentHTML('beforeend',
+          '<div class="catalog-import-more"><button class="btn secondary" type="button" data-action="import-records-more" data-id="' + esc(batchId) + '" data-next-offset="' + Number(data.nextOffset) + '">تحميل المزيد من السجلات</button></div>');
+      }
       target.scrollIntoView({behavior:'smooth',block:'start'});
     } catch (error) {
-      target.innerHTML = '<div class="notice-strip warning">تعذر تحميل السجلات: ' + esc(error.message) + '</div>';
+      if (append) {
+        const more = target.querySelector('[data-action="import-records-more"]');
+        if (more) { more.disabled = false; more.textContent = 'إعادة محاولة تحميل المزيد'; }
+        let notice = target.querySelector('.catalog-import-pagination-error');
+        if (!notice) { notice = document.createElement('p'); notice.className = 'catalog-import-pagination-error notice-strip warning'; target.append(notice); }
+        notice.textContent = 'تعذر تحميل الصفحة التالية: ' + error.message;
+      } else {
+        target.innerHTML = '<div class="notice-strip warning">تعذر تحميل السجلات: ' + esc(error.message) + '</div>';
+      }
     }
+  }
+
+  async function openBatch(host, batchId) {
+    host.dataset.activeBatchId = batchId;
+    host.dataset.activeBatchOffset = '0';
+    return loadBatchPage(host, batchId, 0, false);
   }
 
   function mount() {
@@ -189,6 +218,14 @@
     if (!host || currentSession?.accountType !== 'owner') return;
     if (action === 'import-batches-refresh') return loadBatches(host);
     if (action === 'import-batch-open') return openBatch(host, button.dataset.id);
+    if (action === 'import-records-more') {
+      const batchId = button.dataset.id || host.dataset.activeBatchId;
+      const offset = Number(button.dataset.nextOffset);
+      if (!batchId || !Number.isSafeInteger(offset) || offset < 0) { toast('تعذر تحديد موضع السجل التالي.'); return; }
+      button.disabled = true;
+      button.textContent = 'جارٍ تحميل السجلات…';
+      return loadBatchPage(host, batchId, offset, true);
+    }
     if (action === 'import-batches-publish-all') {
       const progress = host.querySelector('#catalogBulkProgress');
       if (button.disabled) return;
