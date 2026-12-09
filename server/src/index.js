@@ -233,8 +233,11 @@ const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:max,files:1
 // Keep production book uploads closed until a real server-side malware scanner is available at zero additional cost.
 // This guard executes before Multer reads multipart bodies, so unscanned files never enter memory or private storage.
 const requireProductionMalwareScanner=(req,res,next)=>{
-  if(process.env.NODE_ENV==='production')return res.status(503).json({error:'secure_file_scanner_unavailable',message:'Book uploads are temporarily disabled until secure malware scanning is available.'});
-  next();
+  if(process.env.NODE_ENV!=='production')return next();
+  getClamAVVersion().then(()=>next()).catch(error=>{
+    console.error('[MALWARE_SCAN_PRECHECK_FAILED]',JSON.stringify({code:error.message||'unknown'}));
+    res.status(503).json({error:'secure_file_scanner_unavailable',message:'Book uploads are temporarily disabled because the malware scanner is unavailable.'});
+  });
 };
 
 const profileUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1},fileFilter:(_req,file,cb)=>{const ok=['image/jpeg','image/png','image/webp'].includes(file.mimetype);cb(ok?null:Object.assign(new Error('Only PNG, JPEG and WEBP images are accepted'),{status:415}),ok)}});
