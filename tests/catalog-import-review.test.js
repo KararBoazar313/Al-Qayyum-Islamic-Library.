@@ -58,3 +58,17 @@ test('public catalog exposes source attribution and keeps unverified authors dis
   assert.match(server, /AS school_labels/);
   assert.match(server, /identity_status='verified'/);
 });
+
+test('catalog import batch records support bounded offset pagination instead of a fixed 500-row cap',()=>{
+ const start=server.indexOf("app.get('/api/admin/import/batches/:id/records'");
+ const end=server.indexOf("app.patch('/api/admin/import/records/:id/review'",start);
+ assert.ok(start>=0&&end>start);
+ const route=server.slice(start,end);
+ assert.match(route,/auth,ownerOnly/);
+ assert.match(route,/Math\.trunc\(Math\.min\(100,/);
+ assert.match(route,/Math\.trunc\(Math\.min\(1000000,/);
+ assert.match(route,/LIMIT \$2 OFFSET \$3/);
+ assert.match(route,/nextOffset:q\.rows\.length===limit\?offset\+q\.rows\.length:null/);
+ assert.match(route,/hasMore:q\.rows\.length===limit/);
+ assert.doesNotMatch(route,/LIMIT 500/);
+});
