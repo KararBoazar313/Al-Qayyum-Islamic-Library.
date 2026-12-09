@@ -28,7 +28,7 @@ jobs:
           node --check catalog-review.js
           node --check assets/ui-enhancements.js
           # Regression coverage: multi-page reads, duplicate IDs, and stalled offsets.
-          node --test tests/catalog-pagination.test.js
+          node --test tests/catalog-pagination.test.js tests/homepage-live-stats.test.mjs
 
       - name: Check local references in public pages
         run: |
