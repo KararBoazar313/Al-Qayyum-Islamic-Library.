@@ -16,7 +16,7 @@ function runFixture(exportData) {
   return { dir, output, result };
 }
 
-test("prepares PDF and EPUB candidates for the existing SRC008 staging API", () => {
+test("prepares PDF and EPUB candidates for the existing SRC033 staging API", () => {
   const fixture = runFixture({
     id: 155500,
     name: "Books Channel",
@@ -63,7 +63,7 @@ test("prepares PDF and EPUB candidates for the existing SRC008 staging API", () 
 
   assert.equal(fixture.result.status, 0, fixture.result.stderr);
   const payload = JSON.parse(fs.readFileSync(fixture.output, "utf8"));
-  assert.equal(payload.sourceCode, "SRC008");
+  assert.equal(payload.sourceCode, "SRC033");
   assert.equal(payload.records.length, 3);
   assert.equal(payload.records[0].sourceRecordId, "telegram:155500:41");
   assert.equal(payload.records[0].sourceRecordUrl, "https://t.me/books_channel/41");
