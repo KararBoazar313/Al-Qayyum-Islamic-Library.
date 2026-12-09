@@ -62,8 +62,8 @@ test('public catalog hides Telegram ingestion details while preserving non-priva
   const publicDetail = server.slice(detailStart, provenanceStart);
   for (const route of [publicList, publicDetail]) {
     assert.match(route, /ILIKE '%telegram%'/);
-    assert.match(route, /THEN NULL ELSE cs\\.source_name END/);
-    assert.match(route, /THEN NULL ELSE p\\.source_record_url END/);
+    assert.match(route, /THEN NULL ELSE cs\.source_name END/);
+    assert.match(route, /THEN NULL ELSE p\.source_record_url END/);
     assert.ok(route.includes('t.me') || route.includes('telegram'), 'Telegram source detection is required');
   }
   assert.match(server.slice(provenanceStart), /auth,admin/);
