@@ -19,6 +19,8 @@ test('public catalog HTTP responses hide unverified author identities', {
   let verifiedAuthorId;
   let unverifiedAuthorId;
   let workId;
+  let catalogSourceId;
+  let createdCatalogSource = false;
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const address = server.address();
@@ -56,6 +58,22 @@ test('public catalog HTTP responses hide unverified author identities', {
     await pool.query(
       "INSERT INTO qayyum.work_authors(work_id, author_id, contribution) VALUES($1, $2, 'author'), ($1, $3, 'author')",
       [workId, verifiedAuthorId, unverifiedAuthorId],
+    );
+
+
+    const sourceCode = `TGTEST${Date.now()}`;
+    const sourceInsert = await pool.query(
+      "INSERT INTO qayyum.catalog_sources(source_code, source_name, base_url) VALUES($1, 'Telegram integration fixture', 'https://telegram.org/') ON CONFLICT(source_code) DO NOTHING RETURNING id",
+      [sourceCode],
+    );
+    createdCatalogSource = sourceInsert.rowCount === 1;
+    const sourceRow = createdCatalogSource
+      ? sourceInsert.rows[0]
+      : (await pool.query('SELECT id FROM qayyum.catalog_sources WHERE source_code=$1', [sourceCode])).rows[0];
+    catalogSourceId = sourceRow.id;
+    await pool.query(
+      "INSERT INTO qayyum.work_provenance(work_id, catalog_source_id, source_record_id, source_record_url, source_snapshot) VALUES($1,$2,$3,$4,$5::jsonb)",
+      [workId, catalogSourceId, `telegram-test:${marker}`, 'https://t.me/fixture_channel/1', JSON.stringify({source_platform:'telegram'})],
     );
 
     const authorSearch = await getJson(
@@ -103,6 +121,21 @@ test('public catalog HTTP responses hide unverified author identities', {
     assert.equal(workDetail.status, 200);
     assert.deepEqual(workDetail.body.work.authors, [verifiedName]);
     assert.ok(!JSON.stringify(workDetail.body).includes(unverifiedName));
+    const sourceAttribution = workDetail.body.work.source_attribution;
+    assert.ok(sourceAttribution, 'public work response includes a source attribution object');
+    assert.equal(sourceAttribution.source, null);
+    assert.equal(sourceAttribution.url, null);
+    assert.ok(!JSON.stringify(sourceAttribution).includes('Telegram'));
+    assert.ok(!JSON.stringify(sourceAttribution).includes('t.me'));
+
+    const stats = await getJson('/api/quality/summary');
+    assert.equal(stats.status, 200);
+    for (const key of ['total','published','verified_authors','approved_editions','available_files','approved_audio','approved_articles']) {
+      assert.ok(Number.isSafeInteger(Number(stats.body.summary[key])) && Number(stats.body.summary[key]) >= 0, 'invalid public statistic: ' + key);
+    }
+    assert.ok(Number(stats.body.summary.published) >= 1);
+    assert.ok(Number(stats.body.summary.verified_authors) >= 1);
+
   } finally {
     if (workId) {
       await pool.query('DELETE FROM qayyum.works WHERE id = $1', [workId]);
@@ -112,6 +145,9 @@ test('public catalog HTTP responses hide unverified author identities', {
         'DELETE FROM qayyum.authors WHERE id = ANY($1::uuid[])',
         [[verifiedAuthorId, unverifiedAuthorId].filter(Boolean)],
       );
+    }
+    if (createdCatalogSource && catalogSourceId) {
+      await pool.query('DELETE FROM qayyum.catalog_sources WHERE id=$1', [catalogSourceId]);
     }
     await new Promise((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));
