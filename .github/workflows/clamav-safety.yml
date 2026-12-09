@@ -28,6 +28,7 @@ on:
       - "tests/upload-guard.integration.test.js"
       - "Dockerfile.api"
       - "compose.clamav.yml"
+      - ".github/workflows/clamav-safety.yml"
 
 jobs:
   api-build-and-tests:
@@ -37,3 +38,29 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build API image and run embedded security tests
         run: docker build --file Dockerfile.api --tag qayyum-api:clamav-ci .
+
+  clamav-real-daemon-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      clamav:
+        image: clamav/clamav:stable
+        ports:
+          - 3310:3310
+        options: >-
+          --health-cmd "clamdscan --ping 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
+          --health-start-period 180s
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test scanner against a real ClamAV daemon
+        run: node --test tests/malware-clamav.integration.test.js
+        env:
+          CLAMAV_HOST: 127.0.0.1
+          CLAMAV_PORT: 3310
+          CLAMAV_TIMEOUT_MS: 60000
