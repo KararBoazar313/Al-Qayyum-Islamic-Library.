@@ -26,7 +26,7 @@ test('fetches every catalog batch across multiple pages', async () => {
   });
   const result = await fetchAllBatches(100);
   assert.equal(result.items.length, 205);
-  assert.deepEqual(result.items.map(item => item.id), all.map(item => item.id));
+  assert.deepEqual(Array.from(result.items, item => item.id), all.map(item => item.id));
   assert.deepEqual(offsets, [0, 100, 200]);
   assert.equal(result.truncated, false);
 });
