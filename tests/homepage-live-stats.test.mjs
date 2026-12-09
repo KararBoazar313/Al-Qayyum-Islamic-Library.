@@ -33,3 +33,12 @@ test('public catalog wording separates metadata records from approved digital co
   assert.match(app, /لا توجد طبعة رقمية معتمدة/);
   assert.match(app, /سجل ببليوغرافي منشور/);
 });
+
+test('owner catalog import review UI supports loading additional pages of a large batch', () => {
+  const ui = fs.readFileSync(new URL('../catalog-review.js', import.meta.url), 'utf8');
+  assert.match(ui, /limit:'100',offset:String\(offset\)/);
+  assert.match(ui, /import-records-more/);
+  assert.match(ui, /data-next-offset/);
+  assert.match(ui, /data\.hasMore/);
+  assert.match(ui, /insertAdjacentHTML\('beforeend'/);
+});
