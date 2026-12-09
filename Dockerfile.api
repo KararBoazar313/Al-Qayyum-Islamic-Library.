@@ -14,8 +14,9 @@ COPY server/scripts ./server/scripts
 COPY server/package.json ./server/package.json
 COPY server/database ./server/database
 COPY database ./database
-COPY tests/server-smoke.test.js tests/ui-functional-contract.test.js tests/backup-service.test.js tests/backup-scheduler.test.js tests/backup-storage-id.test.js tests/catalog-import-review.test.js ./tests/
-RUN mkdir -p server && ln -s ../src server/src && node --check src/backup-service.js && node --check src/backup-scheduler.js && node --check src/private-object-storage.js && node --test tests/server-smoke.test.js tests/ui-functional-contract.test.js tests/backup-service.test.js tests/backup-scheduler.test.js tests/backup-storage-id.test.js tests/catalog-import-review.test.js
+COPY scripts ./scripts
+COPY tests/server-smoke.test.js tests/ui-functional-contract.test.js tests/backup-service.test.js tests/backup-scheduler.test.js tests/backup-storage-id.test.js tests/catalog-import-review.test.js tests/malware-scanner.test.js tests/malware-upload-contract.test.js tests/upload-guard.integration.test.js tests/telegram-catalog-intake.test.mjs ./tests/
+RUN mkdir -p server && ln -s ../src server/src && node --check src/backup-service.js && node --check src/backup-scheduler.js && node --check src/private-object-storage.js && node --check scripts/catalog/prepare-telegram-intake.mjs && node --test tests/server-smoke.test.js tests/ui-functional-contract.test.js tests/backup-service.test.js tests/backup-scheduler.test.js tests/backup-storage-id.test.js tests/catalog-import-review.test.js tests/malware-scanner.test.js tests/malware-upload-contract.test.js tests/upload-guard.integration.test.js tests/telegram-catalog-intake.test.mjs
 RUN mkdir -p /private-storage && chown -R node:node /app /private-storage
 USER node
 EXPOSE 8787

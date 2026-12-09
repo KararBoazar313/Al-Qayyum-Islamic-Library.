@@ -50,7 +50,7 @@ test('production upload guard rejects book uploads before Multer on both routes'
       assert.equal(response.status, 503, `${route} must fail closed in production`);
       assert.deepEqual(await response.json(), {
         error: 'secure_file_scanner_unavailable',
-        message: 'Book uploads are temporarily disabled until secure malware scanning is available.'
+        message: 'Book uploads are temporarily disabled because the malware scanner is unavailable.'
       });
     }
   } finally {

@@ -53,8 +53,18 @@ test('OpenITI batch metadata publication is owner-gated and limited to metadata-
   assert.doesNotMatch(route, /INSERT INTO qayyum\.(digital_files|private_file_objects|editions)/);
 });
 
-test('public catalog exposes source attribution and keeps unverified authors distinct from verified identities', () => {
-  assert.match(server, /AS source_attribution/);
+test('public catalog never exposes private ingestion channels, message URLs or provider labels', () => {
+  assert.equal((server.match(/NULL::jsonb AS source_attribution/g) || []).length, 2);
+  const listStart = server.indexOf("app.get('/api/catalog/works'");
+  const detailStart = server.indexOf("app.get('/api/catalog/works/:id'");
+  const provenanceStart = server.indexOf("app.get('/api/admin/works/:id/provenance'");
+  assert.ok(listStart >= 0 && detailStart > listStart && provenanceStart > detailStart);
+  const publicList = server.slice(listStart, detailStart);
+  const publicDetail = server.slice(detailStart, provenanceStart);
+  assert.doesNotMatch(publicList, /catalog_sources|source_record_url|source_snapshot/);
+  assert.doesNotMatch(publicDetail, /catalog_sources|source_record_url|source_snapshot/);
+  assert.match(server.slice(provenanceStart), /auth,admin/);
+  assert.match(server.slice(provenanceStart), /source_record_url/);
   assert.match(server, /AS school_labels/);
   assert.match(server, /identity_status='verified'/);
 });
