@@ -20,7 +20,11 @@ Book uploads are fail-closed. Both `POST /api/catalog/submissions` and
    ClamAV version probe all succeed.
 
 ClamAV's TCP port is exposed only to the Compose network; it is not published
-to the host. Keep it private in any other deployment as well.
+to the host. The Compose example caps uploads at 20 MiB to stay below common
+ClamAV stream defaults. If you raise `MAX_UPLOAD_BYTES`, configure clamd's
+`StreamMaxLength`, `MaxFileSize`, and `MaxScanSize` above that limit (including
+archive expansion headroom), then test a file at the configured maximum.
+Keep clamd private in any other deployment as well.
 
 ## Other container platforms
 
