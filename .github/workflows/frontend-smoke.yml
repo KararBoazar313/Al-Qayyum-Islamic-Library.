@@ -27,6 +27,7 @@ jobs:
           node --check reader.js
           node --check catalog-review.js
           node --check assets/ui-enhancements.js
+          node --test tests/catalog-pagination.test.js
 
       - name: Check local references in public pages
         run: |
