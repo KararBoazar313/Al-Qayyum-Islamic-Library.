@@ -1,0 +1,35 @@
+name: Qayyum hotfix API verification
+
+on:
+  push:
+    branches:
+      - feature/qayyum-public-telegram-provenance-privacy-2026-12-09
+    paths:
+      - "server/**"
+      - "database/**"
+      - "tests/**"
+      - "Dockerfile.api"
+      - ".github/workflows/api-hotfix-verification.yml"
+  pull_request:
+    branches:
+      - hotfix/mfa-step-up-live
+    paths:
+      - "server/**"
+      - "database/**"
+      - "tests/**"
+      - "Dockerfile.api"
+      - ".github/workflows/api-hotfix-verification.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  api-build-and-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build API image and run embedded backend tests
+        run: docker build --file Dockerfile.api --tag qayyum-api:hotfix-ci .
