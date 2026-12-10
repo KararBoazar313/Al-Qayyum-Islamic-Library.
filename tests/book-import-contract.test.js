@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
-const server = readFileSync(new URL('../server/src/index.js', import.meta.url), 'utf8');
+const localServerPath = new URL('../server/src/index.js', import.meta.url);
+const dockerServerPath = new URL('../src/index.js', import.meta.url);
+const server = readFileSync(existsSync(localServerPath) ? localServerPath : dockerServerPath, 'utf8');
 const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 
 test('bulk book import is owner-only, pinned, resumable in small slices, and requires durable storage', () => {
