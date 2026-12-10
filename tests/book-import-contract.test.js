@@ -17,7 +17,7 @@ test('bulk import stores complete text as private EPUB and preserves source righ
   assert.ok(server.includes("const storageKey=(await objectStorage.put(uploadKey,generated.buffer,'application/epub+zip'))||uploadKey"));
   assert.ok(server.includes('work_provenance'));
   assert.ok(server.includes('rights_reviews'));
-  assert.ok(server.includes("decision:'hold'"));
+  assert.ok(server.includes("rightsDecision:'hold'"));
 });
 
 test('public work and edition responses expose only internally hosted files cleared for reading', () => {
