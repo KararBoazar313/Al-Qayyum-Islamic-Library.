@@ -6,6 +6,11 @@ const WIKISOURCE_DATASET = 'Bayanat-Labs/arabic-wikisource-pd';
 const WIKISOURCE_CONFIG = 'works-pd-core';
 const WIKISOURCE_DATASET_PAGE = 'https://huggingface.co/datasets/Bayanat-Labs/arabic-wikisource-pd';
 const WIKISOURCE_CHUNK_LENGTH = 60_000;
+const TANZIL_DOWNLOAD_URL = 'https://tanzil.net/pub/download/index.php';
+const TANZIL_METADATA_URL = 'https://tanzil.net/res/text/metadata/quran-data.xml';
+const TANZIL_TEXT_NOTICE = 'Tanzil Quran Text. Copyright (C) 2007-2021 Tanzil Project. License: Creative Commons Attribution 3.0. This Uthmani text is reproduced verbatim and has not been modified. Source: https://tanzil.net';
+const TANZIL_TEXT_UPDATES_URL = 'https://tanzil.net/docs/text_updates';
+let tanzilCorpusPromise = null;
 const DATASET_PAGE = 'https://huggingface.co/datasets/Bayanat-Labs/open-arabic-books';
 const MAX_SEARCH_LENGTH = 30;
 const MAX_TEXT_CHARS = 2_000_000;
@@ -170,6 +175,134 @@ async function fetchHindawiRow(config, bookId) {
   return result.rows[0]?.row || null;
 }
 
+export function parseTanzilText(rawText) {
+  if (typeof rawText !== 'string') throw new TypeError('Tanzil text response must be UTF-8 text');
+  const ayahs = [];
+  let previousSurah = 0;
+  let previousAyah = 0;
+
+  for (const originalLine of rawText.split('\n')) {
+    const line = originalLine.endsWith('\r') ? originalLine.slice(0, -1) : originalLine;
+    if (!line) continue;
+    const first = line.indexOf('|');
+    const second = first < 0 ? -1 : line.indexOf('|', first + 1);
+    if (first < 1 || second < 0) {
+      const error = new Error('Tanzil returned an unexpected verse-line format');
+      error.status = 503;
+      throw error;
+    }
+    const surah = Number(line.slice(0, first));
+    const ayah = Number(line.slice(first + 1, second));
+    if (!Number.isInteger(surah) || surah < 1 || surah > 114 ||
+        !Number.isInteger(ayah) || ayah < 1 || surah < previousSurah ||
+        (surah === previousSurah && ayah !== previousAyah + 1) ||
+        (surah > previousSurah && surah !== previousSurah + 1 && previousSurah !== 0) ||
+        (surah > previousSurah && ayah !== 1)) {
+      const error = new Error('Tanzil verse sequence validation failed');
+      error.status = 503;
+      throw error;
+    }
+    ayahs.push({ surah, number: ayah, text: line.slice(second + 1) });
+    previousSurah = surah;
+    previousAyah = ayah;
+  }
+
+  if (ayahs.length !== 6236 || previousSurah !== 114) {
+    const error = new Error('Tanzil corpus did not contain exactly 6,236 verses across 114 surahs');
+    error.status = 503;
+    throw error;
+  }
+  return ayahs;
+}
+
+export function parseTanzilMetadata(xml) {
+  if (typeof xml !== 'string') throw new TypeError('Tanzil metadata response must be text');
+  const surahs = [];
+  for (const match of xml.matchAll(/<sura\b([^>]*)\/?\s*>/g)) {
+    const attrs = {};
+    for (const attr of match[1].matchAll(/([A-Za-z][A-Za-z0-9_]*)="([^"]*)"/g)) {
+      attrs[attr[1]] = attr[2];
+    }
+    const number = Number(attrs.index);
+    const ayahs = Number(attrs.ayas);
+    if (!Number.isInteger(number) || number < 1 || number > 114 ||
+        !Number.isInteger(ayahs) || ayahs < 1) continue;
+    surahs.push({
+      number,
+      ayahCount: ayahs,
+      nameArabic: attrs.name || '',
+      transliteration: attrs.tname || '',
+      nameEnglish: attrs.ename || '',
+      revelationType: attrs.type || '',
+      revelationOrder: Number(attrs.order) || null,
+      rukus: Number(attrs.rukus) || null
+    });
+  }
+  surahs.sort((a, b) => a.number - b.number);
+  if (surahs.length !== 114 || surahs.some((s, i) => s.number !== i + 1)) {
+    const error = new Error('Tanzil surah metadata did not contain all 114 surahs');
+    error.status = 503;
+    throw error;
+  }
+  return surahs;
+}
+
+async function loadTanzilCorpus() {
+  const form = new URLSearchParams({
+    quranType: 'uthmani',
+    outType: 'txt-2',
+    marks: 'true',
+    sajdah: 'true',
+    tatweel: 'true',
+    agree: 'true'
+  });
+  const [textResponse, metadataResponse] = await Promise.all([
+    fetch(TANZIL_DOWNLOAD_URL, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        accept: 'text/plain',
+        'user-agent': 'Al-Qayyum-Library/1.0 (+https://tanzil.net)'
+      },
+      body: form.toString(),
+      signal: AbortSignal.timeout(60_000)
+    }),
+    fetch(TANZIL_METADATA_URL, {
+      headers: {
+        accept: 'application/xml,text/xml',
+        'user-agent': 'Al-Qayyum-Library/1.0 (+https://tanzil.net)'
+      },
+      signal: AbortSignal.timeout(30_000)
+    })
+  ]);
+  if (!textResponse.ok || !metadataResponse.ok) {
+    const error = new Error('Tanzil did not return the Quran text and metadata successfully');
+    error.status = 503;
+    throw error;
+  }
+  const [rawText, rawMetadata] = await Promise.all([textResponse.text(), metadataResponse.text()]);
+  const ayahs = parseTanzilText(rawText);
+  const surahs = parseTanzilMetadata(rawMetadata);
+  const actualCounts = new Map();
+  for (const ayah of ayahs) actualCounts.set(ayah.surah, (actualCounts.get(ayah.surah) || 0) + 1);
+  if (surahs.some(surah => actualCounts.get(surah.number) !== surah.ayahCount)) {
+    const error = new Error('Tanzil verse counts do not match its own surah metadata');
+    error.status = 503;
+    throw error;
+  }
+  return { surahs, ayahs };
+}
+
+async function getTanzilCorpus() {
+  if (!tanzilCorpusPromise) {
+    tanzilCorpusPromise = loadTanzilCorpus().catch(error => {
+      tanzilCorpusPromise = null;
+      throw error;
+    });
+  }
+  return tanzilCorpusPromise;
+}
+
 function sourceFailure(error, res) {
   const status = Number(error?.status) || 503;
   res.status(status).json({
@@ -323,6 +456,81 @@ export function createOpenCorpusRouter() {
         sourceUrl: String(work.url || '').startsWith('https://') ? String(work.url) : null,
         sourceLicenseUrl: String(work.source_license_url || '').startsWith('https://') ? String(work.source_license_url) : 'https://creativecommons.org/licenses/by-sa/4.0/',
         rightsNote: 'مجموعة works-pd-core من ويكي مصدر؛ أُتيح العمل بعد مطابقة قاعدة الملكية العامة المسجلة في المصدر، مع إبقاء الإسناد ورخصة CC BY-SA 4.0. يُعرض النص على مقاطع لتجنّب تحميل الكتب الكبيرة دفعة واحدة.'
+      });
+    } catch (error) {
+      sourceFailure(error, res);
+    }
+  });
+
+  router.get('/tanzil/surahs', async (_req, res) => {
+    try {
+      const corpus = await getTanzilCorpus();
+      res.set('Cache-Control', 'public, max-age=3600');
+      res.json({
+        items: corpus.surahs,
+        totalSurahs: 114,
+        totalAyahs: 6236,
+        textVersion: '1.1',
+        sourceNotice: TANZIL_TEXT_NOTICE,
+        sourceUrl: 'https://tanzil.net/',
+        updatesUrl: TANZIL_TEXT_UPDATES_URL
+      });
+    } catch (error) {
+      sourceFailure(error, res);
+    }
+  });
+
+  router.get('/tanzil/surahs/:number', async (req, res) => {
+    try {
+      const number = Number(req.params.number);
+      if (!Number.isInteger(number) || number < 1 || number > 114) {
+        return res.status(400).json({ error: 'invalid_surah_number', message: 'رقم السورة يجب أن يكون من 1 إلى 114.' });
+      }
+      const corpus = await getTanzilCorpus();
+      const surah = corpus.surahs[number - 1];
+      const ayahs = corpus.ayahs
+        .filter(ayah => ayah.surah === number)
+        .map(ayah => ({ number: ayah.number, text: ayah.text }));
+      res.set('Cache-Control', 'public, max-age=3600');
+      res.json({
+        surah,
+        ayahs,
+        sourceNotice: TANZIL_TEXT_NOTICE,
+        sourceUrl: 'https://tanzil.net/',
+        updatesUrl: TANZIL_TEXT_UPDATES_URL,
+        textChanged: false
+      });
+    } catch (error) {
+      sourceFailure(error, res);
+    }
+  });
+
+  router.get('/tanzil/search', async (req, res) => {
+    try {
+      const query = String(req.query.q || '');
+      if (query.length < 2) return res.json({ items: [], total: 0 });
+      if (query.length > 100) return res.status(400).json({ error: 'query_too_long' });
+      const corpus = await getTanzilCorpus();
+      const matches = [];
+      for (const ayah of corpus.ayahs) {
+        if (ayah.text.includes(query)) {
+          matches.push({
+            surah: ayah.surah,
+            ayah: ayah.number,
+            text: ayah.text,
+            verseKey: ayah.surah + ':' + ayah.number
+          });
+          if (matches.length >= 50) break;
+        }
+      }
+      res.set('Cache-Control', 'public, max-age=300');
+      res.json({
+        items: matches,
+        total: matches.length,
+        limited: matches.length === 50,
+        searchMethod: 'exact-substring; the source text itself is not normalized or altered',
+        sourceNotice: TANZIL_TEXT_NOTICE,
+        sourceUrl: 'https://tanzil.net/'
       });
     } catch (error) {
       sourceFailure(error, res);
