@@ -181,7 +181,7 @@ export function parseTanzilText(rawText, { expectedAyahCount = 6236, expectedSur
   let previousSurah = 0;
   let previousAyah = 0;
 
-  for (const originalLine of rawText.split(/[\\r\\n\\u2028\\u2029]+/u)) {
+  for (const originalLine of rawText.split(/[\r\n\u2028\u2029]+/u)) {
     const line = originalLine.endsWith('\r') ? originalLine.slice(0, -1) : originalLine;
     if (!line) continue;
     const first = line.indexOf('|');
