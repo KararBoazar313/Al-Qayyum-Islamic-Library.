@@ -3,6 +3,7 @@ import express from 'express'; import helmet from 'helmet'; import cors from 'co
 import multer from 'multer'; import pg from 'pg'; import bcrypt from 'bcryptjs'; import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto'; import path from 'node:path'; import {fileURLToPath} from 'node:url'; import {pipeline} from 'node:stream/promises'; import {z} from 'zod';
 import {createPrivateObjectStorage} from './private-object-storage.js';
+import {createOpenCorpusRouter} from './open-corpus.js';
 import {scanBufferWithClamAV,getClamAVVersion} from './malware-scanner.js';
 import {createEncryptedPostgresDump, backupKey, decryptBackup, verifyPostgresCustomDump, storeEncryptedBackup} from './backup-service.js';
 import {startBackupScheduler} from './backup-scheduler.js';
@@ -27,6 +28,7 @@ app.use(cors({
 }));
 app.use(express.json({limit:'1mb'}));
 app.use('/api',rateLimit({windowMs:60000,limit:100,standardHeaders:true,legacyHeaders:false}));
+app.use('/api/open-corpus', createOpenCorpusRouter());
 const loginRateLimit=rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false,message:{error:'too_many_auth_attempts'}});
 const registerRateLimit=rateLimit({windowMs:60*60*1000,limit:5,standardHeaders:true,legacyHeaders:false,message:{error:'registration_rate_limited'}});const mfaRateLimit=rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false,message:{error:'mfa_attempts_limited'}});
 const ready=()=>{if(!pool)throw Object.assign(new Error('Database is not configured'),{status:503});};
