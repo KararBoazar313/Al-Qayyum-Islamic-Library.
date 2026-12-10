@@ -125,6 +125,16 @@ test('Tanzil verse parser preserves source verse bytes and validates the surah s
   assert.throws(() => parseTanzilText('1|1|آية\\n1|3|قفز', { expectedAyahCount: 2, expectedSurahCount: 1 }));
 });
 
+test('Tanzil parser recognises Unicode line separator U+2028 without altering verse text', () => {
+  const verseOne = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
+  const verseTwo = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ';
+  const raw = '1|1|' + verseOne + '\u2028' + '1|2|' + verseTwo;
+  const parsed = parseTanzilText(raw, { expectedAyahCount: 2, expectedSurahCount: 1 });
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].text, verseOne);
+  assert.equal(parsed[1].text, verseTwo);
+});
+
 test('Tanzil metadata parser reads all 114 surahs and their original Arabic labels', () => {
   const xml = '<quran><suras>' + Array.from({ length: 114 }, (_, index) => {
     const number = index + 1;
