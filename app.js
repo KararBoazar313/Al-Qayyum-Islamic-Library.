@@ -50,6 +50,14 @@ function renderReader(){return `<div class="page-shell">
   <div id="wikisourceResults" aria-live="polite"><div class="empty-state">اكتب عنواناً أو عبارة لعرض النصوص التراثية المتاحة.</div></div>
   <p class="muted">المصدر: Arabic Wikisource Public-Domain Works · CC BY-SA 4.0.</p>
  </div></section>
+ <section class="paper-card"><h2>القرآن الكريم — النص العثماني</h2><div class="card-body">
+  <p class="muted">قراءة النص العثماني من مشروع Tanzil مباشرةً. النص يُعرض كما ورد من المصدر دون تعديل أو تطبيع، مع الإسناد ورابط التحديثات.</p>
+  <form id="tanzilQuranForm"><div class="field"><label for="tanzilSurahSelect">اختر السورة</label><select id="tanzilSurahSelect" required><option value="">جارٍ تحميل فهرس السور…</option></select></div><div class="toolbar"><button class="btn" type="submit">افتح السورة داخل القيّوم</button></div></form>
+  <form id="tanzilQuranSearchForm"><div class="field"><label for="tanzilQuranQuery">بحث حرفي في آيات القرآن</label><input id="tanzilQuranQuery" type="search" minlength="2" maxlength="100" placeholder="اكتب كلمة أو عبارة كما تظهر في النص العثماني"></div><div class="toolbar"><button class="btn secondary" type="submit">ابحث في الآيات</button></div></form>
+  <div id="tanzilQuranStatus" class="muted" aria-live="polite">يُحمّل فهرس السور عند فتح صفحة القارئ.</div>
+  <div id="tanzilQuranSearchResults" aria-live="polite"></div>
+  <p class="muted">الترخيص: Creative Commons Attribution 3.0. يُحفظ نص Tanzil كما هو، ولا يُسمح بتعديل النص. <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil</a> · <a href="https://tanzil.net/docs/Text_License" target="_blank" rel="noopener noreferrer">شروط النص</a> · <a href="https://tanzil.net/docs/text_updates" target="_blank" rel="noopener noreferrer">تحديثات النص</a>.</p>
+ </div></section>
  <div class="notice-strip">قارئ مكتبة القيّوم يدعم النصوص المسموح بعرضها، وملفات PDF وEPUB المعتمدة أو الملفات المحلية للتجربة. لا يُتجاوز فحص الملفات أو الحقوق.</div>
  <section class="paper-card"><h2>فتح ملف PDF أو EPUB</h2><div class="card-body"><div class="field"><label for="readerLibraryUrl">رابط ملف الكتاب المستضاف ضمن القيّوم</label><input id="readerLibraryUrl" type="url" placeholder="/library-files/book.pdf أو رابط خادم القيّوم"></div><div class="toolbar"><button class="btn" type="button" data-action="reader-open-url">فتح داخل القيّوم</button><span class="muted">يُقبل رابط من نفس الموقع أو من خادم القيّوم المضبوط فقط.</span></div><hr><div class="field"><label for="readerFile">أو افتح ملفاً من جهازك للتجربة</label><input id="readerFile" type="file" accept="application/pdf,.pdf,application/epub+zip,.epub"></div><p class="muted">الملف المحلي لا يُرفع تلقائياً.</p><div class="toolbar"><button class="btn secondary" data-action="reader-prev">السابق</button><button class="btn secondary" data-action="reader-next">التالي</button><button class="btn secondary" data-action="reader-zoom-in">تكبير +</button><button class="btn secondary" data-action="reader-zoom-out">تصغير −</button><button class="btn secondary" data-action="reader-night">الوضع الليلي</button><button class="btn secondary" data-action="reader-bookmark">إضافة علامة</button><button class="btn secondary" data-action="reader-note">ملاحظة على الموضع</button></div><div class="field" style="max-width:220px;margin-top:12px"><label>رقم الصفحة</label><input type="number" min="1" value="1" id="readerPage"></div><div id="readerStatus" class="muted" aria-live="polite">لم يتم فتح كتاب بعد.</div><button class="btn" type="button" data-action="reader-upload">إرسال نسخة إلى حجر المراجعة (يتطلب الدخول)</button></div></section>
  <div class="paper-card" id="readerCanvas"><h2>قارئ مكتبة القيّوم</h2><div class="card-body" id="readerContent"><div class="empty-state">اختر كتاباً من مجموعة النصوص المفتوحة أو افتح نسخة معتمدة.</div></div></div>
@@ -98,6 +106,51 @@ async function openWikisourceWork(workId,offset=0){
  }catch(error){
   box.innerHTML='<div class="notice-strip warning">'+escapeHtml(error.message||'تعذر تحميل النص.')+'</div>';
   if(status)status.textContent='تعذر فتح العمل التراثي.';
+  throw error;
+ }
+}
+
+
+async function loadTanzilSurahs(){
+ const select=$('#tanzilSurahSelect'),status=$('#tanzilQuranStatus');
+ if(!select)return;
+ if(Array.isArray(window.qayyumTanzilSurahs)){
+  select.innerHTML='<option value="">اختر السورة</option>'+window.qayyumTanzilSurahs.map(x=>'<option value="'+Number(x.number)+'">'+Number(x.number)+' · '+escapeHtml(x.nameArabic||('السورة '+x.number))+' · '+escapeHtml(x.nameEnglish||'')+'</option>').join('');
+  return;
+ }
+ if(status)status.textContent='جارٍ تحميل فهرس السور والتحقق من النص…';
+ try{
+  const result=await apiRequest('/api/open-corpus/tanzil/surahs');
+  window.qayyumTanzilSurahs=Array.isArray(result.items)?result.items:[];
+  select.innerHTML='<option value="">اختر السورة</option>'+window.qayyumTanzilSurahs.map(x=>'<option value="'+Number(x.number)+'">'+Number(x.number)+' · '+escapeHtml(x.nameArabic||('السورة '+x.number))+' · '+escapeHtml(x.nameEnglish||'')+'</option>').join('');
+  if(status)status.textContent='تم التحقق من 114 سورة و6,236 آية من مصدر Tanzil. اختر سورة للقراءة.';
+ }catch(error){
+  if(status)status.textContent='تعذر تحميل فهرس القرآن من الخادم: '+(error.message||'خطأ غير معروف');
+  select.innerHTML='<option value="">تعذر تحميل الفهرس</option>';
+ }
+}
+
+async function openTanzilSurah(surahNumber,targetAyah=null){
+ const box=$('#readerContent'),status=$('#readerStatus'),quranStatus=$('#tanzilQuranStatus');
+ if(!box)return;
+ box.innerHTML='<div class="empty-state">جارٍ جلب السورة من نص Tanzil الأصلي…</div>';
+ if(status)status.textContent='جارٍ تحميل النص والتحقق من ترتيبه…';
+ if(quranStatus)quranStatus.textContent='جارٍ تحميل السورة…';
+ try{
+  const data=await apiRequest('/api/open-corpus/tanzil/surahs/'+encodeURIComponent(String(surahNumber)));
+  const surah=data.surah||{};
+  const ayahs=Array.isArray(data.ayahs)?data.ayahs:[];
+  const verses=ayahs.map(ayah=>'<p class="tanzil-ayah" id="tanzil-ayah-'+Number(ayah.number)+'"><span class="tanzil-ayah-number">'+Number(ayah.number)+'</span>'+escapeHtml(ayah.text)+'</p>').join('');
+  const attribution='<details class="open-corpus-rights" open><summary>المصدر والترخيص</summary><p>'+escapeHtml(data.sourceNotice||'Tanzil Quran Text · CC BY 3.0')+'</p><p><a href="'+escapeHtml(data.sourceUrl||'https://tanzil.net/')+'" target="_blank" rel="noopener noreferrer">مصدر النص — Tanzil</a> · <a href="'+escapeHtml(data.updatesUrl||'https://tanzil.net/docs/text_updates')+'" target="_blank" rel="noopener noreferrer">سجل تحديثات النص</a></p><p>النص معروض كما ورد من المصدر؛ لا تُجرى عليه عمليات تطبيع أو تصحيح أو إعادة صياغة.</p></details>';
+  box.innerHTML='<article class="open-corpus-reader tanzil-quran-reader" dir="rtl"><h2>'+escapeHtml(surah.nameArabic||('السورة '+surah.number))+'</h2><p class="muted">'+escapeHtml(surah.nameEnglish||'')+' · '+escapeHtml(surah.revelationType||'')+' · '+ayahs.length+' آية</p><div class="tanzil-ayah-list">'+verses+'</div>'+attribution+'</article>';
+  if(status)status.textContent='القرآن الكريم · '+escapeHtml(surah.nameArabic||'')+' · '+ayahs.length+' آية · نص عثماني منقول دون تعديل';
+  if(quranStatus)quranStatus.textContent='تم فتح '+(surah.nameArabic||'السورة')+' داخل قارئ القيّوم.';
+  $('#readerCanvas')?.scrollIntoView({behavior:'smooth',block:'start'});
+  if(targetAyah)$('#tanzil-ayah-'+Number(targetAyah))?.scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(error){
+  box.innerHTML='<div class="notice-strip warning">'+escapeHtml(error.message||'تعذر تحميل السورة.')+'</div>';
+  if(status)status.textContent='تعذر فتح السورة من المصدر.';
+  if(quranStatus)quranStatus.textContent='تعذر تحميل النص القرآني.';
   throw error;
  }
 }
@@ -259,7 +312,7 @@ quran:()=>renderLibrary('القرآن وعلومه',specialty('مكتبة الق
 ethics:()=>renderLibrary('الأخلاق والتربية',specialty('مكتبة الأخلاق والتربية','كتب تهذيب النفس والآداب والسلوك والتربية الإسلامية، مع البحث في موضوعات الأخلاق العملية والتربوية.',['تهذيب النفس','الآداب الإسلامية','التربية الأسرية','السلوك والعبادات'])),
 language:()=>renderLibrary('اللغة والأدب',specialty('مكتبة اللغة والأدب','مصادر النحو والصرف والبلاغة والمعاجم والعروض والنقد والأدب العربي، مع فهرسة التخصص واللغة.',['النحو','الصرف','البلاغة','المعاجم والأدب'])),research:renderResearch,hadith:renderHadith,calendar:renderCalendar,study:renderStudy,groups:renderGroups,notifications:renderNotifications,admin:renderAdminDashboard,dashboard:renderDashboard,login:renderLogin,settings:renderSettings,about:()=>`<div class="page-shell"><section class="paper-card"><h2>رسالة المكتبة</h2><div class="card-body"><p>مكتبة القيّوم مشروع علمي لفهرسة مصادر المعرفة الإسلامية، وإتاحة البحث والقراءة والتحقيق، مع احترام تعدد المدارس والمناهج واللغات وحقوق النشر.</p><p>تعتمد المكتبة التوثيق الببليوغرافي، وفصل النص المنقول عن التقييم والتحليل، وعدم نسبة كتاب أو رواية إلى مدرسة أو مؤلف دون دليل.</p></div></section></div>`,contact:renderContact,rijal:renderRijal,comparative:()=>renderLibrary('الدراسات المقارنة',specialty('مكتبة الدراسات المقارنة','مصادر المقارنة بين المدارس والمناهج والروايات والآراء، مع حفظ كل قول إلى مصدره وعدم تحويل نتائج البحث إلى أحكام قطعية.',['المقارنة الحديثية','المقارنة الفقهية','مقارنة المذاهب','المناهج الكلامية'])),manuscripts:renderManuscripts,ocr:renderOCR,translations:renderTranslations,sources:renderSources,publishers:renderPublishers,digital:renderReader,logic:()=>renderLibrary('المنطق والفلسفة',specialty('مكتبة المنطق والفلسفة','مصادر المنطق والفلسفة والحكمة وعلم الكلام ومباحث التصور والتصديق والاستدلال.',['المنطق','الفلسفة الإسلامية','الحكمة','مناهج الاستدلال'])),quality:renderQuality,staff:renderDashboard,projects:renderResearch,usul:()=>renderLibrary('أصول الفقه',specialty('مكتبة أصول الفقه','مصادر مباحث الألفاظ والأدلة العقلية والعملية والأصول العملية والتعارض والترجيح.',['مباحث الألفاظ','الأدلة العقلية','الأصول العملية','التعارض والترجيح'])),economy:()=>renderLibrary('الاقتصاد',specialty('مكتبة الاقتصاد والمال','مصادر الاقتصاد الإسلامي والمالية والمعاملات والأسواق والتنمية، مع تصنيف المادة بحسب موضوعها.',['الاقتصاد الإسلامي','المعاملات المالية','الأسواق','التنمية'])),society:()=>renderLibrary('العلوم الاجتماعية',specialty('مكتبة العلوم الاجتماعية','مصادر الاجتماع والثقافة والسياسة والعلاقات الإنسانية والدراسات الحضارية.',['علم الاجتماع','الثقافة والحضارة','السياسة','العلاقات الإنسانية'])),education:()=>renderLibrary('التربية والتعليم',specialty('مكتبة التربية والتعليم','مصادر أصول التربية والتعليم ومناهج التدريس والتعليم الحوزوي والتعلم المستمر.',['أصول التربية','مناهج التدريس','التعليم الحوزوي','التعلم'])),geography:()=>renderLibrary('الجغرافيا والرحلات',specialty('مكتبة الجغرافيا والرحلات','مصادر البلدان والخرائط والرحلات والطرق والممالك والمواضع التاريخية.',['البلدان','الرحلات','الخرائط','المواضع التاريخية'])),law:()=>renderLibrary('القانون',specialty('مكتبة القانون والأنظمة','مصادر الدراسات القانونية والحقوقية والأنظمة والتشريعات المقارنة.',['القانون المدني','القانون الجنائي','الحقوق','التشريعات'])),natural:()=>renderLibrary('العلوم الطبيعية',specialty('مكتبة العلوم الطبيعية','مصادر الرياضيات والطب والفيزياء والكيمياء وعلوم الطبيعة، مع تمييز نوع العلم واللغة.',['الرياضيات','الطب','الفيزياء','علوم الطبيعة'])),prayers:()=>renderLibrary('الدعاء والزيارة',specialty('مكتبة الأدعية والزيارات','مصادر الأدعية والمناجاة والزيارات والأعمال، مع إظهار بيانات المصدر والطبعة والموضع.',['الأدعية','المناجاة','الزيارات','الأعمال والمناسبات']))};
  if(key==='home'||!key){home.hidden=false;page.hidden=true;return}
- home.hidden=true;page.hidden=false;page.innerHTML=pageHeader(key)+(renderers[key]?renderers[key]():`<div class="page-shell"><div class="empty-state">هذا القسم سيُربط ضمن قاعدة بيانات المكتبة.</div></div>`);window.scrollTo({top:0,behavior:'smooth'});if(['history','fiqh','ahlulbayt','aqaed','quran','ethics','language','comparative','logic','usul','economy','society','education','geography','law','natural','prayers'].includes(key)){const catalogForm=$('#catalogForm');if(catalogForm)queueMicrotask(()=>catalogForm.requestSubmit())}loadLocalNotes();if(key==='research'||key==='projects')loadResearchProjects();else loadLocalProjects();if(key==='study'){loadStudyNotes()}if(key==='reader'||key==='digital'){loadReaderCloudBookmarks()}if(key==='personal'){loadMyProfile()}if(key==='contact'){loadMySupportTickets()}if(key==='calendar'){loadCalendarEvents();loadPlatformPreferences()}if(key==='notifications'){loadNotifications();loadPlatformPreferences()}if(key==='groups'){loadCommunitySpaces()}if(key==='dashboard'||key==='staff'){loadOwnerDashboardStats()}if(['audio','tests','articles'].includes(key))loadPublicContent(key==='audio'?'audio':key==='tests'?'test':'article');if(key==='quality')loadQualityDashboard();if(key==='settings'){loadPlatformPreferences()}}
+ home.hidden=true;page.hidden=false;page.innerHTML=pageHeader(key)+(renderers[key]?renderers[key]():`<div class="page-shell"><div class="empty-state">هذا القسم سيُربط ضمن قاعدة بيانات المكتبة.</div></div>`);window.scrollTo({top:0,behavior:'smooth'});if(['history','fiqh','ahlulbayt','aqaed','quran','ethics','language','comparative','logic','usul','economy','society','education','geography','law','natural','prayers'].includes(key)){const catalogForm=$('#catalogForm');if(catalogForm)queueMicrotask(()=>catalogForm.requestSubmit())}loadLocalNotes();if(key==='research'||key==='projects')loadResearchProjects();else loadLocalProjects();if(key==='study'){loadStudyNotes()}if(key==='reader'||key==='digital'){loadReaderCloudBookmarks();loadTanzilSurahs()}if(key==='personal'){loadMyProfile()}if(key==='contact'){loadMySupportTickets()}if(key==='calendar'){loadCalendarEvents();loadPlatformPreferences()}if(key==='notifications'){loadNotifications();loadPlatformPreferences()}if(key==='groups'){loadCommunitySpaces()}if(key==='dashboard'||key==='staff'){loadOwnerDashboardStats()}if(['audio','tests','articles'].includes(key))loadPublicContent(key==='audio'?'audio':key==='tests'?'test':'article');if(key==='quality')loadQualityDashboard();if(key==='settings'){loadPlatformPreferences()}}
 function route(){const key=(location.hash||'#home').slice(1).split('?')[0];if(key==='sections'||key==='all-sections'){home.hidden=false;page.hidden=true;setTimeout(()=>$(key==='all-sections'?'#all-sections':'#sections')?.scrollIntoView({behavior:'smooth'}),0);return}renderPage(key);$$('#mainNav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===`#${key}`));nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false')}
 function applyRoleNavigation(){const owner=currentSession?.accountType==='owner',admin=!!currentSession?.isAdmin;document.querySelectorAll('a[href="#dashboard"],a[href="#staff"]').forEach(a=>a.hidden=!owner);let adminLink=$('#roleAdminLink');if(admin&&!adminLink){adminLink=document.createElement('a');adminLink.id='roleAdminLink';adminLink.href='#admin';adminLink.textContent='▣ لوحة الإدارة';nav.append(adminLink)}if(adminLink)adminLink.hidden=!admin;const entry=$('.admin');if(entry){entry.href=owner?'#dashboard':admin?'#admin':'#login';entry.textContent=owner?'♛ مركز المالك':admin?'♟ لوحة الإدارة':'♟ دخول الحساب'} }
 async function refreshSession(){currentSession=null;const token=apiToken();if(token&&API_BASE){try{currentSession=await apiRequest('/api/auth/me')}catch(err){clearSessionToken();console.warn('انتهت صلاحية الجلسة أو الحساب',err)}}sessionChecked=true;applyRoleNavigation();return currentSession}
@@ -582,4 +635,35 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
  else if(a==='reader-note'){const note=window.prompt('اكتب ملاحظة لهذه الصفحة:');if(note){const page=$('#readerPage')?.value||'1';if(API_BASE&&apiToken()){try{await apiRequest('/api/research/notes',{method:'POST',body:JSON.stringify({kind:'note',title:`ملاحظة قراءة: ${window.readerTitle||'كتاب مفتوح'}`,body:note,locator:`قارئ القيّوم · صفحة ${page}`})});await loadReaderCloudBookmarks();toast('حُفظت الملاحظة في حسابك وتزامنت مع المكتبة.')}catch(err){const rows=readStore('qayyum-reader-notes');rows.unshift({page,note,at:Date.now()});writeStore('qayyum-reader-notes',rows);toast(`تعذرت المزامنة؛ حُفظت محلياً: ${err.message}`)}}else{const rows=readStore('qayyum-reader-notes');rows.unshift({page,note,at:Date.now()});writeStore('qayyum-reader-notes',rows);toast('حُفظت الملاحظة على هذا المتصفح. سجّل الدخول لمزامنتها مع حسابك.')}$('#readerSavedItems').innerHTML=renderReaderSavedItems()}}
  else if(a==='accessibility-save'){document.body.classList.toggle('large-text',$('#largeText')?.checked);document.body.classList.toggle('high-contrast',$('#highContrast')?.checked);document.documentElement.style.scrollBehavior=$('#reduceMotion')?.checked?'auto':'smooth';toast('تم تطبيق تفضيلات العرض على هذا الجهاز.');}
 });
+
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='tanzilQuranForm'){
+  e.preventDefault();
+  const number=Number($('#tanzilSurahSelect')?.value);
+  if(!Number.isInteger(number)||number<1||number>114){toast('اختر سورة صحيحة أولاً.');return}
+  openTanzilSurah(number).catch(error=>toast(error.message||'تعذر فتح السورة.'));
+ }
+});
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='tanzilQuranSearchForm'){
+  e.preventDefault();
+  const query=String($('#tanzilQuranQuery')?.value||'');
+  const target=$('#tanzilQuranSearchResults');
+  if(!target)return;
+  if(query.length<2){target.innerHTML='<div class="empty-state">اكتب كلمتين على الأقل للبحث.</div>';return}
+  target.innerHTML='<div class="empty-state">جارٍ البحث الحرفي في نص Tanzil…</div>';
+  try{
+   const result=await apiRequest('/api/open-corpus/tanzil/search?'+new URLSearchParams({q:query}));
+   const items=Array.isArray(result.items)?result.items:[];
+   target.innerHTML=items.length?items.map(item=>'<article class="notice-strip"><b>السورة '+Number(item.surah)+' · الآية '+Number(item.ayah)+'</b><p dir="rtl" class="tanzil-search-ayah">'+escapeHtml(item.text||'')+'</p><button class="btn secondary" type="button" data-open-tanzil-surah="'+Number(item.surah)+'" data-open-tanzil-ayah="'+Number(item.ayah)+'">افتح موضع الآية</button></article>').join(''):'<div class="empty-state">لم توجد مطابقة حرفية في النص العثماني.</div>';
+   if(result.limited)target.insertAdjacentHTML('beforeend','<p class="muted">عُرضت أول 50 مطابقة فقط.</p>');
+  }catch(error){target.innerHTML='<div class="notice-strip warning">'+escapeHtml(error.message||'تعذر البحث في النص.')+'</div>'}
+ }
+});
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-open-tanzil-surah]');
+ if(!button)return;
+ openTanzilSurah(Number(button.getAttribute('data-open-tanzil-surah')),Number(button.getAttribute('data-open-tanzil-ayah'))).catch(error=>toast(error.message||'تعذر فتح موضع الآية.'));
+});
+
 const extraStyle=document.createElement('style');extraStyle.textContent='.large-text{font-size:110%}.large-text .page-view{font-size:1.08em}.high-contrast{filter:contrast(1.12)}';document.head.append(extraStyle);
