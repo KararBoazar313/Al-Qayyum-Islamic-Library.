@@ -38,7 +38,9 @@ export function isHindawiTextReadable(record) {
   // Unknown dates are held back rather than treated as public domain.
   const credits = Array.isArray(record.credits) ? record.credits : [];
   return credits.length > 0 && credits.every(person => {
-    const deathYear = Number(person?.death_year);
+    const rawDeathYear = person?.death_year;
+    if (rawDeathYear === null || rawDeathYear === undefined || String(rawDeathYear).trim() === '') return false;
+    const deathYear = Number(rawDeathYear);
     return Number.isInteger(deathYear) && deathYear <= 1955;
   });
 }
