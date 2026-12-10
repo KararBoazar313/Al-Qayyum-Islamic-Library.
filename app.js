@@ -550,7 +550,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
     if(progress)progress.textContent='تقدم الاستيراد: '+offset.toLocaleString('ar')+' / '+Number(batch.totalRows||total).toLocaleString('ar')+' · أضيفت في هذه الجلسة '+importedTotal.toLocaleString('ar')+' · موجودة مسبقاً '+skippedTotal.toLocaleString('ar')+(failed?' · توقف عند: '+(failed.title||failed.bookId||'كتاب يحتاج مراجعة'):'');
     if(failed)throw new Error('تعذر استيراد '+(failed.title||failed.bookId||'أحد الكتب')+': '+(failed.reason||'خطأ غير محدد')+'. أُبقي المؤشر قبل السجل المتعذر ويمكن الاستئناف بعد معالجة السبب.');
     if(batch.complete)break;
-    await new Promise(resolve=>setTimeout(resolve,250));
+    await new Promise(resolve=>setTimeout(resolve,700));
    }
    if(progress)progress.textContent='اكتمل جلب الدفعة المتاحة. أُضيفت '+importedTotal.toLocaleString('ar')+' كتب جديدة، وتجاوزنا '+skippedTotal.toLocaleString('ar')+' كتب سبق استيرادها. جميع الكتب ما زالت قيد مراجعة المالك.';
    toast('انتهى استيراد مجموعة الكتب المتاحة.');await loadAdminFileQueue();
