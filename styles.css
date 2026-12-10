@@ -610,3 +610,12 @@ body.qayyum-home{background:linear-gradient(135deg,#ffffff,#f4f8f6 62%,#eaf1ed);
   border-color:#d5e0dc;
   box-shadow:0 5px 16px #063c3410;
 }
+
+
+/* Tanzil Quran reader: keep the canonical verse text visually clear and unchanged. */
+.tanzil-quran-reader{max-width:980px;margin-inline:auto}
+.tanzil-ayah-list{direction:rtl;text-align:justify;background:var(--paper,#fff);color:var(--ink,#163c34);border:1px solid var(--line,#d5e0dc);border-radius:16px;padding:clamp(14px,3vw,30px);margin-block:18px}
+.tanzil-ayah{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:clamp(1.35rem,2.4vw,1.8rem);line-height:2.35;margin:0;padding:12px 0;border-bottom:1px solid var(--line,#d5e0dc);overflow-wrap:anywhere}
+.tanzil-ayah:last-child{border-bottom:0}
+.tanzil-ayah-number{display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2rem;margin-inline-end:10px;border:1px solid #aebfb8;border-radius:999px;color:#245b4e;font-family:inherit;font-size:.95rem;vertical-align:middle}
+.tanzil-search-ayah{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:1.25rem;line-height:2.1;margin-block:8px}
