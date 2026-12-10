@@ -177,6 +177,7 @@ app.delete('/api/profile/avatar',auth,safe(async(req,res)=>{ready();const c=awai
 // template; no remote HTML, scripts, covers, or uploaded binaries are executed.
 app.post('/api/admin/import/open-arabic-books',auth,ownerOnly,safe(async(req,res)=>{
  ready();
+ if(process.env.NODE_ENV==='production'&&!durableStorage)return res.status(503).json({error:'durable_private_storage_not_configured'});
  const v=z.object({
   offset:z.coerce.number().int().min(0).max(1544).default(0),
   limit:z.coerce.number().int().min(1).max(5).default(5)
@@ -220,7 +221,9 @@ app.post('/api/admin/import/open-arabic-books',auth,ownerOnly,safe(async(req,res
  for(const book of rows){
   const bookId=String(book.book_id||book.hindawi_id||'').trim();
   const title=String(book.title||'').trim();
-  if(!bookId||!title||!String(book.text_raw||'').trim()||!book.attribution||!book.license_quote||!book.rights_statement){
+  const licenseDecision=String(book.license_decision||'');
+  const colophonAllowsRelease=licenseDecision==='text_public_domain'||/^translation_cc_by_4_original_(public_domain|cc_by)$/.test(licenseDecision);
+  if(!bookId||!title||!String(book.text_raw||'').trim()||!book.attribution||!book.license_quote||!book.rights_statement||!book.book_url||!colophonAllowsRelease){
    items.push({bookId,title,status:'rejected',reason:'required_full_text_attribution_or_colophon_missing'});
    break;
   }
