@@ -2,6 +2,10 @@ import express from 'express';
 
 const DATASET_VIEWER = 'https://datasets-server.huggingface.co';
 const HINDAWI_DATASET = 'Bayanat-Labs/open-arabic-books';
+const WIKISOURCE_DATASET = 'Bayanat-Labs/arabic-wikisource-pd';
+const WIKISOURCE_CONFIG = 'works-pd-core';
+const WIKISOURCE_DATASET_PAGE = 'https://huggingface.co/datasets/Bayanat-Labs/arabic-wikisource-pd';
+const WIKISOURCE_CHUNK_LENGTH = 60_000;
 const DATASET_PAGE = 'https://huggingface.co/datasets/Bayanat-Labs/open-arabic-books';
 const MAX_SEARCH_LENGTH = 30;
 const MAX_TEXT_CHARS = 2_000_000;
@@ -43,6 +47,68 @@ export function isHindawiTextReadable(record) {
     const deathYear = Number(rawDeathYear);
     return Number.isInteger(deathYear) && deathYear <= 1955;
   });
+}
+
+export function isWikisourceTextReadable(record) {
+  if (!record || typeof record !== 'object') return false;
+  if (String(record.tier || '') !== WIKISOURCE_CONFIG) return false;
+  if (String(record.source_license || '').trim().toLowerCase() !== 'cc by-sa 4.0') return false;
+
+  const genre = String(record.genre || '').trim().toLowerCase();
+  if (!genre || genre === 'poetry' || genre === 'poem') return false;
+
+  const rule = String(record.pd_rule || '').trim();
+  if (rule === 'religious-primary-text') {
+    // Conservatively allow only the Qur'an's primary text under this special rule.
+    return genre === 'quran';
+  }
+  if (rule !== 'all-died-by-1955') return false;
+
+  const rawLatestDeathYear = record.latest_death_year;
+  if (rawLatestDeathYear === null || rawLatestDeathYear === undefined || String(rawLatestDeathYear).trim() === '') return false;
+  const latestDeathYear = Number(rawLatestDeathYear);
+  return Number.isInteger(latestDeathYear) && latestDeathYear <= 1955;
+}
+
+function compactWikisourceMetadata(row) {
+  const author = cleanString(row.author, 400);
+  const genre = cleanString(row.genre, 100);
+  return {
+    bookId: cleanString(row.id, 80),
+    title: cleanString(row.title, 500),
+    author,
+    genre,
+    words: Number.isFinite(Number(row.words)) ? Number(row.words) : null,
+    chapters: Number.isFinite(Number(row.n_chapters)) ? Number(row.n_chapters) : null,
+    rightsRule: cleanString(row.pd_rule, 120),
+    rightsReason: cleanString(row.pd_reason, 600),
+    license: cleanString(row.source_license, 100),
+    sourceUrl: String(row.url || '').startsWith('https://') ? String(row.url) : null,
+    attribution: cleanString(row.attribution, 1600),
+    readable: isWikisourceTextReadable(row)
+  };
+}
+
+function requireWikisourceId(value) {
+  const id = String(value || '');
+  if (!/^arwikisource-[A-Za-z0-9_-]{2,40}$/.test(id)) {
+    const error = new Error('Invalid Arabic Wikisource work identifier');
+    error.status = 400;
+    throw error;
+  }
+  return id;
+}
+
+async function fetchWikisourceWork(workId) {
+  const result = await requestDatasetViewer('/filter', {
+    dataset: WIKISOURCE_DATASET,
+    config: WIKISOURCE_CONFIG,
+    split: 'train',
+    where: `"id"='${workId}'`,
+    offset: 0,
+    length: 1
+  });
+  return result.rows[0]?.row || null;
 }
 
 function cleanString(value, max = 500) {
@@ -168,6 +234,86 @@ export function createOpenCorpusRouter() {
         sourceBookUrl: /^https:\/\//.test(String(metadata.book_url || '')) ? String(metadata.book_url) : null,
         datasetLicense: 'CC BY 4.0 (بيانات المجموعة والتحويلات؛ ويظل نص كل كتاب خاضعاً لبيان الترخيص الخاص به)',
         rightsNote: 'أُتيح هذا النص بعد اجتياز بوابة محافظة: رخصة الترجمة الصريحة أو رخصة CC BY 3.0 أو الملكية العامة مع تواريخ وفاة موثقة حتى 1955. يجب إبقاء الإسناد وبيان الترخيص.'
+      });
+    } catch (error) {
+      sourceFailure(error, res);
+    }
+  });
+
+  router.get('/wikisource/search', async (req, res) => {
+    try {
+      const query = String(req.query.q || '').trim();
+      if (query.length < 2) return res.json({ items: [], total: 0 });
+      if (query.length > 100) return res.status(400).json({ error: 'query_too_long' });
+
+      const requestedOffset = Number.parseInt(String(req.query.offset || '0'), 10);
+      const offset = Number.isFinite(requestedOffset) ? Math.min(40_781, Math.max(0, requestedOffset)) : 0;
+      const result = await requestDatasetViewer('/search', {
+        dataset: WIKISOURCE_DATASET,
+        config: WIKISOURCE_CONFIG,
+        split: 'train',
+        query,
+        offset,
+        length: 100
+      });
+      const items = result.rows
+        .map(item => compactWikisourceMetadata(item.row || {}))
+        .filter(item => item.bookId && item.title && item.genre !== 'poetry');
+      res.set('Cache-Control', 'public, max-age=180');
+      res.json({
+        items,
+        total: Number(result.num_rows_total) || items.length,
+        offset,
+        note: 'تُستبعد القصائد من نتائج قارئ الكتب، وتظهر الأعمال وفق بيانات النوع والترخيص الواردة من المصدر.'
+      });
+    } catch (error) {
+      sourceFailure(error, res);
+    }
+  });
+
+  router.get('/wikisource/works/:workId', async (req, res) => {
+    try {
+      const workId = requireWikisourceId(req.params.workId);
+      const work = await fetchWikisourceWork(workId);
+      if (!work) return res.status(404).json({ error: 'public_work_not_found' });
+
+      if (!isWikisourceTextReadable(work)) {
+        return res.status(403).json({
+          error: 'rights_review_required',
+          message: 'هذا السجل لا يجتاز قاعدة الملكية العامة أو ليس كتاباً قابلاً للعرض في قارئ التراث.',
+          work: compactWikisourceMetadata(work)
+        });
+      }
+      if (typeof work.text_raw !== 'string' || !work.text_raw.length) {
+        return res.status(404).json({ error: 'public_work_text_unavailable' });
+      }
+
+      const rawOffset = Number.parseInt(String(req.query.offset || '0'), 10);
+      const offset = Number.isFinite(rawOffset) ? Math.min(work.text_raw.length, Math.max(0, rawOffset)) : 0;
+      const text = work.text_raw.slice(offset, offset + WIKISOURCE_CHUNK_LENGTH);
+      const chapters = Array.isArray(work.chapters)
+        ? work.chapters.slice(0, 1000).map(chapter => ({
+            order: Number.isFinite(Number(chapter?.order)) ? Number(chapter.order) : null,
+            title: cleanString(chapter?.title, 400)
+          }))
+        : [];
+
+      res.set('Cache-Control', 'public, max-age=300');
+      res.json({
+        ...compactWikisourceMetadata(work),
+        text,
+        offset,
+        totalChars: work.text_raw.length,
+        chunkLength: WIKISOURCE_CHUNK_LENGTH,
+        hasPrevious: offset > 0,
+        hasNext: offset + text.length < work.text_raw.length,
+        chapters,
+        footnotes: Array.isArray(work.footnotes) ? work.footnotes.slice(0, 1000) : [],
+        sourceDataset: WIKISOURCE_DATASET,
+        sourceDatasetUrl: WIKISOURCE_DATASET_PAGE,
+        sourceUrl: String(work.url || '').startsWith('https://') ? String(work.url) : null,
+        sourceLicenseUrl: String(work.source_license_url || '').startsWith('https://') ? String(work.source_license_url) : 'https://creativecommons.org/licenses/by-sa/4.0/',
+        rightsNote: 'مجموعة works-pd-core من ويكي مصدر؛ أُتيح العمل بعد مطابقة قاعدة الملكية العامة المسجلة في المصدر، مع إبقاء الإسناد ورخصة CC BY-SA 4.0. يُعرض النص على مقاطع لتجنّب تحميل الكتب الكبيرة دفعة واحدة.'
       });
     } catch (error) {
       sourceFailure(error, res);
