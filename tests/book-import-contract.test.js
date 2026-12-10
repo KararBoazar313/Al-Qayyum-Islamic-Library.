@@ -12,7 +12,7 @@ test('bulk book import is owner-only, pinned, resumable in small slices, and req
   assert.match(server, /OPEN_ARABIC_BOOKS_PINNED_REVISION/);
   assert.match(server, /durable_private_storage_not_configured/);
   assert.match(server, /colophonAllowsRelease/);
-  assert.match(server, /min\\(1\\)\\.max\\(5\\)/);
+  assert.match(server, /min\(1\)\.max\(5\)/);
   assert.match(server, /text_raw/);
   assert.match(server, /work_provenance/);
   assert.match(app, /open-arabic-import-start/);
