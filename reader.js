@@ -51,7 +51,51 @@ function loadScript(src){return new Promise((res,rej)=>{const s=document.createE
 async function openFile(fileInput){if(!fileInput)return;const files=Array.from(fileInput.length!==undefined&&typeof fileInput!=='string'?fileInput:[fileInput]).filter(Boolean);const imageFiles=files.filter(f=>/\.(png|jpe?g|webp)$/i.test(f.name));if(imageFiles.length){if(imageFiles.length!==files.length){toast('افتح الصور وحدها أو افتح ملف PDF منفرداً');return}kind='images';pdfDoc=null;epubBook=null;pages=imageFiles.map(f=>({title:f.name,body:[],imageUrl:URL.createObjectURL(f)}));$('#bookTitle').textContent=imageFiles.length===1?imageFiles[0].name:'كتاب مصوّر ('+imageFiles.length+' صفحات)';$('#bookAuthor').textContent='صفحات صور من جهازك';$('#bookType').textContent='صور';$('#textDownloadBtn').disabled=true;$('#textDownloadBtn').title='الكتاب المصوّر لا يحتوي نصاً قابلاً للنسخ';render();renderNotes();toast('تم فتح الكتاب المصوّر؛ كل صورة صفحة مستقلة');return}const file=files[0];if(!file)return;const ext=file.name.split('.').pop().toLowerCase();$('#textDownloadBtn').disabled=false;$('#bookTitle').textContent=file.name;$('#bookAuthor').textContent='ملف محلي من جهازك';$('#bookType').textContent=ext.toUpperCase();kind=ext;toast('جارٍ فتح الملف…');try{if(ext==='pdf'){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';pdfDoc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;pages=[];for(let i=1;i<=pdfDoc.numPages;i++)pages.push({title:'صفحة '+i,body:['صفحة PDF رقم '+i]});$('#paperContent').innerHTML='<canvas id="pdfCanvas"></canvas>';await drawPdf(1);toast('تم فتح ملف PDF')}else if(ext==='epub'){await loadScript('https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js');epubBook=ePub(await file.arrayBuffer());window.qayyumEpubReady=false;const nav=await epubBook.loaded.navigation;pages=(nav.toc||[]).map((x,i)=>({title:x.label||'قسم '+(i+1),body:['قسم من كتاب EPUB. استخدم قارئ EPUB المدمج للتنقل في النص الكامل.']}));if(!pages.length)pages=[{title:file.name,body:['تم تحميل كتاب EPUB.']}];render();await epubBook.ready;toast('تم فتح كتاب EPUB')}else throw Error('الصيغة المدعومة PDF وEPUB فقط');render();if(typeof renderNotes==='function')renderNotes();try{const saved=JSON.parse(localStorage.getItem(scopedKey('qayyum-reader-position'))||'null');if(saved?.page)go(saved.page)}catch{}}catch(err){toast(err.message||'تعذر فتح الملف')}}
 async function drawPdf(n){if(!pdfDoc)return;const p=await pdfDoc.getPage(n),v=p.getViewport({scale:1.35}),canvas=$('#pdfCanvas');canvas.width=v.width;canvas.height=v.height;canvas.style.width='100%';canvas.style.height='auto';await p.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;page=n}
 $('#bookFile').onchange=e=>{openFile(e.target.files);e.target.value=''};
-function init(){if(new URLSearchParams(location.search).get('book')!=='demo'){$('#bookTitle').textContent='قارئ مكتبة القيّوم';$('#bookAuthor').textContent='افتح ملف PDF أو EPUB من جهازك';}else{try{const saved=JSON.parse(localStorage.getItem(scopedKey('qayyum-reader-position'))||'null');if(saved?.title===$('#bookTitle').textContent&&saved.page)page=saved.page}catch{}}render();if('serviceWorker'in navigator&&location.protocol.startsWith('http')){}}
+async function init(){
+ const params=new URLSearchParams(location.search);
+ const fileId=params.get('file');
+ if(fileId){
+  const title=params.get('title')||'كتاب من مكتبة القيّوم';
+  const author=params.get('author')||'';
+  $('#bookTitle').textContent=title;
+  $('#bookAuthor').textContent=author||'نسخة رقمية معتمدة داخل مكتبة القيّوم';
+  try{
+   const apiBase=(document.querySelector('meta[name="qayyum-api-base"]')?.content||'').trim().replace(/\/$/,'');
+   const token=localStorage.getItem('qayyum-session-token')||sessionStorage.getItem('qayyum-session-token')||'';
+   if(!apiBase)throw new Error('عنوان خادم مكتبة القيّوم غير مضبوط.');
+   if(!token)throw new Error('سجّل الدخول إلى مكتبة القيّوم أولاً لقراءة هذه النسخة.');
+   const response=await fetch(apiBase+'/api/files/'+encodeURIComponent(fileId)+'/read',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+   if(!response.ok){
+    const data=await response.json().catch(()=>({}));
+    if(response.status===401)throw new Error('انتهت جلسة الدخول؛ سجّل الدخول ثم افتح الكتاب مجدداً.');
+    if(response.status===403)throw new Error('هذه النسخة لم تعتمد للقراءة بعد أو أن إتاحتها غير مفتوحة.');
+    throw new Error(data.error||'تعذر جلب ملف الكتاب من خادم القيّوم.');
+   }
+   const blob=await response.blob();
+   const extension=(blob.type||'').includes('pdf')?'pdf':'epub';
+   const safeName=title.replace(/[\\/:*?"<>|]+/g,'_').slice(0,120)||'qayyum-book';
+   const file=new File([blob],safeName+'.'+extension,{type:blob.type||'application/epub+zip'});
+   await openFile(file);
+   $('#bookTitle').textContent=title;
+   $('#bookAuthor').textContent=author||'نسخة رقمية معتمدة داخل مكتبة القيّوم';
+   $('#bookType').textContent=extension.toUpperCase()+' · مستضاف في القيّوم';
+   document.title=title+' · قارئ مكتبة القيّوم';
+  }catch(error){
+   $('#bookTitle').textContent='تعذر فتح الكتاب';
+   $('#bookAuthor').textContent=error.message||'تعذر فتح النسخة الرقمية.';
+   toast(error.message||'تعذر فتح الكتاب');
+   render();
+  }
+ }else if(params.get('book')!=='demo'){
+  $('#bookTitle').textContent='قارئ مكتبة القيّوم';
+  $('#bookAuthor').textContent='اختر كتاباً معتمداً من المكتبة أو افتح ملفاً من جهازك';
+  render();
+ }else{
+  try{const saved=JSON.parse(localStorage.getItem(scopedKey('qayyum-reader-position'))||'null');if(saved?.title===$('#bookTitle').textContent&&saved.page)page=saved.page}catch{}
+  render();
+ }
+ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){}
+}
 init();
 /* Export, highlighting, study notes and movable reading ribbon */
 let selectedRange=null,pendingImportant=null,activeInkTool='select',inkDrawing=false,lastInkPoint=null;
