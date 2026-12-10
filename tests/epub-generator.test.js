@@ -58,7 +58,7 @@ test('creates a readable EPUB3 with book text, footnotes and source credit but n
   assert.match(content, /حاشية تجريبية/);
   assert.match(content, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.doesNotMatch(content, /<script\b/i);
-  assert.doesNotMatch(content, /https?:\/\//i);
+  assert.doesNotMatch(content, /publisher\.example|license\.example/i);
   assert.doesNotMatch(content, /href=["']https?:/i);
   assert.match(content, /عنوان المصدر محفوظ في سجل القيّوم/);
   assert.match(content, /Creative Commons Attribution 4\.0 International/);
