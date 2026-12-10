@@ -235,7 +235,7 @@ menuToggle.addEventListener('click',()=>{nav.classList.toggle('open');menuToggle
 function handleSearch(q){if(!q.trim()){toast('اكتب كلمة أو عنواناً للبحث أولاً.');return}location.hash='#library';setTimeout(()=>{const input=$('#bookQuery');if(input){input.value=q;$('#catalogForm')?.requestSubmit()}else toast('تعذر فتح نموذج البحث.');},80)}
 $('#searchForm').addEventListener('submit',e=>{e.preventDefault();handleSearch($('#searchInput').value)});
 document.addEventListener('submit',async e=>{
- if(e.target?.id!=='openCorpusSearchForm')return;
+ if(e.target.id==='openCorpusSearchForm'){
  e.preventDefault();
  const query=String($('#openCorpusQuery')?.value||'').trim();
  const target=$('#openCorpusResults');
@@ -251,6 +251,7 @@ document.addEventListener('submit',async e=>{
    return '<article class="notice-strip open-corpus-result"><b>'+escapeHtml(item.title)+'</b><p>'+escapeHtml(authors||'المؤلف غير مذكور في السجل')+'</p><small>'+escapeHtml(item.category||'تصنيف غير محدد')+' · '+(item.words?Number(item.words).toLocaleString('ar')+' كلمة':'عدد الكلمات غير محدد')+' · '+(item.chapters?Number(item.chapters).toLocaleString('ar')+' قسماً':'')+'</small><p class="muted">'+(readable?'اجتاز بوابة الإتاحة المحافظة.':'النص موقوف حتى استكمال التحقق من الحقوق أو تواريخ المساهمين.')+'</p>'+(readable?'<button class="btn secondary" type="button" data-open-hindawi="'+escapeHtml(item.bookId)+'">اقرأ داخل القيّوم</button>':'<button class="btn secondary" type="button" disabled>غير متاح للقراءة حالياً</button>')+'</article>';
   }).join(''):'<div class="empty-state">لا توجد نتائج مطابقة في هذا المصدر.</div>';
  }catch(error){target.innerHTML='<div class="notice-strip warning">'+escapeHtml(error.message||'تعذر البحث في المصدر حالياً.')+'</div>'}
+ }
 });
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-open-hindawi]');
