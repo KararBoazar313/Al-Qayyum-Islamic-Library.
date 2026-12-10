@@ -308,3 +308,33 @@ test('MFA step-up accepts six-digit TOTP and sixteen-character recovery codes',(
  assert.equal(stepUpCodePattern.test('0123456789ABCDEF'),true);
  assert.equal(stepUpCodePattern.test('12AB56'),false);
 });
+
+
+test('public home statistics distinguish catalog records from verified authors, approved editions and rights-cleared public files',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ const start=s.indexOf("app.get('/api/quality/summary'");
+ const end=s.indexOf("app.get('/api/admin/quality/report'",start);
+ assert.ok(start>=0&&end>start);
+ const route=s.slice(start,end);
+ for(const token of ['AS total','AS published','AS verified_authors','AS approved_editions','AS available_files','AS approved_audio','AS approved_articles']) assert.ok(route.includes(token),'missing '+token);
+ assert.match(route,/p\.scan_status='clean'/);
+ assert.match(route,/r\.access_status='open_access'/);
+ assert.match(route,/r\.rights_status IN \('public_domain','licensed'\)/);
+ assert.match(route,/r\.decision IN \('approve_reading','approve_distribution'\)/);
+});
+
+test('public book responses omit Telegram channel names and post URLs but preserve private admin provenance',()=>{
+ const s=fs.readFileSync(path.join(root,'server/src/index.js'),'utf8');
+ const publicStart=s.indexOf("app.get('/api/catalog/works'");
+ const detailStart=s.indexOf("app.get('/api/catalog/works/:id'");
+ const privateStart=s.indexOf("app.get('/api/admin/works/:id/provenance'");
+ assert.ok(publicStart>=0&&detailStart>publicStart&&privateStart>detailStart);
+ const publicRoutes=s.slice(publicStart,privateStart);
+ assert.equal((publicRoutes.match(/SRC016/g)||[]).length,4);
+ assert.equal((publicRoutes.match(/SRC033/g)||[]).length,4);
+ assert.match(publicRoutes,/CASE WHEN[\s\S]*THEN NULL ELSE cs\.source_name END/);
+ assert.match(publicRoutes,/CASE WHEN[\s\S]*THEN NULL ELSE p\.source_record_url END/);
+ const adminRoute=s.slice(privateStart);
+ assert.match(adminRoute,/auth,admin/);
+ assert.match(adminRoute,/source_record_url/);
+});
