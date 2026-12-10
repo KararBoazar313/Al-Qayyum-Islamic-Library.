@@ -175,6 +175,8 @@ app.delete('/api/profile/avatar',auth,safe(async(req,res)=>{ready();const c=awai
 // Import complete, openly licensed Arabic books as server-generated EPUBs.
 // Text is fetched from the pinned dataset release and escaped into a fixed EPUB
 // template; no remote HTML, scripts, covers, or uploaded binaries are executed.
+const OPEN_ARABIC_BOOKS_PINNED_REVISION='39876c0e7f28c2d16887c7c139800e0df9f87263';
+let openArabicBooksRevisionCheckedAt=0;
 app.post('/api/admin/import/open-arabic-books',auth,ownerOnly,safe(async(req,res)=>{
  ready();
  if(process.env.NODE_ENV==='production'&&!durableStorage)return res.status(503).json({error:'durable_private_storage_not_configured'});
@@ -182,19 +184,26 @@ app.post('/api/admin/import/open-arabic-books',auth,ownerOnly,safe(async(req,res
   offset:z.coerce.number().int().min(0).max(1544).default(0),
   limit:z.coerce.number().int().min(1).max(5).default(5)
  }).parse(req.body||{});
+ if(Date.now()-openArabicBooksRevisionCheckedAt>5*60*1000){
+  const revisionResponse=await fetch('https://huggingface.co/api/datasets/Bayanat-Labs/open-arabic-books',{headers:{'User-Agent':'QayyumLibrary/1.0 (open text import; CC BY 4.0)'},signal:AbortSignal.timeout(30000)});
+  if(!revisionResponse.ok)throw Object.assign(new Error('open_arabic_books_revision_check_http_'+revisionResponse.status),{status:502});
+  const revisionInfo=await revisionResponse.json();
+  if(revisionInfo.sha!==OPEN_ARABIC_BOOKS_PINNED_REVISION)throw Object.assign(new Error('open_arabic_books_source_revision_changed; refusing to import unreviewed content'),{status:409});
+  openArabicBooksRevisionCheckedAt=Date.now();
+ }
  const datasetUrl=new URL('https://datasets-server.huggingface.co/rows');
  datasetUrl.searchParams.set('dataset','Bayanat-Labs/open-arabic-books');
  datasetUrl.searchParams.set('config','books');
  datasetUrl.searchParams.set('split','train');
  datasetUrl.searchParams.set('offset',String(v.offset));
  datasetUrl.searchParams.set('length',String(v.limit));
- datasetUrl.searchParams.set('revision','39876c0e7f28c2d16887c7c139800e0df9f87263');
  const response=await fetch(datasetUrl,{headers:{'User-Agent':'QayyumLibrary/1.0 (open text import; CC BY 4.0)'},signal:AbortSignal.timeout(60000)});
  if(!response.ok)throw Object.assign(new Error('open_arabic_books_source_http_'+response.status),{status:502});
  const page=await response.json();
  if(!Array.isArray(page.rows))throw Object.assign(new Error('open_arabic_books_source_rows_unavailable'),{status:502});
  const rows=page.rows.map(x=>x&&x.row?x.row:null).filter(Boolean);
- const totalRows=Number(page.num_rows_total||1545);
+ const totalRows=Number(page.num_rows_total||0);
+ if(page.partial===true||totalRows!==1545)throw Object.assign(new Error('open_arabic_books_row_count_or_completeness_changed'),{status:409});
  if(rows.length===0)return res.json({offset:v.offset,nextOffset:v.offset,totalRows,imported:0,skipped:0,complete:true,items:[]});
 
  const sourceResult=await pool.query(
