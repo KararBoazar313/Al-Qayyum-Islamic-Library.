@@ -115,7 +115,7 @@ test('Wikisource permits only classified public-domain core non-poetry works und
 test('Tanzil verse parser preserves source verse bytes and validates the surah sequence', () => {
   const verseOne = 'ٱلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ';
   const verseTwo = 'الرَّحْمَٰنِ الرَّحِيمِ';
-  const raw = '1|1|' + verseOne + '\\n1|2|' + verseTwo + '\\n2|1|قُلْ هُوَ اللَّهُ أَحَدٌ';
+  const raw = '1|1|' + verseOne + '\n1|2|' + verseTwo + '\n2|1|قُلْ هُوَ اللَّهُ أَحَدٌ';
   const parsed = parseTanzilText(raw, { expectedAyahCount: 3, expectedSurahCount: 2 });
   assert.equal(parsed.length, 3);
   assert.equal(parsed[0].text, verseOne);
