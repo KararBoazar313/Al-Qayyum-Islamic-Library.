@@ -248,23 +248,23 @@ export function parseTanzilMetadata(xml) {
 }
 
 async function loadTanzilCorpus() {
-  const form = new URLSearchParams({
+  const textUrl = new URL(TANZIL_DOWNLOAD_URL);
+  for (const [key, value] of Object.entries({
     quranType: 'uthmani',
     outType: 'txt-2',
     marks: 'true',
     sajdah: 'true',
+    rub: 'true',
     tatweel: 'true',
     agree: 'true'
-  });
+  })) textUrl.searchParams.set(key, value);
+
   const [textResponse, metadataResponse] = await Promise.all([
-    fetch(TANZIL_DOWNLOAD_URL, {
-      method: 'POST',
+    fetch(textUrl, {
       headers: {
-        'content-type': 'application/x-www-form-urlencoded',
-        accept: 'text/plain',
+        accept: 'text/plain,text/*;q=0.9,*/*;q=0.1',
         'user-agent': 'Al-Qayyum-Library/1.0 (+https://tanzil.net)'
       },
-      body: form.toString(),
       signal: AbortSignal.timeout(60_000)
     }),
     fetch(TANZIL_METADATA_URL, {
