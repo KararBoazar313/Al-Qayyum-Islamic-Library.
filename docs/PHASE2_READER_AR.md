@@ -52,3 +52,22 @@
 - مصادر البيانات:
   - https://huggingface.co/datasets/Bayanat-Labs/open-arabic-books
   - https://huggingface.co/datasets/Bayanat-Labs/arabic-wikisource-pd
+
+
+## قارئ القرآن الكريم — Tanzil
+
+- مصدر النص: Tanzil Project، إصدار النص 1.1 (Uthmani).
+- يجلب الخادم النص من تنزيل Tanzil الرسمي عبر POST بالإعداد `quranType=uthmani` و`outType=txt-2` مع العلامات المطلوبة وشروط الاستخدام.
+- يجلب فهرس السور من `quran-data.xml` الرسمي.
+- يتحقق من 114 سورة و6,236 آية ومن تتابع أرقام السور والآيات، ثم يطابق عدد الآيات لكل سورة مع بيانات Tanzil قبل إتاحة النص.
+- لا يُعدّل النص أو يطبّعه أو يصحح تشكيله؛ يُعرض كما وصل، مع رقم الآية في عنصر منفصل لا يغيّر نص الآية.
+- يدعم اختيار السورة والبحث الحرفي في النص، ويعرض رابط المصدر وسجل التحديثات وإشعار الترخيص.
+- الرخصة: Creative Commons Attribution 3.0 وفق شروط Tanzil: النسخ والتوزيع الحرفي مسموحان، ولا يُسمح بتغيير النص؛ يجب إبقاء نسبة Tanzil ورابطه وإشعار الحقوق.
+- لا تشمل الإضافة ترجمة أو تفسيراً، ولا تعني إنشاء نسخة PDF/EPUB أو إدخال النص في قاعدة بيانات الأعمال.
+- التحقق الحي من اتصال Railway بخوادم Tanzil ما زال مطلوباً بعد النشر؛ اختبارات CI تتحقق من المحللات وتكامل الواجهة والمسارات، لكنها لا تستبدل التحقق الحي النهائي.
+
+المصدر والترخيص:
+- https://tanzil.net/
+- https://tanzil.net/docs/Text_License
+- https://tanzil.net/docs/text_updates
+- https://tanzil.net/res/text/metadata/quran-data.xml
