@@ -2,12 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isHindawiTextReadable, isWikisourceTextReadable } from '../server/src/open-corpus.js';
 
-test('allows an Arabic translation only when its translation is explicitly covered', () => {
+test('allows an explicitly covered translation only when its original author is verified public domain', () => {
+  assert.equal(isHindawiTextReadable({
+    original_text_status: 'public-domain',
+    is_translation: true,
+    translation_covered: true,
+    credits: [
+      { role: 'author', name: 'Author', death_year: 1946 },
+      { role: 'translator', name: 'Translator', death_year: null }
+    ]
+  }), true);
   assert.equal(isHindawiTextReadable({
     original_text_status: 'public-domain',
     translation_covered: true,
-    credits: [{ role: 'translator', name: 'مترجم معاصر', death_year: null }]
-  }), true);
+    credits: [
+      { role: 'author', name: 'Author', death_year: null },
+      { role: 'translator', name: 'Translator', death_year: null }
+    ]
+  }), false);
+  assert.equal(isHindawiTextReadable({
+    original_text_status: 'public-domain',
+    translation_covered: true,
+    credits: [{ role: 'translator', name: 'Translator', death_year: null }]
+  }), false);
 });
 
 test('allows CC BY 3.0 text', () => {
