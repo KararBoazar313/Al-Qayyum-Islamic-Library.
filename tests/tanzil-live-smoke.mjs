@@ -5,24 +5,23 @@ import {
 } from '../server/src/open-corpus.js';
 
 const timeout = (ms) => AbortSignal.timeout(ms);
-const form = new URLSearchParams({
+const textUrl = new URL('https://tanzil.net/pub/download/index.php');
+for (const [key, value] of Object.entries({
   quranType: 'uthmani',
   outType: 'txt-2',
   marks: 'true',
   sajdah: 'true',
+  rub: 'true',
   tatweel: 'true',
   agree: 'true'
-});
+})) textUrl.searchParams.set(key, value);
 
 const [textResponse, metadataResponse] = await Promise.all([
-  fetch('https://tanzil.net/pub/download/index.php', {
-    method: 'POST',
+  fetch(textUrl, {
     headers: {
-      'content-type': 'application/x-www-form-urlencoded',
-      accept: 'text/plain',
+      accept: 'text/plain,text/*;q=0.9,*/*;q=0.1',
       'user-agent': 'Al-Qayyum-Library-CI/1.0 (+https://tanzil.net)'
     },
-    body: form.toString(),
     signal: timeout(60_000)
   }),
   fetch('https://tanzil.net/res/text/metadata/quran-data.xml', {
