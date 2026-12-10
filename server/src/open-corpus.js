@@ -175,7 +175,7 @@ async function fetchHindawiRow(config, bookId) {
   return result.rows[0]?.row || null;
 }
 
-export function parseTanzilText(rawText) {
+export function parseTanzilText(rawText, { expectedAyahCount = 6236, expectedSurahCount = 114 } = {}) {
   if (typeof rawText !== 'string') throw new TypeError('Tanzil text response must be UTF-8 text');
   const ayahs = [];
   let previousSurah = 0;
@@ -207,8 +207,8 @@ export function parseTanzilText(rawText) {
     previousAyah = ayah;
   }
 
-  if (ayahs.length !== 6236 || previousSurah !== 114) {
-    const error = new Error('Tanzil corpus did not contain exactly 6,236 verses across 114 surahs');
+  if (ayahs.length !== expectedAyahCount || previousSurah !== expectedSurahCount) {
+    const error = new Error('Tanzil corpus did not contain the expected number of verses and surahs');
     error.status = 503;
     throw error;
   }
