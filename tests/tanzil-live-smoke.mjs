@@ -41,7 +41,22 @@ const [rawText, rawMetadata] = await Promise.all([
   metadataResponse.text()
 ]);
 
-const ayahs = parseTanzilText(rawText);
+let ayahs;
+try {
+  ayahs = parseTanzilText(rawText);
+} catch (error) {
+  console.error(JSON.stringify({
+    requestedUrl: textUrl.toString(),
+    responseUrl: textResponse.url,
+    contentType: textResponse.headers.get('content-type'),
+    contentDisposition: textResponse.headers.get('content-disposition'),
+    bytes: Buffer.byteLength(rawText, 'utf8'),
+    firstLines: rawText.split(/\\r?\\n/).slice(0, 5),
+    lastLines: rawText.split(/\\r?\\n/).slice(-5),
+    parseError: error.message
+  }, null, 2));
+  throw error;
+}
 const surahs = parseTanzilMetadata(rawMetadata);
 const counts = new Map();
 for (const ayah of ayahs) counts.set(ayah.surah, (counts.get(ayah.surah) || 0) + 1);
