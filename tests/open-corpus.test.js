@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isHindawiTextReadable, isWikisourceTextReadable } from '../server/src/open-corpus.js';
+import { isHindawiTextReadable, isWikisourceTextReadable, parseTanzilText, parseTanzilMetadata } from '../server/src/open-corpus.js';
 
 test('allows an explicitly covered translation only when its original author is verified public domain', () => {
   assert.equal(isHindawiTextReadable({
@@ -110,4 +110,30 @@ test('Wikisource permits only classified public-domain core non-poetry works und
     genre: 'hadith',
     source_license: 'CC BY-SA 4.0'
   }), false);
+});
+
+test('Tanzil verse parser preserves source verse bytes and validates the surah sequence', () => {
+  const verseOne = 'ٱلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ';
+  const verseTwo = 'الرَّحْمَٰنِ الرَّحِيمِ';
+  const raw = '1|1|' + verseOne + '\\n1|2|' + verseTwo + '\\n2|1|قُلْ هُوَ اللَّهُ أَحَدٌ';
+  const parsed = parseTanzilText(raw, { expectedAyahCount: 3, expectedSurahCount: 2 });
+  assert.equal(parsed.length, 3);
+  assert.equal(parsed[0].text, verseOne);
+  assert.equal(parsed[1].text, verseTwo);
+  assert.equal(parsed[2].surah, 2);
+  assert.equal(parsed[2].number, 1);
+  assert.throws(() => parseTanzilText('1|1|آية\\n1|3|قفز', { expectedAyahCount: 2, expectedSurahCount: 1 }));
+});
+
+test('Tanzil metadata parser reads all 114 surahs and their original Arabic labels', () => {
+  const xml = '<quran><suras>' + Array.from({ length: 114 }, (_, index) => {
+    const number = index + 1;
+    return '<sura index="' + number + '" ayas="' + (number === 1 ? 7 : 1) + '" name="سورة ' + number + '" tname="Surah ' + number + '" ename="Chapter ' + number + '" type="Meccan" order="' + number + '" rukus="1" />';
+  }).join('') + '</suras></quran>';
+  const parsed = parseTanzilMetadata(xml);
+  assert.equal(parsed.length, 114);
+  assert.equal(parsed[0].nameArabic, 'سورة 1');
+  assert.equal(parsed[0].ayahCount, 7);
+  assert.equal(parsed[113].number, 114);
+  assert.equal(parsed[113].nameEnglish, 'Chapter 114');
 });
