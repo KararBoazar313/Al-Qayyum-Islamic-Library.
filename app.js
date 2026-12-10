@@ -44,6 +44,12 @@ function renderReader(){return `<div class="page-shell">
   <div id="openCorpusResults" aria-live="polite"><div class="empty-state">اكتب عبارة البحث لعرض الكتب المتاحة من المصدر المفتوح.</div></div>
   <p class="muted">المصدر: Bayanat Labs · Open Arabic Books · مع إظهار إسناد كل كتاب وبيان الترخيص الخاص به.</p>
  </div></section>
+ <section class="paper-card"><h2>نصوص تراثية مفتوحة من ويكي مصدر</h2><div class="card-body">
+  <p class="muted">ابحث في مجموعة works-pd-core. تُستبعد القصائد من قارئ الكتب، وتُعرض الأعمال التي يثبت سجل المصدر أنها ضمن قاعدة الملكية العامة مع رخصة CC BY-SA 4.0. لا يُستنتج مذهب المؤلف أو الكتاب من الاسم وحده.</p>
+  <form id="wikisourceSearchForm"><div class="field"><label for="wikisourceQuery">عنوان العمل أو المؤلف أو عبارة من النص</label><input id="wikisourceQuery" type="search" minlength="2" maxlength="100" placeholder="مثال: صحيح البخاري أو سنن ابن ماجة"></div><div class="toolbar"><button class="btn" type="submit">ابحث في التراث المفتوح</button></div></form>
+  <div id="wikisourceResults" aria-live="polite"><div class="empty-state">اكتب عنواناً أو عبارة لعرض النصوص التراثية المتاحة.</div></div>
+  <p class="muted">المصدر: Arabic Wikisource Public-Domain Works · CC BY-SA 4.0.</p>
+ </div></section>
  <div class="notice-strip">قارئ مكتبة القيّوم يدعم النصوص المسموح بعرضها، وملفات PDF وEPUB المعتمدة أو الملفات المحلية للتجربة. لا يُتجاوز فحص الملفات أو الحقوق.</div>
  <section class="paper-card"><h2>فتح ملف PDF أو EPUB</h2><div class="card-body"><div class="field"><label for="readerLibraryUrl">رابط ملف الكتاب المستضاف ضمن القيّوم</label><input id="readerLibraryUrl" type="url" placeholder="/library-files/book.pdf أو رابط خادم القيّوم"></div><div class="toolbar"><button class="btn" type="button" data-action="reader-open-url">فتح داخل القيّوم</button><span class="muted">يُقبل رابط من نفس الموقع أو من خادم القيّوم المضبوط فقط.</span></div><hr><div class="field"><label for="readerFile">أو افتح ملفاً من جهازك للتجربة</label><input id="readerFile" type="file" accept="application/pdf,.pdf,application/epub+zip,.epub"></div><p class="muted">الملف المحلي لا يُرفع تلقائياً.</p><div class="toolbar"><button class="btn secondary" data-action="reader-prev">السابق</button><button class="btn secondary" data-action="reader-next">التالي</button><button class="btn secondary" data-action="reader-zoom-in">تكبير +</button><button class="btn secondary" data-action="reader-zoom-out">تصغير −</button><button class="btn secondary" data-action="reader-night">الوضع الليلي</button><button class="btn secondary" data-action="reader-bookmark">إضافة علامة</button><button class="btn secondary" data-action="reader-note">ملاحظة على الموضع</button></div><div class="field" style="max-width:220px;margin-top:12px"><label>رقم الصفحة</label><input type="number" min="1" value="1" id="readerPage"></div><div id="readerStatus" class="muted" aria-live="polite">لم يتم فتح كتاب بعد.</div><button class="btn" type="button" data-action="reader-upload">إرسال نسخة إلى حجر المراجعة (يتطلب الدخول)</button></div></section>
  <div class="paper-card" id="readerCanvas"><h2>قارئ مكتبة القيّوم</h2><div class="card-body" id="readerContent"><div class="empty-state">اختر كتاباً من مجموعة النصوص المفتوحة أو افتح نسخة معتمدة.</div></div></div>
@@ -65,6 +71,33 @@ async function openHindawiBook(bookId){
  }catch(error){
   box.innerHTML='<div class="notice-strip warning">'+escapeHtml(error.message||'تعذر جلب النص.')+'</div>';
   if(status)status.textContent='تعذر فتح الكتاب.';
+  throw error;
+ }
+}
+
+
+async function openWikisourceWork(workId,offset=0){
+ const box=$('#readerContent'),status=$('#readerStatus');
+ if(!box)return;
+ box.innerHTML='<div class="empty-state">جارٍ تحميل مقطع من العمل التراثي…</div>';
+ if(status)status.textContent='جارٍ فحص سجل المصدر وتجهيز النص…';
+ try{
+  const params=new URLSearchParams({offset:String(Math.max(0,Number(offset)||0))});
+  const data=await apiRequest('/api/open-corpus/wikisource/works/'+encodeURIComponent(workId)+'?'+params);
+  const title=escapeHtml(data.title||'عمل تراثي');
+  const chapterNames=Array.isArray(data.chapters)?data.chapters.slice(0,80).filter(x=>x.title).map(x=>'<li>'+escapeHtml(x.title)+'</li>').join(''):'';
+  const chaptersHtml=chapterNames?'<details><summary>فهرس الأبواب والفصول</summary><ol>'+chapterNames+'</ol></details>':'';
+  const sourceLink=data.sourceUrl?'<a href="'+escapeHtml(data.sourceUrl)+'" target="_blank" rel="noopener noreferrer">صفحة العمل الأصلية</a>':'';
+  const rightsHtml='<details class="open-corpus-rights" open><summary>المصدر والترخيص والإسناد</summary><p>'+escapeHtml(data.attribution||'')+'</p><p>'+escapeHtml(data.rightsNote||'')+'</p><p>'+escapeHtml(data.license||'CC BY-SA 4.0')+' · <a href="'+escapeHtml(data.sourceLicenseUrl||'https://creativecommons.org/licenses/by-sa/4.0/')+'" target="_blank" rel="noopener noreferrer">نص الرخصة</a></p><p>'+sourceLink+' · <a href="'+escapeHtml(data.sourceDatasetUrl||'https://huggingface.co/datasets/Bayanat-Labs/arabic-wikisource-pd')+'" target="_blank" rel="noopener noreferrer">صفحة مجموعة البيانات</a></p></details>';
+  const previous=data.hasPrevious?'<button class="btn secondary" type="button" data-wikisource-id="'+escapeHtml(data.bookId)+'" data-wikisource-offset="'+Math.max(0,data.offset-data.chunkLength)+'">المقطع السابق</button>':'';
+  const next=data.hasNext?'<button class="btn secondary" type="button" data-wikisource-id="'+escapeHtml(data.bookId)+'" data-wikisource-offset="'+(data.offset+data.chunkLength)+'">المقطع التالي</button>':'';
+  const part=Math.floor(data.offset/data.chunkLength)+1;
+  box.innerHTML='<article class="open-corpus-reader" dir="rtl"><h2>'+title+'</h2><p class="muted">'+escapeHtml(data.author||'')+' · '+escapeHtml(data.genre||'')+' · المقطع '+part+'</p>'+chaptersHtml+'<div class="open-corpus-fulltext" style="white-space:pre-wrap;line-height:2.05;overflow-wrap:anywhere;font-family:inherit">'+escapeHtml(data.text||'')+'</div><div class="toolbar">'+previous+next+'</div>'+rightsHtml+'</article>';
+  if(status)status.textContent=(data.title||'العمل التراثي')+' · '+Number(data.words||0).toLocaleString('ar')+' كلمة · '+part+' من المقاطع';
+  $('#readerCanvas')?.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(error){
+  box.innerHTML='<div class="notice-strip warning">'+escapeHtml(error.message||'تعذر تحميل النص.')+'</div>';
+  if(status)status.textContent='تعذر فتح العمل التراثي.';
   throw error;
  }
 }
@@ -253,11 +286,39 @@ document.addEventListener('submit',async e=>{
  }catch(error){target.innerHTML='<div class="notice-strip warning">'+escapeHtml(error.message||'تعذر البحث في المصدر حالياً.')+'</div>'}
  }
 });
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='wikisourceSearchForm'){
+  e.preventDefault();
+  const query=String($('#wikisourceQuery')?.value||'').trim();
+  const target=$('#wikisourceResults');
+  if(!target)return;
+  if(query.length<2){target.innerHTML='<div class="empty-state">اكتب كلمتين على الأقل للبحث.</div>';return}
+  target.innerHTML='<div class="empty-state">جارٍ البحث في مصادر التراث…</div>';
+  try{
+   const result=await apiRequest('/api/open-corpus/wikisource/search?'+new URLSearchParams({q:query}));
+   const items=Array.isArray(result.items)?result.items:[];
+   target.innerHTML=items.length?items.map(item=>{
+    const readable=item.readable===true;
+    return '<article class="notice-strip open-corpus-result"><b>'+escapeHtml(item.title)+'</b><p>'+escapeHtml(item.author||'غير منسوب في سجل المصدر')+'</p><small>'+escapeHtml(item.genre||'نوع غير محدد')+' · '+(item.words?Number(item.words).toLocaleString('ar')+' كلمة':'عدد الكلمات غير محدد')+' · '+escapeHtml(item.license||'ترخيص غير محدد')+'</small><p class="muted">'+(readable?'اجتاز قاعدة المصدر وحقوق الإتاحة.':'بقي النص محجوباً لعدم كفاية بيانات الحقوق أو نوع العمل.')+'</p>'+(readable?'<button class="btn secondary" type="button" data-open-wikisource="'+escapeHtml(item.bookId)+'">اقرأ داخل القيّوم</button>':'<button class="btn secondary" type="button" disabled>غير متاح للقراءة حالياً</button>')+'</article>';
+   }).join(''):'<div class="empty-state">لا توجد نتائج غير شعرية مطابقة؛ جرّب عنوان كتاب تراثي أو اسم مؤلف.</div>';
+  }catch(error){target.innerHTML='<div class="notice-strip warning">'+escapeHtml(error.message||'تعذر البحث في مصدر التراث.')+'</div>'}
+ }
+});
+
 document.addEventListener('click',e=>{
+ const previous=e.target.closest('[data-wikisource-offset]');
+ if(previous){
+  openWikisourceWork(previous.getAttribute('data-wikisource-id'),Number(previous.getAttribute('data-wikisource-offset')||0)).catch(error=>toast(error.message||'تعذر تحميل مقطع الكتاب.'));
+  return;
+ }
+ const selected=e.target.closest('[data-open-wikisource]');
+ if(selected){
+  openWikisourceWork(selected.getAttribute('data-open-wikisource'),0).catch(error=>toast(error.message||'تعذر فتح العمل.'));
+  return;
+ }
  const button=e.target.closest('[data-open-hindawi]');
  if(!button)return;
- const bookId=button.getAttribute('data-open-hindawi');
- openHindawiBook(bookId).catch(error=>toast(error.message||'تعذر فتح الكتاب.'));
+ openHindawiBook(button.getAttribute('data-open-hindawi')).catch(error=>toast(error.message||'تعذر فتح الكتاب.'));
 });
 
 $('#languageButton').addEventListener('click',()=>$('#languageDialog').showModal());
