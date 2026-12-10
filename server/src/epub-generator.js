@@ -122,12 +122,29 @@ function createBookEpub(book) {
       footnotes.map((note) => '<li><span>' + escapeXml(note.marker || '') + '</span> ' + escapeXml(note.text || '') + '</li>').join('') +
       '</ol></section>'
     : '';
+  const creditedPeople = Array.isArray(book.credits)
+    ? book.credits.filter((item) => item && item.name).map((item) => {
+        const role = item.role_ar || item.role || 'مساهمة';
+        return role + ': ' + item.name;
+      })
+    : [];
+  const stripExternalUrls = (value) => String(value ?? '')
+    .replace(/https?:\\/\\/[^\\s)<>]+/gi, '[عنوان المصدر محفوظ في سجل القيّوم]')
+    .replace(/www\\.[^\\s)<>]+/gi, '[عنوان المصدر محفوظ في سجل القيّوم]')
+    .trim();
   const licenseDetails = [
-    book.rights_statement || '',
-    book.license_quote || '',
-    book.license_page || '',
-    book.attribution || ''
-  ].filter(Boolean).join('\n\n');
+    'المؤلفون والناشرون والمحققون والمترجمون كما وردوا في بيانات النسخة:',
+    creditedPeople.join('؛ ') || authors.join('؛ '),
+    'الناشر: مؤسسة هنداوي.',
+    'المجموعة: Bayanat Labs، Open Arabic Books، الإصدار 0.1.0.',
+    'المصدر السابق للنص: Andreas Hallberg، The Arabic E-Book Corpus، الإصدار 1، جامعة غوتنبرغ، 2024؛ DOI: 10.5878/7rbh-gy93.',
+    'معالجة النص وفصل الفصول والحواشي: Bayanat Labs.',
+    'بيان الحقوق كما ورد في بيانات الكتاب:',
+    stripExternalUrls(book.rights_statement),
+    stripExternalUrls(book.license_quote),
+    stripExternalUrls(book.license_page),
+    'رخصة قاعدة البيانات: Creative Commons Attribution 4.0 International (CC BY 4.0).'
+  ].filter(Boolean).join('\\n\\n');
   const licenseHtml = plainParagraphs(licenseDetails);
   const xhtml = `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
@@ -165,7 +182,7 @@ ${footnotes.length ? '<li><a href="content.xhtml#footnotes">الحواشي</a></
 <dc:language>ar</dc:language>
 ${authors.map((name) => '<dc:creator>' + escapeXml(name) + '</dc:creator>').join('')}
 <dc:publisher>مكتبة القيّوم · استيراد نص عربي مفتوح</dc:publisher>
-<dc:description>${escapeXml(book.attribution || book.rights_statement || 'كتاب عربي ضمن مجموعة Open Arabic Books.')}</dc:description>
+<dc:description>${escapeXml('نص عربي كامل من إصدار Open Arabic Books؛ بيانات الإسناد والحقوق محفوظة داخل هذا الكتاب وسجل مكتبة القيّوم.')}</dc:description>
 <dc:rights>CC BY 4.0 dataset; راجع بيان الحقوق الخاص بهذا الكتاب داخل قسم بيانات المصدر.</dc:rights>
 </metadata>
 <manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/></manifest>
