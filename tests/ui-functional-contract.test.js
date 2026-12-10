@@ -7,6 +7,7 @@ const root = path.resolve(import.meta.dirname || '.', '..');
 const ui = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const serverRoot = fs.existsSync(path.join(root, 'server/src/index.js')) ? path.join(root, 'server') : root;
 const api = fs.readFileSync(path.join(serverRoot, 'src/index.js'), 'utf8');
+const openCorpusApi = fs.readFileSync(path.join(serverRoot, 'src/open-corpus.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const hadithSchema = fs.readFileSync(path.join(root, 'database/023_hadith_rijal_api.sql'), 'utf8');
@@ -94,8 +95,14 @@ test('frontend assets are wired and the browser bundle parses before deployment'
 });
 
 test('every direct frontend API request resolves to a declared backend route', () => {
-  const routes = [...api.matchAll(/app\.(?:get|post|put|patch|delete)\(['"]([^'"]+)['"]/g)]
+  const appRoutes = [...api.matchAll(/app\.(?:get|post|put|patch|delete)\(['"]([^'"]+)['"]/g)]
     .map(m => m[1].replace(/\/$/, '').split('?')[0]);
+  const openCorpusMount = "app.use('/api/open-corpus', createOpenCorpusRouter());";
+  const mountedOpenCorpusRoutes = api.includes(openCorpusMount)
+    ? [...openCorpusApi.matchAll(/router\.(?:get|post|put|patch|delete)\(['"]([^'"]+)['"]/g)]
+      .map(m => ('/api/open-corpus' + m[1]).replace(/\/$/, '').split('?')[0])
+    : [];
+  const routes = [...appRoutes, ...mountedOpenCorpusRoutes];
   const requests = [...ui.matchAll(/apiRequest\(['"]([^'"]+)['"]/g)]
     .map(m => m[1])
     .filter(p => !p.includes('$' + '{') && !p.endsWith('/'))
