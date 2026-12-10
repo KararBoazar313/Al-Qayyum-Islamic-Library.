@@ -87,6 +87,8 @@ jobs:
         run: |
           npx --prefix server playwright install --with-deps chromium
           npm test --prefix server
+      - name: Verify live Tanzil Quran source and verse counts
+        run: node tests/tanzil-live-smoke.mjs
       - name: Run public author visibility HTTP integration test
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/qayyum_test
