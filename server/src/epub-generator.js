@@ -129,8 +129,8 @@ function createBookEpub(book) {
       })
     : [];
   const stripExternalUrls = (value) => String(value ?? '')
-    .replace(/https?:\\/\\/[^\\s)<>]+/gi, '[عنوان المصدر محفوظ في سجل القيّوم]')
-    .replace(/www\\.[^\\s)<>]+/gi, '[عنوان المصدر محفوظ في سجل القيّوم]')
+    .replace(/https?:\/\/[^\s)<>]+/gi, '[عنوان المصدر محفوظ في سجل القيّوم]')
+    .replace(/www\.[^\s)<>]+/gi, '[عنوان المصدر محفوظ في سجل القيّوم]')
     .trim();
   const licenseDetails = [
     'المؤلفون والناشرون والمحققون والمترجمون كما وردوا في بيانات النسخة:',
@@ -144,7 +144,7 @@ function createBookEpub(book) {
     stripExternalUrls(book.license_quote),
     stripExternalUrls(book.license_page),
     'رخصة قاعدة البيانات: Creative Commons Attribution 4.0 International (CC BY 4.0).'
-  ].filter(Boolean).join('\\n\\n');
+  ].filter(Boolean).join('\n\n');
   const licenseHtml = plainParagraphs(licenseDetails);
   const xhtml = `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
