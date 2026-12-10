@@ -34,18 +34,27 @@ async function requestDatasetViewer(endpoint, params) {
 export function isHindawiTextReadable(record) {
   if (!record || typeof record !== 'object') return false;
   const status = String(record.original_text_status || '').trim().toLowerCase();
-  if (record.translation_covered === true) return true;
   if (status === 'cc-by-3.0') return true;
   if (status !== 'public-domain') return false;
 
-  // Use a conservative 1955 death-year cut-off for life+70 jurisdictions.
-  // Unknown dates are held back rather than treated as public domain.
   const credits = Array.isArray(record.credits) ? record.credits : [];
-  return credits.length > 0 && credits.every(person => {
+  if (!credits.length) return false;
+  const roleOf = person => String(person?.role || person?.role_ar || '').trim().toLowerCase();
+  const hasDeathYearByCutoff = person => {
     const rawDeathYear = person?.death_year;
     if (rawDeathYear === null || rawDeathYear === undefined || String(rawDeathYear).trim() === '') return false;
     const deathYear = Number(rawDeathYear);
     return Number.isInteger(deathYear) && deathYear <= 1955;
+  };
+  const authorCredits = credits.filter(person => /author|original|مؤلف|مصنف/.test(roleOf(person)));
+  if (!authorCredits.length || !authorCredits.every(hasDeathYearByCutoff)) return false;
+
+  // A translator's date may be unknown only when the dataset records an explicit
+  // CC BY translation grant. Other credited contributors still need dated status.
+  return credits.every(person => {
+    const role = roleOf(person);
+    const isCoveredTranslator = record.translation_covered === true && /translator|مترجم/.test(role);
+    return isCoveredTranslator || hasDeathYearByCutoff(person);
   });
 }
 
