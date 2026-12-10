@@ -33,12 +33,12 @@ test('creates a readable EPUB3 with book text, footnotes and source credit but n
       { role: 'translator', role_ar: 'ترجمة', name: 'مترجم تجريبي' }
     ],
     front_matter: 'مقدمة قصيرة.',
-    text_raw: 'النص الكامل للكتاب.\\n\\nفقرة ثانية بها <script>alert(1)</script> لا يجوز تنفيذها.',
+    text_raw: 'النص الكامل للكتاب.\n\nفقرة ثانية بها <script>alert(1)</script> لا يجوز تنفيذها.',
     footnotes: [{ marker: '1', text: 'حاشية تجريبية' }],
     rights_statement: 'بيان حقوق هذا الكتاب. https://publisher.example/book',
     license_quote: 'نص الترخيص: CC BY 4.0. https://license.example/terms',
     license_page: 'https://publisher.example/colophon',
-    attribution: 'رابط المصدر https://publisher.example/book',
+    attribution: 'رابط المصدر https://publisher.example/book'
   };
 
   const result = createBookEpub(book);
@@ -57,11 +57,11 @@ test('creates a readable EPUB3 with book text, footnotes and source credit but n
   assert.match(content, /النص الكامل للكتاب/);
   assert.match(content, /حاشية تجريبية/);
   assert.match(content, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-  assert.doesNotMatch(content, /<script\\b/i);
-  assert.doesNotMatch(content, /https?:\\/\\//i);
+  assert.doesNotMatch(content, /<script\b/i);
+  assert.doesNotMatch(content, /https?:\/\//i);
   assert.doesNotMatch(content, /href=["']https?:/i);
   assert.match(content, /عنوان المصدر محفوظ في سجل القيّوم/);
-  assert.match(content, /Creative Commons Attribution 4\\.0 International/);
+  assert.match(content, /Creative Commons Attribution 4\.0 International/);
 });
 
 test('rejects a catalogue row without the complete book text', () => {
