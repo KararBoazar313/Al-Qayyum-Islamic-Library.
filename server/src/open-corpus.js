@@ -184,6 +184,9 @@ export function parseTanzilText(rawText, { expectedAyahCount = 6236, expectedSur
   for (const [lineIndex, originalLine] of rawText.split(/[\r\n\u2028\u2029]+/u).entries()) {
     const line = originalLine.replace(/^\uFEFF/u, '');
     if (!line.trim()) continue;
+    // Tanzil appends its mandatory copyright block after the complete verse list.
+    // Keep rejecting comment-like lines before all expected verses are present.
+    if (line.startsWith('#') && ayahs.length === expectedAyahCount) continue;
     const first = line.indexOf('|');
     const second = first < 0 ? -1 : line.indexOf('|', first + 1);
     if (first < 1 || second < 0) {
