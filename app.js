@@ -56,8 +56,19 @@ function renderReader(){return `<div class="page-shell">
   <form id="tanzilQuranSearchForm"><div class="field"><label for="tanzilQuranQuery">بحث حرفي في آيات القرآن</label><input id="tanzilQuranQuery" type="search" minlength="2" maxlength="100" placeholder="اكتب كلمة أو عبارة كما تظهر في النص العثماني"></div><div class="toolbar"><button class="btn secondary" type="submit">ابحث في الآيات</button></div></form>
   <div id="tanzilQuranStatus" class="muted" aria-live="polite">يُحمّل فهرس السور عند فتح صفحة القارئ.</div>
   <div id="tanzilQuranSearchResults" aria-live="polite"></div>
-  <p class="muted">الترخيص: Creative Commons Attribution 3.0. يُحفظ نص Tanzil كما هو، ولا يُسمح بتعديل النص. <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil</a> · <a href="https://tanzil.net/docs/Text_License" target="_blank" rel="noopener noreferrer">شروط النص</a> · <a href="https://tanzil.net/docs/text_updates" target="_blank" rel="noopener noreferrer">تحديثات النص</a>.</p>
- </div></section>
+  <details class="open-corpus-rights" open><summary>إشعار حقوق Tanzil الكامل وشروط الاستخدام</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">Tanzil Quran Text
+Copyright (C) 2007-2021 Tanzil Project
+License: Creative Commons Attribution 3.0
+
+This copy of the Quran text is carefully produced, highly verified and continuously monitored by a group of specialists in Tanzil Project.
+
+TERMS OF USE:
+
+- Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED.
+- This Quran text can be used in any website or application, provided that its source (Tanzil Project) is clearly indicated, and a link is made to tanzil.net to enable users to keep track of changes.
+- This copyright notice shall be included in all verbatim copies of the text, and shall be reproduced appropriately in all files derived from or containing substantial portion of this text.
+
+Please check updates at: http://tanzil.net/updates/</pre><p class="muted">المصدر: <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil Project</a> · <a href="https://tanzil.net/docs/Text_License" target="_blank" rel="noopener noreferrer">شروط النص</a> · <a href="https://tanzil.net/docs/text_updates" target="_blank" rel="noopener noreferrer">تحديثات النص</a>.</p></details> </div></section>
  <div class="notice-strip">قارئ مكتبة القيّوم يدعم النصوص المسموح بعرضها، وملفات PDF وEPUB المعتمدة أو الملفات المحلية للتجربة. لا يُتجاوز فحص الملفات أو الحقوق.</div>
  <section class="paper-card"><h2>فتح ملف PDF أو EPUB</h2><div class="card-body"><div class="field"><label for="readerLibraryUrl">رابط ملف الكتاب المستضاف ضمن القيّوم</label><input id="readerLibraryUrl" type="url" placeholder="/library-files/book.pdf أو رابط خادم القيّوم"></div><div class="toolbar"><button class="btn" type="button" data-action="reader-open-url">فتح داخل القيّوم</button><span class="muted">يُقبل رابط من نفس الموقع أو من خادم القيّوم المضبوط فقط.</span></div><hr><div class="field"><label for="readerFile">أو افتح ملفاً من جهازك للتجربة</label><input id="readerFile" type="file" accept="application/pdf,.pdf,application/epub+zip,.epub"></div><p class="muted">الملف المحلي لا يُرفع تلقائياً.</p><div class="toolbar"><button class="btn secondary" data-action="reader-prev">السابق</button><button class="btn secondary" data-action="reader-next">التالي</button><button class="btn secondary" data-action="reader-zoom-in">تكبير +</button><button class="btn secondary" data-action="reader-zoom-out">تصغير −</button><button class="btn secondary" data-action="reader-night">الوضع الليلي</button><button class="btn secondary" data-action="reader-bookmark">إضافة علامة</button><button class="btn secondary" data-action="reader-note">ملاحظة على الموضع</button></div><div class="field" style="max-width:220px;margin-top:12px"><label>رقم الصفحة</label><input type="number" min="1" value="1" id="readerPage"></div><div id="readerStatus" class="muted" aria-live="polite">لم يتم فتح كتاب بعد.</div><button class="btn" type="button" data-action="reader-upload">إرسال نسخة إلى حجر المراجعة (يتطلب الدخول)</button></div></section>
  <div class="paper-card" id="readerCanvas"><h2>قارئ مكتبة القيّوم</h2><div class="card-body" id="readerContent"><div class="empty-state">اختر كتاباً من مجموعة النصوص المفتوحة أو افتح نسخة معتمدة.</div></div></div>
