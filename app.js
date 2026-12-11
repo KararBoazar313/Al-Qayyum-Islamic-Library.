@@ -732,13 +732,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
    while(offset<total){
     const previousOffset=offset;
     const batch=await apiRequest('/api/admin/import/open-arabic-books',{method:'POST',body:JSON.stringify({offset,limit:5})});
-    importedTotal+=Number(batch.imported||0);skippedTotal+=Number(batch.skipped||0);
-    offset=Number(batch.nextOffset);
-    if(!Number.isFinite(offset)||offset<=previousOffset)throw new Error('توقف الاستيراد لأن المصدر لم يرجع موضعاً تالياً صحيحاً.');
-    try{localStorage.setItem('qayyum-open-arabic-import-offset-v1',String(offset))}catch{}
     const failed=(batch.items||[]).find(x=>x.status==='failed'||x.status==='rejected');
-    if(progress)progress.textContent='تقدم الاستيراد: '+offset.toLocaleString('ar')+' / '+Number(batch.totalRows||total).toLocaleString('ar')+' · أضيفت في هذه الجلسة '+importedTotal.toLocaleString('ar')+' · موجودة مسبقاً '+skippedTotal.toLocaleString('ar')+(failed?' · توقف عند: '+(failed.title||failed.bookId||'كتاب يحتاج مراجعة'):'');
     if(failed)throw new Error('تعذر استيراد '+(failed.title||failed.bookId||'أحد الكتب')+': '+(failed.reason||'خطأ غير محدد')+'. أُبقي المؤشر قبل السجل المتعذر ويمكن الاستئناف بعد معالجة السبب.');
+    const nextOffset=Number(batch.nextOffset);
+    if(batch.complete&&nextOffset===previousOffset&&(batch.items||[]).length===0)throw new Error('المصدر لم يُرجع أي كتاب في هذه الصفحة رغم بقاء سجلات ضمن المجموعة؛ لم يُستورد أي كتاب.');
+    if(!Number.isFinite(nextOffset)||nextOffset<=previousOffset)throw new Error('توقف الاستيراد لأن الخادم لم يرجع موضع متابعة صالحاً. لم تُعتمد هذه الدفعة.');
+    importedTotal+=Number(batch.imported||0);skippedTotal+=Number(batch.skipped||0);
+    offset=nextOffset;
+    try{localStorage.setItem('qayyum-open-arabic-import-offset-v1',String(offset))}catch{}
+    if(progress)progress.textContent='تقدم الاستيراد: '+offset.toLocaleString('ar')+' / '+Number(batch.totalRows||total).toLocaleString('ar')+' · أضيفت في هذه الجلسة '+importedTotal.toLocaleString('ar')+' · موجودة مسبقاً '+skippedTotal.toLocaleString('ar');
     if(batch.complete)break;
     await new Promise(resolve=>setTimeout(resolve,700));
    }
