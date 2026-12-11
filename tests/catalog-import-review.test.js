@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const server = readFileSync(new URL('../server/src/index.js', import.meta.url), 'utf8');
 const reviewUi = readFileSync(new URL('../catalog-review.js', import.meta.url), 'utf8');
-const migration = readFileSync(new URL('../server/database/014_catalog_import_review.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../database/032_catalog_import_review.sql', import.meta.url), 'utf8');
 
 test('catalog import metadata review is authenticated, audited, and keeps attribution conflicts explicit', () => {
   assert.match(server, /app\.patch\('\/api\/admin\/import\/records\/:id\/review',auth,admin/);
