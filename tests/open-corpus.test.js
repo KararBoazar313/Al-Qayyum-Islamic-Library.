@@ -143,6 +143,21 @@ test('Tanzil parser ignores a leading BOM and whitespace-only separator lines', 
   assert.equal(parsed[0].text, verse);
 });
 
+test('Tanzil parser permits the mandatory copyright footer only after all verses', () => {
+  const verse = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
+  const footer = '\n# PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK\n# License: Creative Commons Attribution 3.0\n';
+  const parsed = parseTanzilText('1|1|' + verse + footer, {
+    expectedAyahCount: 1,
+    expectedSurahCount: 1
+  });
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].text, verse);
+  assert.throws(() => parseTanzilText('# COPYRIGHT NOTICE\n1|1|' + verse, {
+    expectedAyahCount: 1,
+    expectedSurahCount: 1
+  }));
+});
+
 test('Tanzil metadata parser reads all 114 surahs and their original Arabic labels', () => {
   const xml = '<quran><suras>' + Array.from({ length: 114 }, (_, index) => {
     const number = index + 1;
