@@ -306,6 +306,7 @@
     try {
       if (action === 'import-record-review') {
         const status = host.querySelector('#importStatus-' + CSS.escape(id))?.value;
+        if (!status) { toast('اختر قرار المراجعة أولاً.'); return; }
         const attributionResolved = host.querySelector('#importAttributionResolved-' + CSS.escape(id))?.checked === true;
         await apiRequest('/api/admin/import/records/' + encodeURIComponent(id) + '/review', {method:'PATCH',body:JSON.stringify({status,note,attributionResolved})});
         toast('تم حفظ قرار المراجعة وتسجيله في سجل التدقيق.');
