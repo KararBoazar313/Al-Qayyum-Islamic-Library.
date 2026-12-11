@@ -51,6 +51,6 @@ reachable, and passes `/api/ready`.
 - Rights review remains a separate owner-controlled step. A clean malware
   result never grants permission to read or distribute a copyrighted work.
 - Existing records previously marked clean are reset to pending by migration
-  `032_clamav_scan_audit.sql`, because they were not checked by this scanner.
+  `034_clamav_scan_audit.sql`, because they were not checked by this scanner.
 
 CI builds the API Docker image and runs scanner protocol, failure-mode, and upload-route contract tests on this feature branch and on pull requests into the service branch.
