@@ -135,6 +135,14 @@ test('Tanzil parser recognises Unicode line separator U+2028 without altering ve
   assert.equal(parsed[1].text, verseTwo);
 });
 
+test('Tanzil parser ignores a leading BOM and whitespace-only separator lines', () => {
+  const verse = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
+  const raw = '\uFEFF\n\n1|1|' + verse + '\n';
+  const parsed = parseTanzilText(raw, { expectedAyahCount: 1, expectedSurahCount: 1 });
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].text, verse);
+});
+
 test('Tanzil metadata parser reads all 114 surahs and their original Arabic labels', () => {
   const xml = '<quran><suras>' + Array.from({ length: 114 }, (_, index) => {
     const number = index + 1;
