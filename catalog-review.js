@@ -93,7 +93,7 @@
 
   function recordCard(record) {
     const raw = record.raw_record || {};
-    const conflict = raw.attribution_review_required === true || raw.author_metadata_conflict === true || ['0406SharifRadi.NahjBalagha.Shia20200618-ara1','0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1'].includes(record.source_record_id);
+    const conflict = record.attribution_conflict_resolved !== true && (raw.attribution_review_required === true || raw.author_metadata_conflict === true || ['0406SharifRadi.NahjBalagha.Shia20200618-ara1','0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1'].includes(record.source_record_id));
     const imported = Boolean(record.imported_work_id);
     const status = record.verification_status || 'unverified';
     const rawSchool = record.proposed_school_family || raw.proposed_school_family || raw.school_family || raw.tradition || '';
@@ -114,7 +114,8 @@
         ${record.imported_work_id ? '<p class="draft-note">أُنشئت مسودة بالفعل، ولم تُنشر. رقم العمل: ' + esc(record.imported_work_id) + '</p>' : ''}
         <div class="field">
           <label for="importStatus-${esc(record.id)}">قرار مراجعة البيانات الوصفية</label>
-          <select id="importStatus-${esc(record.id)}">
+          <select id="importStatus-${esc(record.id)}" required>
+            <option value="" disabled ${['verified','needs_review','rejected'].includes(status)?'':'selected'}>اختر قرار المراجعة</option>
             <option value="verified" ${status==='verified'?'selected':''}>تم التحقق من البيانات</option>
             <option value="needs_review" ${status==='needs_review'?'selected':''}>يحتاج تدقيقاً إضافياً</option>
             <option value="rejected" ${status==='rejected'?'selected':''}>رفض السجل</option>
@@ -123,7 +124,7 @@
         ${conflict ? '<label class="field"><input type="checkbox" id="importAttributionResolved-' + esc(record.id) + '"> أؤكد أنني حسمت تعارض نسبة المؤلف بعد الرجوع إلى مصدر علمي</label>' : ''}
         <div class="field">
           <label for="importNote-${esc(record.id)}">سبب القرار / مرجع التحقق (إلزامي)</label>
-          <textarea id="importNote-${esc(record.id)}" minlength="5" maxlength="2000" rows="2" placeholder="اكتب مرجع المقابلة أو سبب إبقاء السجل للمراجعة أو رفضه"></textarea>
+          <textarea id="importNote-${esc(record.id)}" minlength="5" maxlength="2000" rows="2" placeholder="اكتب مرجع المقابلة أو سبب إبقاء السجل للمراجعة أو رفضه">${esc(record.review_note || '')}</textarea>
         </div>
         <button class="btn" type="button" data-action="import-record-review" data-id="${esc(record.id)}">حفظ قرار المراجعة</button>
         ${status==='verified' && !conflict && !imported ? '<button class="btn secondary" type="button" data-action="import-record-draft" data-id="' + esc(record.id) + '">إنشاء مسودة كتاب منفصلة</button>' : ''}
