@@ -181,14 +181,16 @@ export function parseTanzilText(rawText, { expectedAyahCount = 6236, expectedSur
   let previousSurah = 0;
   let previousAyah = 0;
 
-  for (const originalLine of rawText.split(/[\r\n\u2028\u2029]+/u)) {
-    const line = originalLine.endsWith('\r') ? originalLine.slice(0, -1) : originalLine;
-    if (!line) continue;
+  for (const [lineIndex, originalLine] of rawText.split(/[\r\n\u2028\u2029]+/u).entries()) {
+    const line = originalLine.replace(/^\uFEFF/u, '');
+    if (!line.trim()) continue;
     const first = line.indexOf('|');
     const second = first < 0 ? -1 : line.indexOf('|', first + 1);
     if (first < 1 || second < 0) {
       const error = new Error('Tanzil returned an unexpected verse-line format');
       error.status = 503;
+      error.lineNumber = lineIndex + 1;
+      error.lineExcerpt = line.slice(0, 180);
       throw error;
     }
     const surah = Number(line.slice(0, first));
