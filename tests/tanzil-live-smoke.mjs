@@ -51,9 +51,11 @@ try {
     contentType: textResponse.headers.get('content-type'),
     contentDisposition: textResponse.headers.get('content-disposition'),
     bytes: Buffer.byteLength(rawText, 'utf8'),
-    firstLines: rawText.split(/\\r?\\n/).slice(0, 5),
-    lastLines: rawText.split(/\\r?\\n/).slice(-5),
-    parseError: error.message
+    firstLines: rawText.split(/[\r\n\u2028\u2029]+/u).slice(0, 5),
+    lastLines: rawText.split(/[\r\n\u2028\u2029]+/u).slice(-5),
+    parseError: error.message,
+    lineNumber: error.lineNumber,
+    lineExcerpt: error.lineExcerpt
   }, null, 2));
   throw error;
 }
