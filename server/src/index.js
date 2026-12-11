@@ -204,7 +204,10 @@ app.post('/api/admin/import/open-arabic-books',auth,ownerOnly,safe(async(req,res
  const rows=page.rows.map(x=>x&&x.row?x.row:null).filter(Boolean);
  const totalRows=Number(page.num_rows_total||0);
  if(page.partial===true||totalRows!==1545)throw Object.assign(new Error('open_arabic_books_row_count_or_completeness_changed'),{status:409});
- if(rows.length===0)return res.json({offset:v.offset,nextOffset:v.offset,totalRows,imported:0,skipped:0,complete:true,items:[]});
+ if(rows.length===0){
+  if(v.offset<totalRows)throw Object.assign(new Error('open_arabic_books_source_empty_page_before_end'),{status:502});
+  return res.json({offset:v.offset,nextOffset:v.offset,totalRows,imported:0,skipped:0,complete:true,items:[]});
+ }
 
  const sourceResult=await pool.query(
   "INSERT INTO qayyum.catalog_sources(source_code,source_name,base_url,content_scope,access_method,rights_policy,scale_note,enabled) VALUES('SRC031','Bayanat Labs — Open Arabic Books','https://huggingface.co/datasets/Bayanat-Labs/open-arabic-books','1,545 whole-book Arabic text records; CC BY 4.0 dataset with book-specific colophon evidence','Hugging Face datasets-server rows API; pinned release revision','Preserve per-book license quote, attribution chain, and source citation; owner review required before publication','5 records per request; server-generated text-only EPUB files',true) ON CONFLICT(source_code) DO UPDATE SET enabled=true,source_name=EXCLUDED.source_name,base_url=EXCLUDED.base_url RETURNING id"
