@@ -93,7 +93,7 @@
 
   function recordCard(record) {
     const raw = record.raw_record || {};
-    const conflict = raw.attribution_review_required === true || raw.author_metadata_conflict === true || ['0406SharifRadi.NahjBalagha.Shia20200618-ara1','0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1'].includes(record.source_record_id);
+    const conflict = record.attribution_conflict_resolved !== true && (raw.attribution_review_required === true || raw.author_metadata_conflict === true || ['0406SharifRadi.NahjBalagha.Shia20200618-ara1','0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1'].includes(record.source_record_id));
     const imported = Boolean(record.imported_work_id);
     const status = record.verification_status || 'unverified';
     const rawSchool = record.proposed_school_family || raw.proposed_school_family || raw.school_family || raw.tradition || '';
@@ -114,7 +114,8 @@
         ${record.imported_work_id ? '<p class="draft-note">أُنشئت مسودة بالفعل، ولم تُنشر. رقم العمل: ' + esc(record.imported_work_id) + '</p>' : ''}
         <div class="field">
           <label for="importStatus-${esc(record.id)}">قرار مراجعة البيانات الوصفية</label>
-          <select id="importStatus-${esc(record.id)}">
+          <select id="importStatus-${esc(record.id)}" required>
+            <option value="" disabled ${['verified','needs_review','rejected'].includes(status)?'':'selected'}>اختر قرار المراجعة</option>
             <option value="verified" ${status==='verified'?'selected':''}>تم التحقق من البيانات</option>
             <option value="needs_review" ${status==='needs_review'?'selected':''}>يحتاج تدقيقاً إضافياً</option>
             <option value="rejected" ${status==='rejected'?'selected':''}>رفض السجل</option>
@@ -123,7 +124,7 @@
         ${conflict ? '<label class="field"><input type="checkbox" id="importAttributionResolved-' + esc(record.id) + '"> أؤكد أنني حسمت تعارض نسبة المؤلف بعد الرجوع إلى مصدر علمي</label>' : ''}
         <div class="field">
           <label for="importNote-${esc(record.id)}">سبب القرار / مرجع التحقق (إلزامي)</label>
-          <textarea id="importNote-${esc(record.id)}" minlength="5" maxlength="2000" rows="2" placeholder="اكتب مرجع المقابلة أو سبب إبقاء السجل للمراجعة أو رفضه"></textarea>
+          <textarea id="importNote-${esc(record.id)}" minlength="5" maxlength="2000" rows="2" placeholder="اكتب مرجع المقابلة أو سبب إبقاء السجل للمراجعة أو رفضه">${esc(record.review_note || '')}</textarea>
         </div>
         <button class="btn" type="button" data-action="import-record-review" data-id="${esc(record.id)}">حفظ قرار المراجعة</button>
         ${status==='verified' && !conflict && !imported ? '<button class="btn secondary" type="button" data-action="import-record-draft" data-id="' + esc(record.id) + '">إنشاء مسودة كتاب منفصلة</button>' : ''}
@@ -184,7 +185,7 @@
     section.innerHTML = `
       <div class="catalog-import-toolbar">
         <div><small>OWNER ONLY · METADATA REVIEW</small><h2>مراجعة دفعات فهرسة الكتب</h2><p>راجع المصدر والعنوان والمؤلف والمدرسة المقترحة، ثم سجّل قرارك مع مرجع التحقق.</p></div>
-        <button class="btn secondary" type="button" data-action="import-batches-refresh">تحديث الدفعات</button>
+        <button class="btn secondary" type="button" data-action="import-batches-refresh">تحديث الدفعات</button>\n         <button class="btn" type="button" data-action="apply-initial-five-review">تطبيق مراجعة السجلات الخمسة</button>
       </div>
       <div class="catalog-bulk-publish">
         <div class="catalog-import-toolbar">
@@ -212,11 +213,52 @@
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const action = button.dataset.action;
-    if (!['import-batches-refresh','import-batch-open','import-batch-publish-metadata','import-batches-publish-all','import-record-review','import-record-draft'].includes(action)) return;
+    if (!['import-batches-refresh','import-batch-open','import-batch-publish-metadata','import-batches-publish-all','import-record-review','import-record-draft','apply-initial-five-review'].includes(action)) return;
     event.preventDefault();
     const host = document.querySelector('#catalogImportReview');
     if (!host || currentSession?.accountType !== 'owner') return;
     if (action === 'import-batches-refresh') return loadBatches(host);
+    if (action === 'apply-initial-five-review') {
+      const decisions = [
+        {id:'6281ee73-85d4-4eec-afbc-470c9c23523f',status:'needs_review',note:'تمت مقابلة العنوان واسم المؤلف مع فهرس رافد. الاسم الكامل للمؤلف: السيد علي بن السيد محمد علي الطباطبائي. توجد اختلافات في صيغة العنوان وعدد الأجزاء بحسب الطبعة؛ يلزم تثبيت الطبعة المحددة قبل اعتماد البيانات النهائية.'},
+        {id:'3d6c2408-6764-424d-b093-f8c93edf39a2',status:'verified',note:'طوبق العنوان واسم المؤلف وعدد الصفحات (384) مع فهرسة مستقلة. وتذكر فهرسة نرجس دار العلوم – بيروت وطبعة 1432هـ/2012م. هذا التحقق يخص بيانات الفهرسة فقط ولا يثبت حقوق النسخة الرقمية.'},
+        {id:'f43f6fed-d27f-42e5-95f8-21ae80446714',status:'needs_review',note:'تطابق اسم المؤلف وعدد الصفحات (500) مع فهرسة مستقلة. توجد ملاحظة في صيغة العنوان بين (النبين) و(النبيين)، لذا يلزم الرجوع إلى صفحة عنوان النسخة لتثبيت الصيغة الصحيحة.'},
+        {id:'449c0744-2dea-4124-a0a8-14074acdcfa6',status:'verified',note:'طوبق عنوان الكتاب واسم المؤلف وعدد الصفحات (184) مع فهرسة مستقلة. وتذكر بيانات المصدر أن السيد محمد رضا الحسيني الجلالي قدّم له. التحقق هنا يخص بيانات الفهرسة فقط.'},
+        {id:'b95a871a-8305-4e1e-a9c2-02f389ac1fc3',status:'needs_review',note:'تتفق المصادر على عنوان الكتاب واسم المؤلف، لكن عدد الصفحات مختلف بين النسخ والفهارس (418 و399 صفحة). كما ورد اسم المؤلف بخطأ في تسمية أحد الملفات؛ يجب ربط عدد الصفحات بالطبعة والملف المحدد قبل اعتماد البيانات.'}
+      ];
+      if (!confirm('سيتم حفظ قرارات المراجعة الوصفية على خمسة سجلات محددة فقط: السجلان 2 و4 تم التحقق من بياناتهما، والسجلات 1 و3 و5 تبقى بحاجة إلى تدقيق. لن يُنشر أي كتاب، ولن تتغير المدرسة أو حقوق النسخة أو المسودات الموجودة. هل تؤكد؟')) return;
+      const progress = host.querySelector('#catalogBulkProgress');
+      button.disabled = true;
+      let saved = 0, failed = 0;
+      const errors = [];
+      try {
+        for (const item of decisions) {
+          try {
+            await apiRequest('/api/admin/import/records/' + encodeURIComponent(item.id) + '/review', {
+              method: 'PATCH',
+              body: JSON.stringify({status:item.status,note:item.note,attributionResolved:false})
+            });
+            saved++;
+          } catch (error) {
+            failed++;
+            errors.push(item.id + ': ' + error.message);
+          }
+          if (progress) progress.textContent = 'تم حفظ ' + saved + ' من 5 قرارات مراجعة · تعذّر ' + failed + '.';
+        }
+        const activeBatchId = host.dataset.activeBatchId;
+        if (activeBatchId) await openBatch(host, activeBatchId);
+        await loadBatches(host);
+        if (progress) {
+          progress.textContent = 'انتهى تطبيق المراجعة: تم حفظ ' + saved + ' سجلات، وتعذر ' + failed + '. النشر والملفات الرقمية: دون تغيير.';
+          if (errors.length) progress.textContent += ' تفاصيل التعذر: ' + errors.join(' | ');
+        }
+        toast('اكتملت المراجعة الجماعية: ' + saved + ' من 5 سجلات، وتعذر ' + failed + '.');
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
     if (action === 'import-batch-open') return openBatch(host, button.dataset.id);
     if (action === 'import-records-more') {
       const batchId = button.dataset.id || host.dataset.activeBatchId;
@@ -305,6 +347,7 @@
     try {
       if (action === 'import-record-review') {
         const status = host.querySelector('#importStatus-' + CSS.escape(id))?.value;
+        if (!status) { toast('اختر قرار المراجعة أولاً.'); return; }
         const attributionResolved = host.querySelector('#importAttributionResolved-' + CSS.escape(id))?.checked === true;
         await apiRequest('/api/admin/import/records/' + encodeURIComponent(id) + '/review', {method:'PATCH',body:JSON.stringify({status,note,attributionResolved})});
         toast('تم حفظ قرار المراجعة وتسجيله في سجل التدقيق.');
