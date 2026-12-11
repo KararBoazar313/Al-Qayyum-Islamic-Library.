@@ -220,13 +220,51 @@
     if (action === 'import-batches-refresh') return loadBatches(host);
     if (action === 'apply-initial-five-review') {
       const decisions = [
-        {id:'6281ee73-85d4-4eec-afbc-470c9c23523f',status:'needs_review',note:'تمت مقابلة العنوان واسم المؤلف مع فهرس رافد. الاسم الكامل للمؤلف: السيد علي بن السيد محمد علي الطباطبائي. توجد اختلافات في صيغة العنوان وعدد الأجزاء بحسب الطبعة؛ يلزم تثبيت الطبعة المحددة قبل اعتماد البيانات النهائية.'},
-        {id:'3d6c2408-6764-424d-b093-f8c93edf39a2',status:'verified',note:'طوبق العنوان واسم المؤلف وعدد الصفحات (384) مع فهرسة مستقلة. وتذكر فهرسة نرجس دار العلوم – بيروت وطبعة 1432هـ/2012م. هذا التحقق يخص بيانات الفهرسة فقط ولا يثبت حقوق النسخة الرقمية.'},
-        {id:'f43f6fed-d27f-42e5-95f8-21ae80446714',status:'needs_review',note:'تطابق اسم المؤلف وعدد الصفحات (500) مع فهرسة مستقلة. توجد ملاحظة في صيغة العنوان بين (النبين) و(النبيين)، لذا يلزم الرجوع إلى صفحة عنوان النسخة لتثبيت الصيغة الصحيحة.'},
-        {id:'449c0744-2dea-4124-a0a8-14074acdcfa6',status:'verified',note:'طوبق عنوان الكتاب واسم المؤلف وعدد الصفحات (184) مع فهرسة مستقلة. وتذكر بيانات المصدر أن السيد محمد رضا الحسيني الجلالي قدّم له. التحقق هنا يخص بيانات الفهرسة فقط.'},
-        {id:'b95a871a-8305-4e1e-a9c2-02f389ac1fc3',status:'needs_review',note:'تتفق المصادر على عنوان الكتاب واسم المؤلف، لكن عدد الصفحات مختلف بين النسخ والفهارس (418 و399 صفحة). كما ورد اسم المؤلف بخطأ في تسمية أحد الملفات؛ يجب ربط عدد الصفحات بالطبعة والملف المحدد قبل اعتماد البيانات.'}
+        {sourceRecordId:'alfeker:5627',status:'needs_review',note:'تمت مقابلة العنوان واسم المؤلف مع فهرس رافد. الاسم الكامل للمؤلف: السيد علي بن السيد محمد علي الطباطبائي. توجد اختلافات في صيغة العنوان وعدد الأجزاء بحسب الطبعة؛ يلزم تثبيت الطبعة المحددة قبل اعتماد البيانات النهائية.'},
+        {sourceRecordId:'alfeker:5603',status:'verified',note:'طوبق العنوان واسم المؤلف وعدد الصفحات (384) مع فهرسة مستقلة. وتذكر فهرسة نرجس دار العلوم – بيروت وطبعة 1432هـ/2012م. هذا التحقق يخص بيانات الفهرسة فقط ولا يثبت حقوق النسخة الرقمية.'},
+        {sourceRecordId:'alfeker:5607',status:'needs_review',note:'تطابق اسم المؤلف وعدد الصفحات (500) مع فهرسة مستقلة. توجد ملاحظة في صيغة العنوان بين (النبين) و(النبيين)، لذا يلزم الرجوع إلى صفحة عنوان النسخة لتثبيت الصيغة الصحيحة.'},
+        {sourceRecordId:'alfeker:4955',status:'verified',note:'طوبق عنوان الكتاب واسم المؤلف وعدد الصفحات (184) مع فهرسة مستقلة. وتذكر بيانات المصدر أن السيد محمد رضا الحسيني الجلالي قدّم له. التحقق هنا يخص بيانات الفهرسة فقط.'},
+        {sourceRecordId:'alfeker:5605',status:'needs_review',note:'تتفق المصادر على عنوان الكتاب واسم المؤلف، لكن عدد الصفحات مختلف بين النسخ والفهارس (418 و399 صفحة). كما ورد اسم المؤلف بخطأ في تسمية أحد الملفات؛ يجب ربط عدد الصفحات بالطبعة والملف المحدد قبل اعتماد البيانات.'}
       ];
       if (!confirm('سيتم حفظ قرارات المراجعة الوصفية على خمسة سجلات محددة فقط: السجلان 2 و4 تم التحقق من بياناتهما، والسجلات 1 و3 و5 تبقى بحاجة إلى تدقيق. لن يُنشر أي كتاب، ولن تتغير المدرسة أو حقوق النسخة أو المسودات الموجودة. هل تؤكد؟')) return;
+      // Resolve the real catalog_import_records.id from each stable source_record_id.
+      // The former hard-coded UUIDs belonged to draft/work records, not import records.
+      try {
+        const batchResult = await fetchAllBatches(100);
+        const wanted = new Set(decisions.map(item => item.sourceRecordId));
+        const matches = new Map();
+        const duplicates = new Set();
+        for (const batch of batchResult.items) {
+          let offset = 0;
+          for (let page = 0; page < 1000; page++) {
+            const data = await apiRequest('/api/admin/import/batches/' + encodeURIComponent(batch.id) + '/records?limit=100&offset=' + offset);
+            const records = Array.isArray(data.items) ? data.items : [];
+            for (const record of records) {
+              if (!wanted.has(record.source_record_id)) continue;
+              if (matches.has(record.source_record_id)) duplicates.add(record.source_record_id);
+              else matches.set(record.source_record_id, record.id);
+            }
+            if (!data.hasMore || !records.length) break;
+            const next = Number(data.nextOffset ?? (offset + records.length));
+            if (!Number.isSafeInteger(next) || next <= offset) throw new Error('تعذر متابعة صفحات سجلات الاستيراد بأمان.');
+            offset = next;
+          }
+        }
+        const missing = [...wanted].filter(key => !matches.has(key));
+        const ambiguous = [...duplicates];
+        if (missing.length || ambiguous.length) {
+          const details = [];
+          if (missing.length) details.push('غير موجود: ' + missing.join(', '));
+          if (ambiguous.length) details.push('له أكثر من تطابق: ' + ambiguous.join(', '));
+          throw new Error('لم تُحفظ أي مراجعة؛ تعذر تحديد سجلات فريدة. ' + details.join('؛ '));
+        }
+        for (const item of decisions) item.id = matches.get(item.sourceRecordId);
+      } catch (error) {
+        const progress = host.querySelector('#catalogBulkProgress');
+        if (progress) progress.textContent = 'توقف التطبيق قبل الحفظ: ' + error.message;
+        toast('لم يُحفظ أي سجل: ' + error.message);
+        return;
+      }
       const progress = host.querySelector('#catalogBulkProgress');
       button.disabled = true;
       let saved = 0, failed = 0;
