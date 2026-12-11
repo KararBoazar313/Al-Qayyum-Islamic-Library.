@@ -740,8 +740,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
     importedTotal+=Number(batch.imported||0);skippedTotal+=Number(batch.skipped||0);
     offset=nextOffset;
     try{localStorage.setItem('qayyum-open-arabic-import-offset-v1',String(offset))}catch{}
-    if(progress)progress.textContent='تقدم الاستيراد: '+offset.toLocaleString('ar')+' / '+Number(batch.totalRows||total).toLocaleString('ar')+' · أضيفت في هذه الجلسة '+importedTotal.toLocaleString('ar')+' · موجودة مسبقاً '+skippedTotal.toLocaleString('ar')+(failed?' · توقف عند: '+(failed.title||failed.bookId||'كتاب يحتاج مراجعة'):'');
-    if(failed)throw new Error('تعذر استيراد '+(failed.title||failed.bookId||'أحد الكتب')+': '+(failed.reason||'خطأ غير محدد')+'. أُبقي المؤشر قبل السجل المتعذر ويمكن الاستئناف بعد معالجة السبب.');
+    if(progress)progress.textContent='تقدم الاستيراد: '+offset.toLocaleString('ar')+' / '+Number(batch.totalRows||total).toLocaleString('ar')+' · أضيفت في هذه الجلسة '+importedTotal.toLocaleString('ar')+' · موجودة مسبقاً '+skippedTotal.toLocaleString('ar');
     if(batch.complete)break;
     await new Promise(resolve=>setTimeout(resolve,700));
    }
