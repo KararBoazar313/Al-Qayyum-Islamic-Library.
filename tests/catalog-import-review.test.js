@@ -53,11 +53,25 @@ test('OpenITI batch metadata publication is owner-gated and limited to metadata-
   assert.doesNotMatch(route, /INSERT INTO qayyum\.(digital_files|private_file_objects|editions)/);
 });
 
-test('public catalog exposes source attribution and keeps unverified authors distinct from verified identities', () => {
-  assert.match(server, /AS source_attribution/);
+test('public catalog hides Telegram ingestion details while preserving non-private source attribution and owner provenance', () => {
+  const listStart = server.indexOf("app.get('/api/catalog/works'");
+  const detailStart = server.indexOf("app.get('/api/catalog/works/:id'");
+  const provenanceStart = server.indexOf("app.get('/api/admin/works/:id/provenance'");
+  assert.ok(listStart >= 0 && detailStart > listStart && provenanceStart > detailStart);
+  const publicList = server.slice(listStart, detailStart);
+  const publicDetail = server.slice(detailStart, provenanceStart);
+  for (const route of [publicList, publicDetail]) {
+    assert.match(route, /ILIKE '%telegram%'/);
+    assert.match(route, /THEN NULL ELSE cs\.source_name END/);
+    assert.match(route, /THEN NULL ELSE p\.source_record_url END/);
+    assert.ok(route.includes('t.me') || route.includes('telegram'), 'Telegram source detection is required');
+  }
+  assert.match(server.slice(provenanceStart), /auth,admin/);
+  assert.match(server.slice(provenanceStart), /source_record_url/);
   assert.match(server, /AS school_labels/);
   assert.match(server, /identity_status='verified'/);
 });
+
 
 test('catalog import batch records support bounded offset pagination without an empty terminal page',()=>{
  const start=server.indexOf("app.get('/api/admin/import/batches/:id/records'");
