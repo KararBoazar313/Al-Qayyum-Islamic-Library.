@@ -22,4 +22,5 @@ test('catalog import metadata review is authenticated, audited, and keeps attrib
 test('unreviewed records require an explicit metadata decision instead of defaulting to verified', () => {
   assert.match(reviewUi, /اختر قرار المراجعة/);
   assert.match(reviewUi, /required/);
+  assert.match(reviewUi, /اختر قرار المراجعة أولاً/);
 });
