@@ -1,0 +1,13 @@
+{
+  "baseUrl": "https://al-qayyum-library-api-production.up.railway.app",
+  "deploymentCommit": "4baec28055fecef077a0aa94f128a29fcab120ce",
+  "routes": [
+    "/api/open-corpus/hindawi/search",
+    "/api/open-corpus/hindawi/books/:bookId",
+    "/api/open-corpus/wikisource/search",
+    "/api/open-corpus/wikisource/works/:workId",
+    "/api/open-corpus/tanzil/surahs",
+    "/api/open-corpus/tanzil/surahs/:number",
+    "/api/open-corpus/tanzil/search"
+  ]
+}
