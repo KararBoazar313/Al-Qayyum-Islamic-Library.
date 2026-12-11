@@ -655,3 +655,11 @@ body.qayyum-home{background:linear-gradient(135deg,#ffffff,#f4f8f6 62%,#eaf1ed);
 #readerCanvas.reader-night .demo-reader-toolbar{background:#10241e;border-color:#355348}
 #readerCanvas.reader-night .demo-reader-toolbar span{color:#d1e3da}
 @media(max-width:640px){.demo-book-listing{grid-template-columns:110px 1fr;gap:14px;padding:14px}.demo-book-listing-cover img{max-width:110px}.demo-reader-heading{align-items:flex-start;padding:14px}.demo-reader-heading img{width:88px}.demo-reader-sheet{min-height:440px;margin:12px;padding:24px 20px;font-size:18px}.demo-reader-toolbar{gap:6px;padding:10px}.demo-reader-toolbar .btn{padding:8px 10px;font-size:13px}}
+
+/* Tanzil Quran reader: keep the canonical verse text visually clear and unchanged. */
+.tanzil-quran-reader{max-width:980px;margin-inline:auto}
+.tanzil-ayah-list{direction:rtl;text-align:justify;background:var(--paper,#fff);color:var(--ink,#163c34);border:1px solid var(--line,#d5e0dc);border-radius:16px;padding:clamp(14px,3vw,30px);margin-block:18px}
+.tanzil-ayah{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:clamp(1.35rem,2.4vw,1.8rem);line-height:2.35;margin:0;padding:12px 0;border-bottom:1px solid var(--line,#d5e0dc);overflow-wrap:anywhere}
+.tanzil-ayah:last-child{border-bottom:0}
+.tanzil-ayah-number{display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2rem;margin-inline-end:10px;border:1px solid #aebfb8;border-radius:999px;color:#245b4e;font-family:inherit;font-size:.95rem;vertical-align:middle}
+.tanzil-search-ayah{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:1.25rem;line-height:2.1;margin-block:8px}
