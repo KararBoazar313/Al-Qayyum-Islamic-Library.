@@ -9,6 +9,7 @@ const serverRoot = fs.existsSync(path.join(root, 'server/src/index.js')) ? path.
 const api = fs.readFileSync(path.join(serverRoot, 'src/index.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const productionApiContract = JSON.parse(fs.readFileSync(path.join(root, 'production-api-route-contract.json'), 'utf8'));
 const hadithSchema = fs.readFileSync(path.join(root, 'database/023_hadith_rijal_api.sql'), 'utf8');
 
 test('every statically declared data-action is wired to a click handler', () => {
@@ -93,19 +94,25 @@ test('frontend assets are wired and the browser bundle parses before deployment'
   assert.ok(css.includes('Owner workspace'));
 });
 
-test('every direct frontend API request resolves to a declared backend route', () => {
-  const routes = [...api.matchAll(/app\.(?:get|post|put|patch|delete)\(['"]([^'"]+)['"]/g)]
-    .map(m => m[1].replace(/\/$/, '').split('?')[0]);
-  const requests = [...ui.matchAll(/apiRequest\(['"]([^'"]+)['"]/g)]
+test('every direct frontend API request resolves to a local or verified external production API route', () => {
+  const localRoutes = [...api.matchAll(/app\\.(?:get|post|put|patch|delete)\\(['"]([^'"]+)['"]/g)]
+    .map(m => m[1].replace(/\\/$/, '').split('?')[0]);
+  const configuredApiBase = html.match(/<meta name="qayyum-api-base" content="([^"]+)"/)?.[1];
+  assert.ok(configuredApiBase, 'a production API base URL must be configured');
+  assert.equal(productionApiContract.baseUrl, configuredApiBase, 'external API route contract must match the configured API host');
+  assert.match(productionApiContract.deploymentCommit, /^[0-9a-f]{40}$/, 'external API contract must be pinned to a verified deployment commit');
+  assert.ok(Array.isArray(productionApiContract.routes) && productionApiContract.routes.length > 0, 'external API route contract must declare routes');
+  const routes = [...new Set([...localRoutes, ...productionApiContract.routes])];
+  const requests = [...ui.matchAll(/apiRequest\\(['"]([^'"]+)['"]/g)]
     .map(m => m[1])
     .filter(p => !p.includes('$' + '{') && !p.endsWith('/'))
-    .map(p => p.split('?')[0].replace(/\/$/, ''));
+    .map(p => p.split('?')[0].replace(/\\/$/, ''));
   const matches = (route, request) => {
     const a = route.split('/'), b = request.split('/');
     return a.length === b.length && a.every((part, i) => part.startsWith(':') || part === b[i]);
   };
   const missing = [...new Set(requests)].filter(request => !routes.some(route => matches(route, request)));
-  assert.deepEqual(missing, [], 'frontend requests without backend routes: ' + missing.join(', '));
+  assert.deepEqual(missing, [], 'frontend requests without local or verified external API routes: ' + missing.join(', '));
 });
 
 test('owner navigation exposes a distinct workspace for every management function', () => {

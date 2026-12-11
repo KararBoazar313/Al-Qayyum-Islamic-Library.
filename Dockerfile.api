@@ -6,6 +6,7 @@ COPY server/package.json ./package.json
 COPY app.js ./app.js
 COPY styles.css ./styles.css
 COPY index.html ./index.html
+COPY production-api-route-contract.json ./production-api-route-contract.json
 COPY assets/ui-enhancements.js assets/ui-enhancements.css ./assets/
 RUN npm install --omit=dev --no-audit --no-fund
 COPY server/src ./src
