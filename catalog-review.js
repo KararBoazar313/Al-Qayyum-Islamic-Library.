@@ -231,18 +231,28 @@
         {sourceRecordId:'alfeker:5605',status:'needs_review',note:'تتفق المصادر على عنوان الكتاب واسم المؤلف، لكن عدد الصفحات مختلف بين النسخ والفهارس (418 و399 صفحة). كما ورد اسم المؤلف بخطأ في تسمية أحد الملفات؛ يجب ربط عدد الصفحات بالطبعة والملف المحدد قبل اعتماد البيانات.'}
       ];
       if (!confirm('سيتم حفظ قرارات المراجعة الوصفية على خمسة سجلات محددة فقط: السجلان 2 و4 تم التحقق من بياناتهما، والسجلات 1 و3 و5 تبقى بحاجة إلى تدقيق. لن يُنشر أي كتاب، ولن تتغير المدرسة أو حقوق النسخة أو المسودات الموجودة. هل تؤكد؟')) return;
-      // Resolve the real catalog_import_records.id from each stable source_record_id.
-      // The former hard-coded UUIDs belonged to draft/work records, not import records.
+      const progress = host.querySelector('#catalogBulkProgress');
+      button.disabled = true;
+      if (progress) progress.textContent = 'بدأ التنفيذ: جارٍ حصر دفعات مصدر الفِكر (AlFeker)…';
+      toast('بدأت مراجعة السجلات الخمسة؛ ستظهر مراحل الفحص هنا.');
+      // Resolve only within the AlFeker import batches; do not scan unrelated sources.
       try {
         const batchResult = await fetchAllBatches(100);
+        if (batchResult.truncated) throw new Error('قائمة الدفعات لم تكتمل؛ لم يُحفظ أي قرار. حدّث الصفحة ثم أعد المحاولة.');
         const wanted = new Set(decisions.map(item => item.sourceRecordId));
+        const sourceBatches = batchResult.items.filter(batch => batch.source_code === 'SRC012');
+        if (!sourceBatches.length) throw new Error('لم توجد دفعات استيراد لمصدر الفِكر (SRC012)؛ لم يُحفظ أي قرار.');
         const matches = new Map();
         const duplicates = new Set();
-        for (const batch of batchResult.items) {
+        let scannedRecords = 0;
+        for (let batchIndex = 0; batchIndex < sourceBatches.length; batchIndex++) {
+          const batch = sourceBatches[batchIndex];
           let offset = 0;
           for (let page = 0; page < 1000; page++) {
+            if (progress) progress.textContent = 'جارٍ فحص دفعة الفِكر ' + (batchIndex + 1) + ' من ' + sourceBatches.length + ' · السجلات المفحوصة: ' + scannedRecords + '…';
             const data = await apiRequest('/api/admin/import/batches/' + encodeURIComponent(batch.id) + '/records?limit=100&offset=' + offset);
             const records = Array.isArray(data.items) ? data.items : [];
+            scannedRecords += records.length;
             for (const record of records) {
               if (!wanted.has(record.source_record_id)) continue;
               if (matches.has(record.source_record_id)) duplicates.add(record.source_record_id);
@@ -260,17 +270,16 @@
           const details = [];
           if (missing.length) details.push('غير موجود: ' + missing.join(', '));
           if (ambiguous.length) details.push('له أكثر من تطابق: ' + ambiguous.join(', '));
-          throw new Error('لم تُحفظ أي مراجعة؛ تعذر تحديد سجلات فريدة. ' + details.join('؛ '));
+          throw new Error('تعذر تحديد سجلات فريدة. ' + details.join('؛ '));
         }
         for (const item of decisions) item.id = matches.get(item.sourceRecordId);
+        if (progress) progress.textContent = 'تم العثور على السجلات الخمسة الصحيحة. جارٍ حفظ قرارات المراجعة…';
       } catch (error) {
-        const progress = host.querySelector('#catalogBulkProgress');
         if (progress) progress.textContent = 'توقف التطبيق قبل الحفظ: ' + error.message;
         toast('لم يُحفظ أي سجل: ' + error.message);
+        button.disabled = false;
         return;
       }
-      const progress = host.querySelector('#catalogBulkProgress');
-      button.disabled = true;
       let saved = 0, failed = 0;
       const errors = [];
       try {
