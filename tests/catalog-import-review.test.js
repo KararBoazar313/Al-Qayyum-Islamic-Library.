@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const server = readFileSync(new URL('../server/src/index.js', import.meta.url), 'utf8');
-const reviewUi = readFileSync(new URL('../catalog-review.js', import.meta.url), 'utf8');
+const reviewUi = readFileSync(new URL('../catalog-review.20261212.5.js', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const importSchema = readFileSync(new URL('../database/003_catalog_import.sql', import.meta.url), 'utf8');
 const auditSchema = readFileSync(new URL('../database/005_complete_catalog_workflows.sql', import.meta.url), 'utf8');
@@ -31,6 +31,8 @@ test('unreviewed records require explicit metadata decision and bulk-review five
   assert.match(reviewUi, /اختر قرار المراجعة أولاً/);
   assert.match(reviewUi, /apply-initial-five-review/);
   assert.match(reviewUi, /batch\.source_code === 'SRC019'/);
+  assert.match(reviewUi, /Cache-safe build: 20261212\.5/);
+  assert.doesNotMatch(reviewUi, /batch\.source_code === 'SRC012'/);
   assert.match(reviewUi, /بدأ التنفيذ: جارٍ حصر دفعات مصدر الفِكر/);
   assert.match(reviewUi, /السجلات المفحوصة/);
   for (const sourceRecordId of ['alfeker:5627','alfeker:5603','alfeker:5607','alfeker:4955','alfeker:5605']) {
