@@ -30,7 +30,7 @@ test('unreviewed records require explicit metadata decision and bulk-review five
   assert.match(reviewUi, /required/);
   assert.match(reviewUi, /اختر قرار المراجعة أولاً/);
   assert.match(reviewUi, /apply-initial-five-review/);
-  assert.match(reviewUi, /batch\.source_code === 'SRC012'/);
+  assert.match(reviewUi, /batch\.source_code === 'SRC019'/);
   assert.match(reviewUi, /بدأ التنفيذ: جارٍ حصر دفعات مصدر الفِكر/);
   assert.match(reviewUi, /السجلات المفحوصة/);
   for (const sourceRecordId of ['alfeker:5627','alfeker:5603','alfeker:5607','alfeker:4955','alfeker:5605']) {

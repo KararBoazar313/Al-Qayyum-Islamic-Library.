@@ -240,8 +240,8 @@
         const batchResult = await fetchAllBatches(100);
         if (batchResult.truncated) throw new Error('قائمة الدفعات لم تكتمل؛ لم يُحفظ أي قرار. حدّث الصفحة ثم أعد المحاولة.');
         const wanted = new Set(decisions.map(item => item.sourceRecordId));
-        const sourceBatches = batchResult.items.filter(batch => batch.source_code === 'SRC012');
-        if (!sourceBatches.length) throw new Error('لم توجد دفعات استيراد لمصدر الفِكر (SRC012)؛ لم يُحفظ أي قرار.');
+        const sourceBatches = batchResult.items.filter(batch => batch.source_code === 'SRC019');
+        if (!sourceBatches.length) throw new Error('لم توجد دفعات استيراد لمصدر الفِكر (SRC019)؛ لم يُحفظ أي قرار.');
         const matches = new Map();
         const duplicates = new Set();
         let scannedRecords = 0;
