@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const server = readFileSync(new URL('../server/src/index.js', import.meta.url), 'utf8');
 const reviewUi = readFileSync(new URL('../catalog-review.js', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const importSchema = readFileSync(new URL('../database/003_catalog_import.sql', import.meta.url), 'utf8');
 const auditSchema = readFileSync(new URL('../database/005_complete_catalog_workflows.sql', import.meta.url), 'utf8');
 
@@ -29,11 +30,14 @@ test('unreviewed records require explicit metadata decision and bulk-review five
   assert.match(reviewUi, /required/);
   assert.match(reviewUi, /اختر قرار المراجعة أولاً/);
   assert.match(reviewUi, /apply-initial-five-review/);
-  for (const id of [
-    '6281ee73-85d4-4eec-afbc-470c9c23523f',
-    '3d6c2408-6764-424d-b093-f8c93edf39a2',
-    'f43f6fed-d27f-42e5-95f8-21ae80446714',
-    '449c0744-2dea-4124-a0a8-14074acdcfa6',
-    'b95a871a-8305-4e1e-a9c2-02f389ac1fc3'
-  ]) assert.ok(reviewUi.includes(id));
+  for (const sourceRecordId of ['alfeker:5627','alfeker:5603','alfeker:5607','alfeker:4955','alfeker:5605']) {
+    assert.ok(reviewUi.includes("sourceRecordId:'" + sourceRecordId + "'"));
+  }
+  assert.doesNotMatch(reviewUi, /6281ee73-85d4-4eec-afbc-470c9c23523f|3d6c2408-6764-424d-b093-f8c93edf39a2|f43f6fed-d27f-42e5-95f8-21ae80446714|449c0744-2dea-4124-a0a8-14074acdcfa6|b95a871a-8305-4e1e-a9c2-02f389ac1fc3/);
+});
+
+
+test('owner catalog navigation explicitly mounts the import review panel', () => {
+  assert.match(reviewUi, /window\.mountQayyumCatalogReview\s*=\s*mount/);
+  assert.match(app, /loadAdminCatalogManager\(\);window\.mountQayyumCatalogReview\?\.\(\)/);
 });
