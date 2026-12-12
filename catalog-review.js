@@ -201,6 +201,10 @@
     loadBatches(section);
   }
 
+  // Public entry point: app.js calls this immediately after rendering the owner catalog panel.
+  // The observer remains as a fallback for layouts that mount the panel asynchronously.
+  window.mountQayyumCatalogReview = mount;
+
   const observer = new MutationObserver(() => mount());
   const start = () => {
     observer.observe(document.body, {childList:true,subtree:true});
